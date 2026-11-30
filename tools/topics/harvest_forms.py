@@ -16,6 +16,10 @@ Naive stemming over-matches badly ("імперці" -> "імператор", "Н
   3. OWNERSHIP     - every harvested form belongs to exactly ONE topic: the one whose
                      stem matches it most specifically. A form that is another topic's
                      canonical name is never stolen.
+  4. HAND VETO     - tools/topics/forms_deny.json lists pairs no rule can tell apart:
+                     a different NPC, place or class whose name shares a stem with the
+                     topic ("Агнінг" the NPC vs the topic "Агнія"). Without it the name
+                     would become a link to someone else's topic.
 
 Output: tools/topics/harvested_forms.json  { "<UK topic name>": ["form", ...] }
 Usage: py harvest_forms.py
@@ -125,6 +129,25 @@ for form, owners in claims.items():
     owners.sort(reverse=True)       # most specific stem wins
     harvest[owners[0][1]].add(form)
 
+# 4. HAND VETO - the three guards above are blind to one case: a DIFFERENT
+#    entity whose name happens to share a stem with the topic ("Агнінг" the
+#    NPC against the topic "Агнія"). Nothing in the corpus marks the two
+#    apart, so those pairs are listed by hand. Each denial is reported, and
+#    a stale one is reported too, so the list cannot quietly rot.
+deny = json.load(open(os.path.join(HERE, 'forms_deny.json'), encoding='utf-8'))
+deny.pop('_comment', None)
+vetoed = stale = 0
+for topic, forms_why in deny.items():
+    for form in forms_why:
+        if form in harvest.get(topic, ()):
+            harvest[topic].discard(form)
+            vetoed += 1
+        else:
+            print('  ? forms_deny: %r більше не трапляється в темі %r'
+                  % (form, topic))
+            stale += 1
+harvest = {k: v for k, v in harvest.items() if v}
+
 out = {k: sorted(v) for k, v in sorted(harvest.items())}
 json.dump(out, open(os.path.join(HERE, 'harvested_forms.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, indent=1)
@@ -133,6 +156,7 @@ print()
 print('topics with extra forms : %d' % len(out))
 print('topics with none        : %d' % len(no_hits))
 print('extra .top lines        : %d' % sum(len(v) for v in out.values()))
+print('forms vetoed by hand    : %d (застарілих у списку: %d)' % (vetoed, stale))
 print('contested forms resolved: %d' % sum(1 for v in claims.values() if len(v) > 1))
 print()
 print('examples:')
