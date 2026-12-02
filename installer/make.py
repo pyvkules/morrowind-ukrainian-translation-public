@@ -50,6 +50,25 @@ def git_short():
     return r.stdout.strip() if r.returncode == 0 else '?'
 
 
+def build_date():
+    """Дата коміту, а не «сьогодні».
+
+    Версію ми друкуємо і в build.json, і в ресурсах exe, і від неї
+    залежать байти готового файлу. Поки тут стояло `time.strftime`, та
+    сама гілка, зібрана назавтра, давала інший sha256 - а ми саме цим
+    відбитком і просимо людей перевіряти, що вони завантажили наше.
+    Дата коміту прив'язує версію до того, що справді змінилося.
+    """
+    try:
+        r = subprocess.run(['git', 'show', '-s', '--format=%cd',
+                            '--date=format:%y.%m.%d', 'HEAD'], cwd=REPO,
+                           capture_output=True, text=True, encoding='utf-8')
+    except OSError:
+        return time.strftime('%y.%m.%d')
+    out_ = r.stdout.strip()
+    return out_ if r.returncode == 0 and out_ else time.strftime('%y.%m.%d')
+
+
 def write_build_info(payload):
     """Покласти у вміст версію й стан перекладу.
 
@@ -62,7 +81,7 @@ def write_build_info(payload):
 
     vd, vt, md, mt = stats.count()
     td, tt = stats.topics()
-    info = {'version': time.strftime('%y.%m.%d'), 'commit': git_short(),
+    info = {'version': build_date(), 'commit': git_short(),
             'vanilla': [vd, vt], 'topics': [td, tt],
             'names': stats.names(), 'mods': [md, mt]}
     with io.open(os.path.join(payload, 'build.json'), 'w',
@@ -82,8 +101,7 @@ def write_version_file(path):
     саме наш встановлювач, і SmartScreen накопичує репутацію на ім'я
     продукту, а не на безіменний двійковий файл.
     """
-    v = time.strftime('%y, %m, %d').replace(' 0', ' ')
-    nums = '(%s, 0)' % v
+    nums = '(%s, 0)' % ', '.join(str(int(x)) for x in build_date().split('.'))
     name = ('Український '
             'переклад Morrowind')
     desc = ('Встановлюв'
@@ -113,7 +131,7 @@ def write_version_file(path):
   ]
 )
 ''' % {'n': nums, 'name': name, 'desc': desc, 'rights': rights,
-       'ver': time.strftime('%y.%m.%d'), 'commit': git_short(), 'exe': NAME,
+       'ver': build_date(), 'commit': git_short(), 'exe': NAME,
        'url': 'github.com/pyvkules/morrowind-ukrainian-translation-public'}
     with io.open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(body)
