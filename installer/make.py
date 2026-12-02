@@ -73,6 +73,64 @@ def write_build_info(payload):
              info['names'], md, mt))
 
 
+def write_version_file(path):
+    """Ресурс VS_VERSION_INFO: хто ми, що це за файл і яка це збірка.
+
+    Навіщо. Без підпису антивірус судить по вигляду, а exe зовсім без
+    версії та опису - типова прикмета того, що зліпили на коліні. Ресурс
+    безкоштовний, а до того ж людина бачить у властивостях файлу, що це
+    саме наш встановлювач, і SmartScreen накопичує репутацію на ім'я
+    продукту, а не на безіменний двійковий файл.
+    """
+    v = time.strftime('%y, %m, %d').replace(' 0', ' ')
+    nums = '(%s, 0)' % v
+    name = ('Український '
+            'переклад Morrowind')
+    desc = ('Встановлюв'
+            'ач українсь'
+            'кого перекл'
+            'аду Morrowind для OpenMW')
+    rights = ('Українськи'
+              'й текст - цей '
+              'проєкт. Morrowind і м'
+              'оди тут не по'
+              'ширюються.')
+    body = u'''VSVersionInfo(
+  ffi=FixedFileInfo(filevers=%(n)s, prodvers=%(n)s, mask=0x3f, flags=0x0,
+                    OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable(u'042204b0', [
+      StringStruct(u'CompanyName', u'%(name)s'),
+      StringStruct(u'FileDescription', u'%(desc)s'),
+      StringStruct(u'FileVersion', u'%(ver)s (%(commit)s)'),
+      StringStruct(u'InternalName', u'%(exe)s'),
+      StringStruct(u'LegalCopyright', u'%(rights)s'),
+      StringStruct(u'OriginalFilename', u'%(exe)s.exe'),
+      StringStruct(u'ProductName', u'%(name)s'),
+      StringStruct(u'ProductVersion', u'%(ver)s'),
+      StringStruct(u'Comments', u'%(url)s')])]),
+    VarFileInfo([VarStruct(u'Translation', [1058, 1200])])
+  ]
+)
+''' % {'n': nums, 'name': name, 'desc': desc, 'rights': rights,
+       'ver': time.strftime('%y.%m.%d'), 'commit': git_short(), 'exe': NAME,
+       'url': 'github.com/pyvkules/morrowind-ukrainian-translation-public'}
+    with io.open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(body)
+    return path
+
+
+def zip_dir(src, dest):
+    """Спакувати теку в zip без зайвого верхнього рівня."""
+    import zipfile
+    with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
+        for root, _, names in os.walk(src):
+            for nm in sorted(names):
+                p = os.path.join(root, nm)
+                z.write(p, os.path.relpath(p, os.path.dirname(src)))
+    return dest
+
+
 def main():
     if '--clean' in sys.argv:
         for d in (BUILD, DIST, os.path.join(HERE, '__pycache__')):
@@ -90,9 +148,18 @@ def main():
     print('вміст: %d файлів, %.1f МБ' % (n, size / 1048576.0))
     write_build_info(PAYLOAD)
 
+    # Другий варіант збірки - тека замість одного файлу. Він потрібен не для
+    # краси: саме onefile і дратує антивіруси, бо такий exe розпаковує себе в
+    # тимчасову теку й запускається звідти, тобто поводиться як дроппер.
+    # Розпакована тека в zip такої прикмети не має, і кому exe з'їв антивірус,
+    # той бере zip. Код там той самий, із того самого коміту.
+    onedir = '--zip' in sys.argv
+    vfile = write_version_file(os.path.join(BUILD, 'version_info.txt'))
+
     cmd = [
         sys.executable, '-m', 'PyInstaller',
-        '--onefile',
+        '--onedir' if onedir else '--onefile',
+        '--version-file', vfile,
         '--name', NAME,
         '--distpath', DIST,
         '--workpath', os.path.join(BUILD, 'work'),
@@ -112,6 +179,17 @@ def main():
     r = subprocess.run(cmd, cwd=HERE)
     if r.returncode != 0:
         return r.returncode
+
+    if onedir:
+        src = os.path.join(DIST, NAME)
+        if not os.path.isdir(src):
+            print('PyInstaller не зробив теки %s' % src)
+            return 1
+        dest = os.path.join(DIST, NAME + '.zip')
+        zip_dir(src, dest)
+        print()
+        print('готово: %s  (%.1f МБ)' % (dest, os.path.getsize(dest) / 1048576.0))
+        return 0
 
     exe = os.path.join(DIST, NAME + '.exe')
     if os.path.isfile(exe):

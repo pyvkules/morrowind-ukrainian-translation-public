@@ -48,10 +48,22 @@ jobs:
           python-version: '3.12'
 
       - name: Залежності
-        run: pip install pyinstaller fonttools
+        # Версії прибито навмисно. По-перше, збірка з того самого коміту дає
+        # той самий файл, а отже й той самий sha256, який ми друкуємо в опис
+        # релізу - інакше відбиток нічого не доводить. По-друге, `pip install
+        # pyinstaller` без версії - це чужий код, який міняється між нашими
+        # збірками без нашого відома; а нас і так питають, чи немає в exe
+        # чогось зайвого.
+        run: pip install pyinstaller==6.22.3 fonttools==4.69.1
 
       - name: Зібрати exe
         run: python installer/make.py
+
+      - name: Зібрати zip
+        # Той самий код, тільки розпакований у теку. Потрібен тому, кому
+        # антивірус з'їв exe: саме onefile і схожий на дроппер, бо розпаковує
+        # себе в тимчасову теку й запускається звідти, а тека в zip - ні.
+        run: python installer/make.py --zip
 
       - name: Перевірити, що запускається
         # Гри на раннері немає, тож інсталятор мусить чесно сказати, що не
@@ -67,6 +79,14 @@ jobs:
           }
           if ($out -notmatch 'OpenMW') {
             Write-Error "вивід не схожий на наш"
+            exit 1
+          }
+          # Те саме для розпакованого варіанта: zip віддаємо людям як
+          # рівноцінний, тож і перевіряти його треба так само, а не на слово.
+          $dir = ".\installer\dist\ukrainizer-setup\ukrainizer-setup.exe"
+          $out2 = & $dir --no-pause --cfg "Z:\none\openmw.cfg" 2>&1 | Out-String
+          if ($LASTEXITCODE -ne 2 -or $out2 -notmatch 'OpenMW') {
+            Write-Error "розпакований варіант поводиться інакше: код $LASTEXITCODE"
             exit 1
           }
           # Обов'язково: інакше крок успадкує $LASTEXITCODE від самого exe,
@@ -122,6 +142,7 @@ jobs:
           # людина може перевірити, що завантажила саме нашу збірку, а не
           # чиюсь підміну, - це порівняти хеш із тим, що порахував сам GitHub.
           $hash = (Get-FileHash 'installer/dist/ukrainizer-setup.exe' -Algorithm SHA256).Hash.ToLower()
+          $zhash = (Get-FileHash 'installer/dist/ukrainizer-setup.zip' -Algorithm SHA256).Hash.ToLower()
           $body = @"
           Свіжа збірка з гілки ``main``. Оновлюється автоматично на кожну
           партію перекладу, окремих версій тут немає й не треба.
@@ -130,14 +151,27 @@ jobs:
           Windows скаже «Windows protected your PC»: це тому, що файл не
           підписаний сертифікатом; **Докладніше → Виконати в будь-якому разі**.
 
+          **Антивірус з'їв exe?** Візьми ``ukrainizer-setup.zip``: той самий
+          код із того самого коміту, тільки розпакований у теку. Усередині
+          запускай ``ukrainizer-setup.exe``. Одним файлом exe дратує антивіруси
+          саме тим, що розпаковує себе в тимчасову теку й запускається звідти,
+          а тека в zip так не робить.
+
           Потрібен **OpenMW**. На оригінальному ``Morrowind.exe`` не працює:
           той рушій не вміє шрифтів, у яких є українські літери.
 
-          **Відбиток SHA-256:** ``$hash``
+          **Відбитки SHA-256**
+          ``ukrainizer-setup.exe`` — ``$hash``
+          ``ukrainizer-setup.zip`` — ``$zhash``
 
-          Антивірус може назвати цей файл трояном: він не підписаний, а
-          поводиться як усякий встановлювач. Чому так і як перевірити, є в
-          README, розділ «Якщо щось не так».
+          Перевірити: ``Get-FileHash .\ukrainizer-setup.exe`` у PowerShell.
+          Подивитися, що про цей файл кажуть усі антивіруси разом:
+          https://www.virustotal.com/gui/file/$hash
+
+          Антивірус може назвати цей файл трояном. Чому так і що з тим робити,
+          написано в README, розділ «Якщо щось не так»: коротко - файл не
+          підписаний сертифікатом, а поводиться як усякий встановлювач, і
+          машинні класифікатори цього від дроппера не відрізняють.
 
           $stats
 
@@ -155,7 +189,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Українізатор — свіжа збірка
+          name: Українізатор - свіжа збірка
           body_path: release-notes.md
           make_latest: true
-          files: installer/dist/ukrainizer-setup.exe
+          files: |
+            installer/dist/ukrainizer-setup.exe
+            installer/dist/ukrainizer-setup.zip
