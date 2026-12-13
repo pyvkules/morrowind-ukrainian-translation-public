@@ -1,0 +1,243 @@
+{
+ "_comment": "Тексти з рядків fallback= в openmw.cfg: питання для створення класу й повідомлення про новий рівень. Ключ - ім'я рядка; en - оригінал, за яким звіряємо, uk - наш переклад. Встановлювач міняє значення лише тоді, коли воно збігається з en.",
+ "Question_1_AnswerOne": {
+  "en": "Draw your dagger, mercifully ending its life with a single thrust?",
+  "uk": "Вихопити кинджал і милосердно обірвати його життя одним ударом?"
+ },
+ "Question_1_AnswerThree": {
+  "en": "Do not interfere in the natural evolution of events, but rather take the opportunity to learn more about a strange animal that you have never seen before?",
+  "uk": "Не втручатися в природний плин подій, а натомість скористатися нагодою й більше дізнатися про дивну тварину, якої ти ніколи не бачив?"
+ },
+ "Question_1_AnswerTwo": {
+  "en": "Use herbs from your pack to put it to sleep?",
+  "uk": "Приспати її травами зі своєї торби?"
+ },
+ "Question_1_Question": {
+  "en": "On a clear day you chance upon a strange animal, its leg trapped in a hunter's clawsnare. Judging from the bleeding, it will not survive long.",
+  "uk": "Ясного дня ти натрапляєш на дивну тварину, чия нога застрягла в мисливському капкані. Судячи з того, як вона стікає кров'ю, довго вона не протягне."
+ },
+ "Question_2_AnswerOne": {
+  "en": "Work in the forge with him casting iron for a new plow?",
+  "uk": "Працювати з ним у кузні, відливаючи залізо для нового плуга?"
+ },
+ "Question_2_AnswerThree": {
+  "en": "Go catch fish at the stream using a net and line?",
+  "uk": "Піти до струмка ловити рибу сіткою й вудкою?"
+ },
+ "Question_2_AnswerTwo": {
+  "en": "Gather herbs for your mother who is preparing dinner?",
+  "uk": "Назбирати трав для матері, яка готує вечерю?"
+ },
+ "Question_2_Question": {
+  "en": "One summer afternoon your father gives you a choice of chores.",
+  "uk": "Одного літнього дня батько дає тобі вибрати, яку роботу виконати."
+ },
+ "Question_3_AnswerOne": {
+  "en": "Beat up your cousin, then tell him that if he ever calls you that nickname again, you will bloody him worse than this time.",
+  "uk": "Відлупцювати брата й сказати, що коли він ще раз так тебе назве, ти віддубасиш його ще гірше?"
+ },
+ "Question_3_AnswerThree": {
+  "en": "Make up an even more embarrassing nickname for him and use it constantly until he learns his lesson.",
+  "uk": "Вигадати для нього ще ганебніше прізвисько й називати його так постійно, доки він не засвоїть урок?"
+ },
+ "Question_3_AnswerTwo": {
+  "en": "Make up a story that makes your nickname a badge of honor instead of something humiliating.",
+  "uk": "Вигадати історію, після якої твоє прізвисько стане почесним, а не принизливим?"
+ },
+ "Question_3_Question": {
+  "en": "Your cousin has given you a very embarassing nickname and, even worse, likes to call you it in front of your friends. You have asked him to stop, but he finds it very amusing to watch you blush.",
+  "uk": "Двоюрідний брат дав тобі дуже ганебне прізвисько і, що ще гірше, любить так тебе називати при друзях. Ти просив його перестати, але йому дуже смішно дивитися, як ти червонієш."
+ },
+ "Question_4_AnswerOne": {
+  "en": "This is a terrible practice. A person's thoughts are his own and no one, not even a king, has the right to make such an invasion into another human's mind.",
+  "uk": "Це жахлива практика. Думки людини належать тільки їй, і ніхто, навіть король, не має права так вдиратися в чужий розум."
+ },
+ "Question_4_AnswerThree": {
+  "en": "In these times, it is a necessary evil. Although you do not necessarily like the idea, a Telepath could have certain advantages during a time of war or in finding someone innocent of a crime.",
+  "uk": "За таких часів це неминуче зло. Хоч тобі ця думка й не до вподоби, телепат може стати в пригоді під час війни чи щоб довести, що хтось не винен у злочині."
+ },
+ "Question_4_AnswerTwo": {
+  "en": "Loyal followers to the King have nothing to fear from a Telepath. It is important to have a method of finding assassins and spies before it is too late.",
+  "uk": "Вірним підданим короля нема чого боятися телепата. Важливо мати спосіб викривати вбивць і шпигунів, поки не пізно."
+ },
+ "Question_4_Question": {
+  "en": "There is a lot of heated discussion at the local tavern over a group of people called 'Telepaths'. They have been hired by certain City-State kings. Rumor has it these Telepaths read a person's mind and tell their lord whether a follower is telling the truth or not.",
+  "uk": "У місцевій корчмі гаряче сперечаються про людей, яких звуть 'телепатами'. Їх наймають деякі королі міст-держав. Кажуть, ці телепати читають думки й повідомляють своєму панові, чи підданий каже правду."
+ },
+ "Question_5_AnswerOne": {
+  "en": "Return to the store and give the shopkeeper his hard-earned money, explaining to him the mistake?",
+  "uk": "Повернутися до крамниці й віддати крамареві його тяжко зароблені гроші, пояснивши помилку?"
+ },
+ "Question_5_AnswerThree": {
+  "en": "Pocket the extra money, knowing that shopkeepers in general tend to overcharge customers anyway?",
+  "uk": "Покласти зайві гроші до кишені, бо крамарі й так здебільшого деруть з покупців забагато?"
+ },
+ "Question_5_AnswerTwo": {
+  "en": "Decide to put the extra money to good use and purchase items that would help your family?",
+  "uk": "Пустити зайві гроші на добру справу й купити щось корисне для родини?"
+ },
+ "Question_5_Question": {
+  "en": "Your mother sends you to the market with a list of goods to buy. After you finish you find that by mistake a shopkeeper has given you too much money back in exchange for one of the items.",
+  "uk": "Мати посилає тебе на ринок зі списком покупок. Упоравшись, ти помічаєш, що крамар помилково дав тобі забагато решти за одну з речей."
+ },
+ "Question_6_AnswerOne": {
+  "en": "Pick up the bag and signal to the guard, knowing that the only honorable thing to do is return the money to its rightful owner?",
+  "uk": "Підняти гаманець і погукати вартового, бо єдине чесне, що можна зробити, - це повернути гроші законному власникові?"
+ },
+ "Question_6_AnswerThree": {
+  "en": "Pick up the bag and pocket it, knowing that the extra windfall will help your family in times of trouble?",
+  "uk": "Підняти гаманець і сховати до кишені, бо цей несподіваний прибуток допоможе родині в скрутні часи?"
+ },
+ "Question_6_AnswerTwo": {
+  "en": "Leave the bag there, knowing that it is better not to get involved?",
+  "uk": "Лишити гаманець на місці, бо краще не встрявати?"
+ },
+ "Question_6_Question": {
+  "en": "While in a market place you witness a thief cut a purse from a noble. Even as he does so, the noble notices and calls for the city guards. In his haste to get away, the thief drops the purse near you. Surprisingly, no one seems to notice the bag of coins at your feet.",
+  "uk": "На ринку ти бачиш, як злодій зрізає гаманець у шляхтича. Шляхтич помічає це й кличе міську варту. Тікаючи, злодій упускає гаманець біля тебе. Хоч як дивно, ніхто не помічає мішечка з монетами в тебе під ногами."
+ },
+ "Question_7_AnswerOne": {
+  "en": "Decline his offer, knowing that your father expects you to do the work, and it is better not to be in debt?",
+  "uk": "Відмовитися, бо батько чекає, що роботу зробиш ти, та й краще не бути в боргу?"
+ },
+ "Question_7_AnswerThree": {
+  "en": "Accept his offer, reasoning that as long as the stables are cleaned, it matters not who does the cleaning?",
+  "uk": "Погодитися, адже головне, щоб стайню вичистили, а хто саме - байдуже?"
+ },
+ "Question_7_AnswerTwo": {
+  "en": "Ask him to help you, knowing that two people can do the job faster than one, and agree to help him with one task of his choosing in the future?",
+  "uk": "Попросити його допомогти, бо удвох упораєтеся швидше, і пообіцяти колись допомогти йому з однією справою на його вибір?"
+ },
+ "Question_7_Question": {
+  "en": "Your father sends you on a task which you loathe, cleaning the stables. On the way there, pitchfork in hand, you run into your friend from the homestead near your own. He offers to do it for you, in return for a future favor of his choosing.",
+  "uk": "Батько посилає тебе робити те, що ти ненавидиш, - чистити стайню. Дорогою туди, з вилами в руках, ти зустрічаєш друга з сусідньої садиби. Він пропонує зробити це за тебе, а натомість колись попросить про послугу на свій вибір."
+ },
+ "Question_8_AnswerOne": {
+  "en": "Position yourself between the pipe and your mother?",
+  "uk": "Стати між трубою й матір'ю?"
+ },
+ "Question_8_AnswerThree": {
+  "en": "Push your mother out of the way?",
+  "uk": "Відштовхнути матір убік?"
+ },
+ "Question_8_AnswerTwo": {
+  "en": "Grab the hot pipe and try to push it away?",
+  "uk": "Схопити гарячу трубу й спробувати її відіпхнути?"
+ },
+ "Question_8_Question": {
+  "en": "Your mother asks you to help fix the stove. While you are working, a very hot pipe slips its moorings and falls towards her.",
+  "uk": "Мати просить тебе допомогти полагодити піч. Поки ти працюєш, розпечена труба зривається з кріплень і падає на неї."
+ },
+ "Question_9_AnswerOne": {
+  "en": "Drop the sweetroll and step on it, then get ready for the fight?",
+  "uk": "Кинути булочку, наступити на неї й готуватися до бійки?"
+ },
+ "Question_9_AnswerThree": {
+  "en": "Act like you're going to give him the sweetroll, but at the last minute throw it in the air, hoping that they'll pay attention to it long enough for you to get a shot in on the leader?",
+  "uk": "Удати, що віддаєш йому булочку, але в останню мить підкинути її вгору, сподіваючись, що вони задивляться на неї, а ти тим часом устигнеш ударити ватажка?"
+ },
+ "Question_9_AnswerTwo": {
+  "en": "Give him the sweetroll now without argument, knowing that later this afternoon you will have all your friends with you and can come and take whatever he owes you?",
+  "uk": "Віддати йому булочку без суперечок, бо пополудні з тобою будуть усі друзі, і тоді можна буде прийти й забрати все, що він тобі винен?"
+ },
+ "Question_9_Question": {
+  "en": "While in town the baker gives you a sweetroll. Delighted, you take it into an alley to enjoy, only to be intercepted by a gang of three other kids your age. The leader demands the sweetroll, or else he and his friends will beat you and take it.",
+  "uk": "У місті пекар дає тобі солодку булочку. Зрадівши, ти відходиш із нею в провулок, щоб поласувати, але тебе перестрівають троє інших дітлахів твого віку. Ватажок вимагає булочку, бо інакше він із друзями відлупцює тебе й однаково її забере."
+ },
+ "Question_10_AnswerOne": {
+  "en": "Rush to the town's aid immediately, despite your lack of knowledge of the circumstances?",
+  "uk": "Негайно кинутися на допомогу місту, хоч і не знаєш, що сталося?"
+ },
+ "Question_10_AnswerThree": {
+  "en": "Rush to the man's aid immediately, despite your lack of knowledge of the circumstances?",
+  "uk": "Негайно кинутися на допомогу чоловікові, хоч і не знаєш, що сталося?"
+ },
+ "Question_10_AnswerTwo": {
+  "en": "Stand aside and allow the man and mob to pass, realizing that it is probably best not to get involved?",
+  "uk": "Стати осторонь і пропустити чоловіка й натовп, розуміючи, що, мабуть, краще не встрявати?"
+ },
+ "Question_10_Question": {
+  "en": "Entering town you find that you are witness to a very well-dressed man running from a crowd. He screams to you for help. The crowd behind him seems very angry.",
+  "uk": "Заходячи в місто, ти бачиш, як від натовпу тікає дуже багато вбраний чоловік. Він кричить тобі, благаючи допомогти. Натовп за ним, схоже, дуже розлючений."
+ },
+ "Level_Up_Default": {
+  "en": "The results of hard work and dedication always look like luck to saps. But you know you've earned every ounce of your success.",
+  "uk": "Плоди тяжкої праці й відданості справі недотепам завжди здаються везінням. Але ти знаєш, що заслужив кожну крихту свого успіху."
+ },
+ "Level_Up_Level2": {
+  "en": "You realize that all your life you have been coasting along as if you were in a dream. Suddenly, facing the trials of the last few days, you have come alive.",
+  "uk": "Ти розумієш, що все життя пливло собі за течією, наче уві сні. І раптом, зіткнувшись із випробуваннями останніх днів, ти прокинувся."
+ },
+ "Level_Up_Level3": {
+  "en": "You realize that you are catching on to the secret of success. It's just a matter of concentration.",
+  "uk": "Ти розумієш, що починаєш збагати секрет успіху. Уся річ у зосередженості."
+ },
+ "Level_Up_Level4": {
+  "en": "It's all suddenly obvious to you. You just have to concentrate. All the energy and time you've wasted -- it's a sin. But without the experience you've gained, taking risks, taking responsibility for failure, how could you have understood?",
+  "uk": "Раптом тобі все стає ясно. Треба просто зосередитися. Уся змарнована сила й час - це гріх. Але без набутого досвіду, без ризику, без відповідальності за невдачі, хіба ти зміг би це зрозуміти?"
+ },
+ "Level_Up_Level5": {
+  "en": "Everything you do is just a bit easier, more instinctive, more satisfying. It is as though you had suddenly developed keen senses and instincts.",
+  "uk": "Усе, що ти робиш, дається трохи легше, природніше, приносить більше втіхи. Наче в тебе раптом загострилися чуття й нюх."
+ },
+ "Level_Up_Level6": {
+  "en": "You sense yourself more aware, more open to new ideas. You've learned a lot about Morrowind. It's hard to believe how ignorant you were -- but now you have so much more to learn.",
+  "uk": "Ти відчуваєш, що став уважнішим, відкритішим до нового. Ти багато дізнався про Морровінд. Важко повірити, яким невігласом ти був, - але тепер попереду ще стільки науки."
+ },
+ "Level_Up_Level7": {
+  "en": "You resolve to continue pushing yourself. Perhaps there's more to you than you thought.",
+  "uk": "Ти вирішуєш і далі не давати собі спуску. Може, ти здатен на більше, ніж гадав."
+ },
+ "Level_Up_Level8": {
+  "en": "The secret does seem to be hard work, yes, but it's also a kind of blind passion, an inspiration.",
+  "uk": "Секрет, схоже, таки в тяжкій праці, так, але ще й у якійсь сліпій пристрасті, натхненні."
+ },
+ "Level_Up_Level9": {
+  "en": "Everything you do is just a bit easier, more instinctive, more satisfying. It is as though you had suddenly developed keen senses and instincts.",
+  "uk": "Усе, що ти робиш, дається трохи легше, природніше, приносить більше втіхи. Наче в тебе раптом загострилися чуття й нюх."
+ },
+ "Level_Up_Level10": {
+  "en": "You woke today with a new sense of purpose. You're no longer afraid of failure. Failure is just an opportunity to learn something new.",
+  "uk": "Сьогодні ти прокинувся з новим відчуттям мети. Ти більше не боїшся невдачі. Невдача - це просто нагода навчитися чогось нового."
+ },
+ "Level_Up_Level11": {
+  "en": "Being smart doesn't hurt. And a little luck now and then is nice. But the key is patience and hard work. And when it pays off, it's SWEET!",
+  "uk": "Бути розумним не завадить. І трохи удачі час від часу теж приємно. Але головне - терпіння й тяжка праця. А коли вони окупаються, це СОЛОДКО!"
+ },
+ "Level_Up_Level12": {
+  "en": "You can't believe how easy it is. You just have to go -- a little crazy. And then, suddenly, it all makes sense, and everything you do turns to gold.",
+  "uk": "Не віриться, що це так просто. Треба лише трохи - збожеволіти. І тоді раптом усе стає зрозумілим, і все, до чого торкнешся, обертається на золото."
+ },
+ "Level_Up_Level13": {
+  "en": "It's the most amazing thing. Yesterday it was hard, and today it is easy. Just a good night's sleep, and yesterday's mysteries are today's masteries.",
+  "uk": "Дивовижна річ. Учора було важко, а сьогодні легко. Лише добре виспатися - і вчорашні загадки стають сьогоднішнім умінням."
+ },
+ "Level_Up_Level14": {
+  "en": "Today you wake up, full of energy and ideas, and you know, somehow, that overnight everything has changed. What a difference a day makes.",
+  "uk": "Сьогодні ти прокидаєшся, сповнений сил і задумів, і чомусь знаєш, що за ніч усе змінилося. Як багато важить один день."
+ },
+ "Level_Up_Level15": {
+  "en": "Today you suddenly realized the life you've been living, the punishment your body has taken -- there are limits to what the body can do, and perhaps you have reached them. You've wondered what it is like to grow old. Well, now you know.",
+  "uk": "Сьогодні ти раптом усвідомив, яким життям жив, яких мук зазнало твоє тіло, - тіло має межі, і, може, ти їх уже досяг. Ти колись думав, як це - старіти. Що ж, тепер знаєш."
+ },
+ "Level_Up_Level16": {
+  "en": "You've been trying too hard, thinking too much. Relax. Trust your instincts. Just be yourself. Do the little things, and the big things take care of themselves.",
+  "uk": "Ти надто силкувався, надто багато думав. Розслабся. Довіряй чуттю. Будь собою. Роби дрібні справи, а великі складуться самі."
+ },
+ "Level_Up_Level17": {
+  "en": "Life isn't over. You can still get smarter, or cleverer, or more experienced, or meaner -- but your body and soul just aren't going to get any younger.",
+  "uk": "Життя не скінчилося. Ти ще можеш стати розумнішим, кмітливішим, досвідченішим чи злішим, - але тіло й душа вже не молодшатимуть."
+ },
+ "Level_Up_Level18": {
+  "en": "The challenge now is to stay at the peak as long as you can. You may be as strong today as any mortal who has ever walked the earth, but there's always someone younger, a new challenger.",
+  "uk": "Тепер головне - якомога довше втриматися на вершині. Може, сьогодні ти такий сильний, як ніхто зі смертних, хто будь-коли ходив землею, але завжди знайдеться хтось молодший, новий суперник."
+ },
+ "Level_Up_Level19": {
+  "en": "You're really good. Maybe the best. And that's why it's so hard to get better. But you just keep trying, because that's the way you are.",
+  "uk": "Ти справді добрий. Може, найкращий. Тому й так важко стати ще кращим. Але ти не облишаєш спроб, бо такий уже ти є."
+ },
+ "Level_Up_Level20": {
+  "en": "You'll never be better than you are today. If you are lucky, by superhuman effort, you can avoid slipping backwards for a while. But sooner or later, you're going to lose a step, or drop a beat, or miss a detail -- and you'll be gone forever.",
+  "uk": "Кращим, ніж сьогодні, ти вже не станеш. Якщо пощастить, надлюдськими зусиллями ти ще якийсь час не скочуватимешся назад. Але рано чи пізно ти оступишся, зіб'єшся з ритму чи проґавиш дрібницю - і зникнеш назавжди."
+ }
+}

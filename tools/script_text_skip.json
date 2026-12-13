@@ -1,5 +1,6 @@
 [
  "%f",
+ ", ",
  "1. Discount set to CrimeGoldDiscount %.0f",
  "2. PCCrimeLevel set to discount, discount should still be %.0f",
  "3. discount set back to new GetPCCrimeLevel, %.0f",
@@ -389,11 +390,14 @@
  "You are sent to the Zainab Camp!",
  "Zainab Camp",
  "ab01CellChanged",
+ "ahrkanch",
  "correct location",
  "detected spell",
+ "fahl yagr",
  "hit PC",
  "hit somethin else",
  "hit something else",
+ "nchuthshah",
  "npcDisposition %.0f",
  "npcMult %.3f pcMult %.3f",
  "npcPower %.3f \tpcPower %.3f \tT_Glob_Speech_Debate %.3f",
@@ -407,9 +411,15 @@
  "pcFatigueCurrent %.0f \tpcFatigueMax %.0f \tpcFatigueRatio %.3f",
  "pcSpeechcraft %.0f \t\tpcMercantile %.0f \t\tpcPersonality %.0f \t\tpcIntelligence %.0f \tpcLuck %.0f",
  "reactorRodsState = %G",
+ "rkung",
  "running PrisonSafe",
  "script already running",
  "spawned paper",
+ "stuh",
  "test",
- "too far"
+ "thua angz",
+ "thunch",
+ "too far",
+ "ur thu ahrkanch",
+ "ur thu melz kagren"
 ]

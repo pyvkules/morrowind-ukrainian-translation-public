@@ -1177,6 +1177,56 @@ def set_locale(path, remove=False):
     return changed
 
 
+def text_fallbacks(cfg_path, mod_dir, remove=False):
+    """Перекласти тексти, що живуть у самому openmw.cfg, а не в плагінах.
+
+    Питання для створення класу (`fallback=Question_1_Question,...`) і
+    повідомлення про новий рівень (`fallback=Level_Up_Level2,...`) рушій бере
+    з рядків `fallback=`, які майстер переносить з Morrowind.ini. Жоден
+    плагін їх не містить, тож переклад гри їх не торкався, і анкета на старті
+    лишалася англійською.
+
+    Міняємо значення на місці й лише тоді, коли воно дослівно збігається з
+    англійським оригіналом: чужих правок не чіпаємо. Вилучення робить
+    навпаки, повертає оригінал там, де стоїть наш переклад.
+    """
+    src = None
+    for root in (mod_dir, payload_root()):
+        p = os.path.join(root, 'tools', 'fallback', 'uk_fallback.json')
+        if os.path.isfile(p):
+            src = p
+            break
+    if not src:
+        return []
+    with io.open(src, encoding='utf-8') as f:
+        table = dict((k, v) for k, v in json.load(f).items()
+                     if not k.startswith('_'))
+
+    changed = []
+    for p in chain_cfgs(cfg_path):
+        lines = read_cfg(p)
+        n = 0
+        for i, ln in enumerate(lines):
+            s = ln.strip()
+            if not s.startswith('fallback=') or ',' not in s:
+                continue
+            key, value = s[len('fallback='):].split(',', 1)
+            row = table.get(key.strip())
+            if not row:
+                continue
+            have, want = (row['uk'], row['en']) if remove else (row['en'], row['uk'])
+            if value.strip() == have:
+                lines[i] = 'fallback=%s,%s' % (key.strip(), want)
+                n += 1
+        if n:
+            backup_once(p, changed)
+            write_cfg(p, lines)
+            changed.append('%s текстів анкети й нового рівня у %s'
+                           % ('повернуто англійських' if remove
+                              else 'перекладено %d' % n, p))
+    return changed
+
+
 def set_locale_everywhere(cfg_path, remove=False):
     changed = []
     for p in settings_files(cfg_path):
@@ -1561,6 +1611,8 @@ def uninstall_from(cfg):
         out('  ' + note)
     for note in set_locale_everywhere(cfg, remove=True):
         out('  ' + note)
+    for note in text_fallbacks(cfg, mod_dir, remove=True):
+        out('  ' + note)
     for note in tes3mp_font(cfg, mod_dir, remove=True):
         out('  ' + note)
     if os.path.isfile(os.path.join(mod_dir, MARKER)):
@@ -1681,6 +1733,8 @@ def install_to(cfg):
     for note in tes3mp_font(cfg, mod_dir):
         out('  ' + note)
     for note in set_locale_everywhere(cfg):
+        out('  ' + note)
+    for note in text_fallbacks(cfg, mod_dir):
         out('  ' + note)
 
     for note in verify_cfg(cfg, mod_dir):

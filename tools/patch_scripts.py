@@ -59,6 +59,10 @@ LEFTOVER = os.path.join(HERE, '_remaining_script_text.txt')
 # необов'язкова, і обидва написання трапляються в тих самих скриптах.
 SAY = re.compile(r'(\bsay(?:done)?\s*,?\s*"[^"]*"\s*,?\s*")([^"]*)(")', re.I)
 MBOX = re.compile(r'\bmessagebox\b', re.I)
+# `Choice "Так" 1 "Ні" 2` - варіанти відповіді в репліках. Живуть у скрипті
+# самої репліки (BNAM запису INFO), а не в SCPT, тож довго лишалися поза
+# увагою: гравець бачив українську репліку й англійські відповіді на неї.
+CHOICE = re.compile(r'\bchoice\b', re.I)
 LETTER = re.compile(r'[A-Za-z]')
 FMT = re.compile(r'%[-+ #0-9.]*[A-Za-z]')
 CYR = set(range(0x410, 0x450)) | {0x404, 0x406, 0x407, 0x454, 0x456, 0x457,
@@ -145,14 +149,27 @@ def translate(en, words, stats):
     return uk
 
 
-def fix_messagebox(line, words, stats):
-    """Переписати всі рядки в лапках після MessageBox.
+def keyword_at(line, keyword):
+    """Перший збіг ключового слова в коді, а не в лапках чи коментарі.
+
+    Слово choice трапляється й усередині субтитрів («Make your choice»),
+    тож рядок Say із таким текстом не можна розбирати як Choice.
+    """
+    for m in keyword.finditer(line):
+        head = line[:m.start()]
+        if head.count('"') % 2 == 0 and ';' not in re.sub(r'"[^"]*"', '', head):
+            return m
+    return None
+
+
+def fix_messagebox(line, words, stats, keyword=MBOX):
+    """Переписати всі рядки в лапках після MessageBox (чи Choice).
 
     Ідемо посимвольно, бо доводів буває скільки завгодно: саме
     повідомлення, далі кнопки, між ними можуть стояти змінні без лапок.
     Крапка з комою поза лапками починає коментар - далі не чіпаємо.
     """
-    m = MBOX.search(line)
+    m = keyword_at(line, keyword)
     if not m:
         return line
     out = [line[:m.end()]]
@@ -181,8 +198,11 @@ def fix_messagebox(line, words, stats):
 def fix_text(text, words, stats):
     lines = text.split('\n')
     for n, line in enumerate(lines):
-        if MBOX.search(line):
+        if keyword_at(line, MBOX):
             lines[n] = fix_messagebox(line, words, stats)
+            continue
+        if keyword_at(line, CHOICE):
+            lines[n] = fix_messagebox(line, words, stats, CHOICE)
             continue
 
         def swap(m):
@@ -202,11 +222,14 @@ def process(data, words, stats):
         header_rest = data[pos + 8:pos + 16]
         body = data[pos + 16:pos + 16 + size]
 
-        if rtype == b'SCPT':
+        # SCPT - окремі скрипти (джерело в SCTX); INFO - скрипт-наслідок
+        # репліки (BNAM): там Choice, а подекуди й MessageBox та Say.
+        if rtype in (b'SCPT', b'INFO'):
+            src = b'SCTX' if rtype == b'SCPT' else b'BNAM'
             subs = list(subrecords(body))
             dirty = False
             for i, (st, sd) in enumerate(subs):
-                if st != b'SCTX':
+                if st != src:
                     continue
                 z = sd.endswith(b'\0')
                 text = (sd[:-1] if z else sd).decode('cp1251', 'replace')
@@ -239,10 +262,26 @@ def main():
         if not path or not os.path.isfile(path):
             continue
         raw = open(path, 'rb').read()
-        if b'SCPT' not in raw:
+        if b'SCPT' not in raw and b'BNAM' not in raw:
             continue
+        # Що лишилось, рахуємо за оригіналом, а не за зібраною копією. Копія
+        # Morrowind.esm у перекладача походить з tools/base.esm, де давній
+        # переклад уже переписав частину написів: звіт показував «0 лишилось»,
+        # а гравець зі Steam-грою бачив англійські субтитри на кораблі.
+        orig = resolved.get(c.lower())
+        if orig and os.path.isfile(orig) and orig != path:
+            probe = {'seen': 0, 'done': 0, 'warn': 0, 'left': {},
+                     'skip': stats['skip'], 'skipped': 0}
+            process(open(orig, 'rb').read(), words, probe)
+            for en, k in probe['left'].items():
+                stats['left'][en] = stats['left'].get(en, 0) + k
+            stats['left_orig'] = True
         before = stats['done']
+        left_before = dict(stats['left'])
         new = process(raw, words, stats)
+        if stats.get('left_orig') and orig and orig != path:
+            stats['left'] = left_before        # лік уже взято з оригіналу
+            stats['left_orig'] = False
         if stats['done'] > before:
             touched.append((stats['done'] - before, c))
             if APPLY:
