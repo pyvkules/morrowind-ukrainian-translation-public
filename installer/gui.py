@@ -101,6 +101,7 @@ class App:
         self.queue = queue.Queue()
         self.busy = False
         self.cfgs = install.cfg_candidates()
+        self.hinted = False
         self.state = {}
         self.visible = []
         self.items = {}
@@ -393,12 +394,17 @@ class App:
             exes = install.morrowind_exes()
             self.path.configure(text=(os.path.dirname(exes[0]) if exes
                                       else 'гру не знайдено'))
-        self.change.configure(fg=GOLD if (have or game) else OFF)
+        self.change.configure(fg=GOLD)
 
         has_tr = have and self.installed(self.cfg())
         self.cards[TR].set(have, 'потрібен OpenMW')
         self.cards[ENGINE].set(bool(game) and not engine, 'уже є')
         self.cards[MODS].set(bool(game), 'гру не знайдено')
+        if not game and not self.hinted:
+            # Сіра картка сама нічого не пояснює: кажемо, як її ввімкнути.
+            self.hinted = True
+            self.write('Не бачу теки гри, тому OpenMW і моди автора недоступні. '
+                       'Натисни «Змінити» й покажи Morrowind.exe.')
         if has_tr:
             self.cards[TR].state_word('стоїть')
 
@@ -425,15 +431,29 @@ class App:
         self.rm.enable(has_tr)
 
     def browse(self):
+        """Указати openmw.cfg або саму гру.
+
+        Гру просимо тоді, коли не знайшли її самі: без неї не ставляться ні
+        OpenMW, ні моди автора, і картки з ними лишалися сірими без жодного
+        виходу. Тепер можна показати Morrowind.exe чи Morrowind.esm.
+        """
         p = filedialog.askopenfilename(
-            title='Знайди файл openmw.cfg',
-            filetypes=[('Налаштування OpenMW', 'openmw.cfg'),
+            title='Знайди openmw.cfg або Morrowind.exe',
+            filetypes=[('Налаштування OpenMW або гра',
+                        'openmw.cfg Morrowind.exe Morrowind.esm'),
                        ('Усі файли', '*.*')])
-        if p:
-            if p not in self.cfgs:
-                self.cfgs.append(p)
-            self.path.configure(text=p)
+        if not p:
+            return
+        if os.path.basename(p).lower() in ('morrowind.exe', 'morrowind.esm'):
+            game = install.set_game(p)
             self.refresh()
+            self.write('Гра: %s' % game if game else
+                       'Тут немає Morrowind.esm. Покажи Morrowind.exe з теки гри.')
+            return
+        if p not in self.cfgs:
+            self.cfgs.append(p)
+        self.path.configure(text=p)
+        self.refresh()
 
     # --- журнал -----------------------------------------------------------------
 

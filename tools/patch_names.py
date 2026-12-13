@@ -72,6 +72,22 @@ if os.path.isfile(fixp):
         if rt != '_comment':
             fixups[rt.encode('ascii')] = pairs
 
+# Описи навичок, магічних ефектів, класів, рас і знаків народження (DESC).
+# Окремо від назв, бо ключ тут - цілий абзац. Без цього описи лишалися
+# англійськими двічі: у гравця, бо старий переклад жив лише в tools/base.esm,
+# якого нема в репозиторії, і в будь-кого з модом, що перевизначає ці записи
+# (Natural Character Growth переписує всі 27 навичок, Patch for Purists -
+# десяток ефектів, раси й класи).
+DESC_TYPES = {b'SKIL', b'MGEF', b'CLAS', b'RACE', b'BSGN'}
+descs, desc_legacy = {}, {}
+descp = os.path.join(TOOLS, 'desc', 'uk_desc.json')
+if os.path.isfile(descp):
+    for k, v in json.load(open(descp, encoding='utf-8')).items():
+        if k == '_legacy':
+            desc_legacy = v
+        elif not k.startswith('_'):
+            descs[k] = v
+
 cells = {}
 legacy_cell = os.path.join(TOOLS, 'legacy', 'cell.json')
 if CELLS and os.path.isfile(legacy_cell):
@@ -93,6 +109,35 @@ def subrecords(body):
         sp += 8 + ssize
 
 
+def encode(text, stats):
+    try:
+        return text.encode('cp1251')
+    except UnicodeEncodeError as e:
+        stats['warn'] += 1
+        print('  WARN cp1251:', repr(text[:50]), e)
+        return text.encode('cp1251', 'replace')
+
+
+def desc_uk(cur):
+    """Наш опис для поточного DESC або None.
+
+    Ключ - англійський текст без \\r і крайових пробілів: моди переносять ті
+    самі описи то з \\r\\n, то з \\n, то з хвостовим переносом. Хвіст і стиль
+    переносів лишаємо як в оригіналі, міняємо тільки сам текст.
+    """
+    plain = cur.replace('\r', '')
+    key = plain.strip()
+    key = desc_legacy.get(key, key)
+    new = descs.get(key)
+    if not new or new == key:
+        return None
+    tail = plain[len(plain.rstrip()):]
+    new = new + tail
+    if '\r\n' in cur:
+        new = new.replace('\n', '\r\n')
+    return new if new != cur else None
+
+
 def process(data, stats):
     out = bytearray()
     pos, n = 0, len(data)
@@ -108,22 +153,30 @@ def process(data, stats):
         elif rtype == b'CELL' and cells:
             table, tag = cells, b'NAME'
 
-        if table:
+        if table or rtype in DESC_TYPES:
             subs = list(subrecords(body))
             dirty = False
+            if rtype in DESC_TYPES:
+                for i, (st, sd) in enumerate(subs):
+                    if st != b'DESC':
+                        continue
+                    z = sd.endswith(b'\0')
+                    new = desc_uk((sd[:-1] if z else sd).decode('cp1251', 'replace'))
+                    if new:
+                        subs[i] = (st, encode(new, stats) + (b'\0' if z else b''))
+                        dirty = True
+                        stats['written'] += 1
+                        stats['desc'] += 1
             for i, (st, sd) in enumerate(subs):
+                if not table:
+                    break
                 if st != tag:
                     continue
                 z = sd.endswith(b'\0')
                 cur = (sd[:-1] if z else sd).decode('cp1251', 'replace')
                 new = fixups.get(rtype, {}).get(cur) or table.get(cur)
                 if new:
-                    try:
-                        b = new.encode('cp1251')
-                    except UnicodeEncodeError as e:
-                        stats['warn'] += 1
-                        print('  WARN cp1251:', repr(new[:50]), e)
-                        b = new.encode('cp1251', 'replace')
+                    b = encode(new, stats)
                     subs[i] = (st, b + b'\0' if z else b)
                     dirty = True
                     stats['written'] += 1
@@ -137,7 +190,7 @@ def process(data, stats):
     return bytes(out)
 
 
-total = {'written': 0, 'warn': 0}
+total = {'written': 0, 'warn': 0, 'desc': 0}
 touched = []
 for c in contents:
     local = os.path.join(MODROOT, c)
@@ -160,6 +213,7 @@ if len(touched) > 15:
     print('... ще %d плагінів' % (len(touched) - 15))
 print()
 print('плагінів змінено : %d' % len(touched))
-print('назв переписано  : %d' % total['written'])
+print('назв переписано  : %d' % (total['written'] - total['desc']))
+print('описів переписано: %d' % total['desc'])
 print('помилок кодування: %d' % total['warn'])
 print('режим            : %s' % ('APPLIED' if APPLY else 'DRY RUN (--apply)'))

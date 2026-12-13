@@ -36,6 +36,7 @@
     ukrainizer-setup.exe --uninstall      # прибрати за собою
     ukrainizer-setup.exe --dry-run        # лише показати, що зробить
 """
+import glob
 import io
 import json
 import os
@@ -474,9 +475,51 @@ def steam_libraries():
     return uniq_paths(libs, want_dir=True)
 
 
+def registry_game_dirs():
+    """Теки гри, які записали в реєстр її власні встановлювачі.
+
+    Steam, GOG і давній диск Bethesda кладуть шлях кожен у свій ключ. Саме
+    їх читає і майстер OpenMW, тож коли гру бачить він, побачимо й ми, хай
+    вона стоїть на будь-якому диску й у теці з будь-якою назвою.
+    """
+    found = []
+    try:
+        import winreg
+    except ImportError:
+        return found
+    keys = [
+        (r'SOFTWARE\Bethesda Softworks\Morrowind', 'Installed Path'),
+        (r'SOFTWARE\WOW6432Node\Bethesda Softworks\Morrowind', 'Installed Path'),
+        (r'SOFTWARE\GOG.com\Games\1435828767', 'path'),
+        (r'SOFTWARE\WOW6432Node\GOG.com\Games\1435828767', 'path'),
+        (r'SOFTWARE\GOG.com\Games\1440163901', 'path'),
+        (r'SOFTWARE\WOW6432Node\GOG.com\Games\1440163901', 'path'),
+        (r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+         r'\Steam App 22320', 'InstallLocation'),
+        (r'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'
+         r'\Steam App 22320', 'InstallLocation'),
+    ]
+    for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        for path, name in keys:
+            try:
+                with winreg.OpenKey(hive, path) as k:
+                    found.append(winreg.QueryValueEx(k, name)[0])
+            except OSError:
+                pass
+    return uniq_paths(found, want_dir=True)
+
+
 def morrowind_exes():
-    """Оригінальний рушій — шукаємо, щоб пояснити, чому не підтримуємо."""
+    """Оригінальний рушій — шукаємо, щоб пояснити, чому не підтримуємо.
+
+    Заразом це й головний спосіб знайти саму гру, коли OpenMW її ще не
+    налаштував. Тому шукаємо широко: реєстр, бібліотеки Steam, типові теки
+    GOG Galaxy і Xbox. Без цього гравцеві з грою в «D:\\Ігри» картка з
+    модами автора лишалася сірою, і пояснити, чому, ми не могли.
+    """
     cand = []
+    for d in registry_game_dirs():
+        cand.append(os.path.join(d, 'Morrowind.exe'))
     for lib in steam_libraries():
         cand.append(os.path.join(lib, 'steamapps', 'common', 'Morrowind',
                                  'Morrowind.exe'))
@@ -485,11 +528,38 @@ def morrowind_exes():
             r'%s:\SteamLibrary\steamapps\common\Morrowind\Morrowind.exe' % drive,
             r'%s:\Program Files (x86)\Steam\steamapps\common\Morrowind'
             r'\Morrowind.exe' % drive,
+            r'%s:\Program Files (x86)\GOG Galaxy\Games\Morrowind'
+            r'\Morrowind.exe' % drive,
+            r'%s:\Program Files\GOG Galaxy\Games\Morrowind'
+            r'\Morrowind.exe' % drive,
             r'%s:\GOG Games\Morrowind\Morrowind.exe' % drive,
             r'%s:\Games\Morrowind\Morrowind.exe' % drive,
             r'%s:\Morrowind\Morrowind.exe' % drive,
         ]
+        # Xbox / Game Pass: тека зветься по-різному залежно від видання
+        cand += glob.glob(r'%s:\XboxGames\*Morrowind*\Content\Morrowind.exe'
+                          % drive)
     return [p for p in uniq_paths(cand) if os.path.isfile(p)]
+
+
+# Тека Data Files, яку гравець указав руками. Має перевагу над усіма здогадами.
+GAME_HINT = None
+
+
+def set_game(path):
+    """Запам'ятати гру, яку вказав гравець: Morrowind.exe, Morrowind.esm чи теку.
+
+    Повертає теку Data Files або None, якщо Morrowind.esm там немає.
+    """
+    global GAME_HINT
+    if not path:
+        return None
+    d = path if os.path.isdir(path) else os.path.dirname(path)
+    for cand in (d, os.path.join(d, 'Data Files')):
+        if os.path.isfile(os.path.join(cand, 'Morrowind.esm')):
+            GAME_HINT = cand
+            return cand
+    return None
 
 
 def engine_font_dirs(cfg_path):
@@ -616,12 +686,36 @@ def heal_cfg(path, changed):
     return True
 
 
+def cfg_value(raw):
+    """Значення з openmw.cfg так, як його розуміє рушій.
+
+    Шлях у лапках OpenMW екранує амперсандом: `&&` - це `&`, `&"` - лапка.
+    Тека «Morrowind & mods» записується як `"...Morrowind && mods..."`, і без
+    розекранування ми шукали гру в неіснуючій теці.
+    """
+    v = raw.strip()
+    if len(v) >= 2 and v[0] == '"':
+        out_, i = [], 1
+        while i < len(v):
+            c = v[i]
+            if c == '&' and i + 1 < len(v):
+                out_.append(v[i + 1])
+                i += 2
+                continue
+            if c == '"':
+                break
+            out_.append(c)
+            i += 1
+        return ''.join(out_)
+    return v.strip('"')
+
+
 def data_dirs(lines, cfg_path):
     dirs = []
     for ln in lines:
         s = ln.strip()
         if s.startswith('data='):
-            d = s[5:].strip().strip('"')
+            d = cfg_value(s[5:])
             if not os.path.isabs(d):
                 d = os.path.join(os.path.dirname(cfg_path), d)
             dirs.append(d)
@@ -1288,8 +1382,11 @@ def game_data_dir(cfg=None):
 
     Коли конфігурація вже є, гру краще питати в неї: там записано ту саму
     теку, яку відкриває рушій, хай вона лежить де завгодно. Здогади по
-    дисках лишаються на випадок, коли OpenMW у людини ще немає.
+    дисках лишаються на випадок, коли OpenMW у людини ще немає. Над усім
+    стоїть тека, яку гравець указав сам.
     """
+    if GAME_HINT:
+        return GAME_HINT
     if cfg and os.path.isfile(cfg):
         master = find_master(all_data_dirs(cfg))
         if master:
