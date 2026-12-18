@@ -78,7 +78,7 @@ def build_maps():
             en2uk.setdefault(en.lower(), ukid)
     pat = forms.build(set(en2uk.values()))
     ws = sorted({w for w in en2uk if len(w) >= 3}, key=len, reverse=True)
-    en_re = re.compile(r'(?<!\w)(' + '|'.join(re.escape(w) for w in ws) + r')(?!\w)',
+    en_re = re.compile(r'(?<!\w)(' + '|'.join(re.escape(w) for w in ws) + r')',
                        re.IGNORECASE)
     return en2uk, pat, en_re
 

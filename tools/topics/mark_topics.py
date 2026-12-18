@@ -68,8 +68,13 @@ TOPIC_PAT = forms.build(set(en2uk.values()))
 
 
 def alt(words):
+    # Межу слова ставимо лише на початку, як рушій: він підсвічує тему за
+    # початком слова, тож «infestation of cave rats» веде на тему «cave rat».
+    # З межею й у кінці (`(?!\w)`) ми не бачили жодної згадки в множині чи з
+    # 's, і тема зникала: Ейдіс Вогняне Око так і не давала квест на щурів,
+    # бо тему «печерний щур» гравець міг дістати лише з цього посилання.
     ws = sorted({w for w in words if len(w) >= 3}, key=len, reverse=True)
-    return re.compile(r'(?<!\w)(' + '|'.join(re.escape(w) for w in ws) + r')(?!\w)',
+    return re.compile(r'(?<!\w)(' + '|'.join(re.escape(w) for w in ws) + r')',
                       re.IGNORECASE) if ws else None
 
 
