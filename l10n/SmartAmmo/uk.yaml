@@ -1,0 +1,5 @@
+preferredBow: "Улюблені набої для лука: {name}"
+preferredCrossbow: "Улюблені болти для арбалета: {name}"
+setBow: "Споряджено стріли: {name}"
+setCrossbow: "Споряджено болти: {name}"
+setThrown: "Споряджено метальну зброю: {name}"

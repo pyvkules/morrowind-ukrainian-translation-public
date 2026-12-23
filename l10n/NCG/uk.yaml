@@ -1,0 +1,169 @@
+name: "Природний ріст персонажа"
+description: |-
+  Мод рівнів, у якому атрибути ростуть самі, коли зростають навички.
+SettingsPlayerNCG_name: "ЗАГАЛЬНІ НАЛАШТУВАННЯ"
+classSkillPointsPerLevelUp_name: "Очок класових навичок на рівень"
+classSkillPointsPerLevelUp_desc: "Скільки разів мають зрости головні й другорядні навички, щоб підняти рівень."
+messagesLogKey_name: "Клавіша журналу повідомлень"
+messagesLogKey_desc: "Виберіть клавішу, що показує вікно журналу повідомлень."
+showIntro_name: "Показувати вітальне повідомлення мода"
+SettingsDebugNCG_name: "НАЛАШТУВАННЯ НАЛАГОДЖЕННЯ"
+disableGrowth_name: "Вимкнути оновлення показників гравця"
+disableGrowth_desc: |-
+  Вимикає самочинний ріст і оновлення рівня, атрибутів і здоров'я гравця.
+  Знадобиться для перевірок.
+debugMode_name: "Виводити налагоджувальні повідомлення в консоль"
+SettingsPlayerAttributesNCG_name: "НАЛАШТУВАННЯ АТРИБУТІВ"
+SettingsPlayerAttributesNCG_desc: "Налаштування атрибутів."
+startValuesRatio_name: "Частка початкових значень"
+startValuesRatio_desc: |-
+  Вирішіть, що більше визначатиме початкові атрибути: раса й улюблені атрибути чи навички й атрибути, на які вони впливають.
+  Що менша частка, то більше навички впливають на початкові атрибути.
+
+  Повна: гра почнеться з атрибутами зі створення персонажа.
+  1/2: атрибути зменшено вдвічі, а другу половину наростять половинні навички зі створення персонажа.
+  Жодна: атрибути цілком наростають із повних значень навичок.
+
+  Щоб зберегти баланс, мод додає до підсумкових атрибутів сталу поправку, щоб їхнє середнє на створенні персонажа було однакове за будь-якого значення.
+  На удачу це налаштування не впливає.
+startAttrRatioNone: "Жодна"
+startAttrRatioQuarter: "25%"
+startAttrRatioHalf: "50%"
+startAttrRatioThreeQuarters: "75%"
+startAttrRatioFull: "100%"
+attributeGrowthRate_name: "Швидкість росту"
+attributeGrowthRate_desc: |-
+  Як швидко ростуть атрибути від навичок, що на них впливають. Удача сюди не входить, див. наступне налаштування.
+  Значення - загальна кількість очок атрибутів за одне зростання навички.
+
+  Наприклад, 0.5 (повільно) означає, що після 10 зростань головних чи другорядних навичок ви отримаєте 5 очок атрибутів (за типових налаштувань «Швидкості росту удачі» нижче).
+attrGrowthSlow: "Повільно (0.5)"
+attrGrowthStandard: "Звичайно (0.75)"
+attrGrowthFast: "Швидко (1.0)"
+luckGrowthRate_name: "Швидкість росту удачі"
+luckGrowthRate_desc: |-
+  Удача не залежить від жодної навички, тож потребує іншого підходу до росту.
+  Тут ви вирішуєте, скільки очок удачі отримуватимете за рівень коштом росту інших атрибутів.
+
+  1 очко за рівень забирає 1/4 росту інших атрибутів - це м'якше, ніж у ванільній грі, де підняття удачі забирає одне з 3 доступних підвищень.
+  1/2 очка за рівень забирає 1/8 росту, і так далі.
+luckGrowthNone: "Жодна"
+luckGrowthLow: "Низька (0.25/рів.)"
+luckGrowthMed: "Середня (0.5/рів.)"
+luckGrowthHigh: "Висока (1/рів.)"
+growthFactorFromMajorSkills_name: "Множник росту від головних навичок"
+growthFactorFromMajorSkills_desc: "Відсотковий множник росту атрибута, коли зростає головна навичка."
+growthFactorFromMinorSkills_name: "Множник росту від другорядних навичок"
+growthFactorFromMinorSkills_desc: "Відсотковий множник росту атрибута, коли зростає другорядна навичка."
+growthFactorFromMiscSkills_name: "Множник росту від інших навичок"
+growthFactorFromMiscSkills_desc: "Відсотковий множник росту атрибута, коли зростає інша навичка."
+attributeUncapper_name: "Найбільше значення атрибута"
+attributeUncapper_desc: |-
+  Обмежує ріст атрибутів найбільшим значенням (100 - як у ванільній грі).
+  Поставте 0, щоб зняти обмеження.
+perAttributeUncapper_name: "Окремі межі атрибутів"
+perAttributeUncapper_desc: |-
+  Окремі найбільші значення для атрибутів, що переважають загальну межу.
+  Поставте 0, щоб зняти обмеження.
+showAttributeChangeNotifications_name: "Сповіщати про зміну атрибутів"
+showAttributeChangeNotifications_desc: "Показувати сповіщення, коли атрибути зростають чи падають."
+showAttributeValueDetails_name: "Розрахунок базових атрибутів у підказках"
+showAttributeValueDetails_desc: "Показує в підказках атрибутів у вікні персонажа, як обчислено базові значення."
+SettingsPlayerHealthNCG_name: "НАЛАШТУВАННЯ ЗДОРОВ'Я"
+SettingsPlayerHealthNCG_desc: "Налаштування здоров'я й смерті."
+stateBasedHP_name: "Здоров'я за станом"
+stateBasedHP_desc: "Підлаштовує здоров'я під стан атрибутів, враховуючи посилення, зменшення, пошкодження й усі інші зовнішні зміни."
+baseHPFactor_name: "Множник базового здоров'я й здоров'я за рівень"
+baseHPFactor_desc: |-
+  Базове здоров'я гравця і приріст за рівень залежать від зваженого середнього витривалості, сили й сили волі:
+    (витривалість * 4 + сила * 2 + сила волі) / 7
+  Тут можна зменшити чи збільшити і базове здоров'я, і приріст за рівень, щоб змінити складність гри.
+baseHP25: "25%"
+baseHP50: "50%"
+baseHP75: "75%"
+baseHP100: "100%"
+baseHP125: "125%"
+baseHP150: "150%"
+baseHP175: "175%"
+baseHP200: "200%"
+perLevelHPGain_name: "Приріст здоров'я за рівень"
+perLevelHPGain_desc: |-
+  Скільки здоров'я ви отримуватимете за рівень, на основі попереднього множника:
+
+  Наприклад, із множником 1/2 і низьким (2%) приростом за рівень вийде:
+  Здоров'я за рівень: 2/100 * 1/2 * (витривалість * 4 + сила * 2 + сила волі) / 7
+hpGrowthHigh: "Високий (8%)"
+hpGrowthMed: "Середній (4%)"
+hpGrowthLow: "Низький (2%)"
+hpGrowthNone: "Жодного (0%)"
+deathCounter_name: "Лічильник смертей"
+deathCounter_desc: "Додає у вікно персонажа, скільки разів ви загинули за проходження."
+luckModifierPerDeath_name: "Зміна удачі за смерть"
+luckModifierPerDeath_desc: |-
+  Змінює удачу залежно від кількості смертей.
+  Зміна удачі: кількість смертей x це значення
+  Можна дістати кару (від'ємне значення) або бонус (додатне).
+  Приймає дробові значення. Діє лише з увімкненим лічильником смертей.
+showHealthValueDetails_name: "Розрахунок здоров'я в підказках"
+showHealthValueDetails_desc: "Показує в підказці здоров'я у вікні персонажа, як воно обчислене."
+rangeFrom: "Від"
+rangeTo: "до"
+rangeTest: "Перевірка: {factor}{unit} на рівні"
+messagesLogTitleHead: "Журнал повідомлень"
+messagesLogTimestampHead: "Час"
+doSettings: "Природний ріст персонажа запущено! Налаштувати мод можна в меню налаштувань."
+attrDown: "Атрибут «{stat}» знизився до {value}"
+attrUp: "Атрибут «{stat}» зріс до {value}"
+lvlDown: "Ви опустилися до {level} рівня"
+lvlUp: "Ви досягли {level} рівня"
+openMWVersionRequired: "Для «Природного росту персонажа» потрібен OpenMW 0.49 або новіший"
+pluginErrorHead: "Помилка «Природного росту персонажа»!"
+pluginErrorPlugins: "Схоже, завантажені плагіни неправильні."
+pluginErrorMessage1: "Повну інструкцію зі встановлення дивіться в README мода."
+pluginErrorMessage2: "Мод не працюватиме, поки цього не виправлено!"
+pluginErrorRequired: "Треба встановити й увімкнути такі плагіни:"
+pluginErrorMissingOneOf: "Треба встановити й увімкнути один із таких плагінів:"
+pluginErrorTooMany: "Переконайтеся, що ввімкнено *ЛИШЕ ОДИН* із таких плагінів:"
+pluginErrorMissing: "Треба встановити й увімкнути такі плагіни:"
+pluginErrorNotCompatible: "Такі плагіни несумісні з «Природним ростом персонажа»:"
+tooltipHealthBaseMod: "Базова поправка: {mod}"
+tooltipHealthModDiff: "Додаткова базова поправка: {mod}"
+tooltipHealthDetailsHeader: "Розрахунок здоров'я"
+tooltipHealthDetails: |-
+  Здоров'я =
+    Множник здоров'я = {healthFactor}
+    + (Рівень - 1) x Здоров'я за рівень {perLevelHP} x Множник здоров'я = {levelHP}
+tooltipHealthBaseModDetails: "  + Базова поправка здоров'я = {mod}"
+tooltipHealthModDiffDetails: "  + Додаткова базова поправка = {mod}"
+tooltipHealthFactorDetails: |-
+  Множник здоров'я =
+    Множник базового здоров'я = {baseHPFactor}
+    x ( Витривалість x 4/7 = {endurance}
+      + Сила x 2/7 = {strength}
+      + Сила волі x 1/7 = {willpower} )
+tooltipDeathCountTitle: "Смерті"
+tooltipDeathCountDesc: "Скільки разів ви загинули."
+tooltipMarksmansEyeTitle: "Рівень Ока стрільця"
+tooltipMarksmansEyeDesc: "Поточне наближення Ока стрільця, коли цілитеся з лука чи арбалета."
+tooltipAttributeProgress: "Поступ до підвищення атрибута"
+tooltipAttributeCapReached: "Атрибут досяг найбільшого значення."
+tooltipAttributeBaseMod: "Базова поправка: {mod}"
+tooltipAttributeBaseDiff: "Додаткова базова поправка: {mod}"
+tooltipLuckDeathMod: "Поправка за смерті: {mod}"
+tooltipAttributeBuff: "Додатна поправка: +{mod}"
+tooltipAttributeDebuff: "Від'ємна поправка: {mod}"
+tooltipAttributeDetailsHeader: "Розрахунок базового значення"
+tooltipAttributeDetails: |-
+    Значення при створенні {chargen} x Частка {ratio} = {start}
+    + Вирівнювання = {norm}
+    + Ріст від пов'язаних навичок = {growth}
+tooltipAttributeDetailsBaseMod: "+ Базові поправки = {mod}"
+tooltipAttributeDetailsBaseDiff: "+ Додаткова базова поправка = {diff}"
+tooltipAttributeDetailsLegend: |-
+  * Частка - це налаштування «Частка початкових значень»
+  * Вирівнювання тримає сталою суму атрибутів при створенні
+  * Ріст бере зростання навичок від значень при створенні x (1 - Частка)
+tooltipLuckDetails: |-
+    Значення при створенні = {chargen}
+    + Швидкість росту {rate} x (Рівень - 1) = {growth}
+tooltipLuckDetailsDeaths: "+ Удача за смерть {perDeath} x Смерті {deaths} = {mod}"

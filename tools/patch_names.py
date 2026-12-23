@@ -88,6 +88,16 @@ if os.path.isfile(descp):
         elif not k.startswith('_'):
             descs[k] = v
 
+# Звання фракцій: підзаписи RNAM у FACT. Без цього аркуш персонажа й
+# %PCRank у репліках лишалися англійськими (Tamriel_Data перевизначає й
+# ванільні фракції, тож міняємо в кожному плагіні, як і назви).
+ranks, ranks_by_faction = {}, {}
+rankp = os.path.join(TOOLS, 'ranks.json')
+if os.path.isfile(rankp):
+    _r = json.load(open(rankp, encoding='utf-8'))
+    ranks = _r.get('ranks', {})
+    ranks_by_faction = _r.get('by_faction', {})
+
 cells = {}
 legacy_cell = os.path.join(TOOLS, 'legacy', 'cell.json')
 if CELLS and os.path.isfile(legacy_cell):
@@ -167,6 +177,30 @@ def process(data, stats):
                         dirty = True
                         stats['written'] += 1
                         stats['desc'] += 1
+            if rtype == b'FACT' and ranks:
+                fid = next((sd.rstrip(b'\0').decode('cp1251', 'replace')
+                            for st, sd in subs if st == b'NAME'), '')
+                local = ranks_by_faction.get(fid, {})
+                for i, (st, sd) in enumerate(subs):
+                    if st != b'RNAM':
+                        continue
+                    cur = sd.split(b'\0')[0].decode('cp1251', 'replace')
+                    new = local.get(cur) or ranks.get(cur)
+                    if not new:
+                        continue
+                    b = encode(new, stats)
+                    if len(sd) == 32:          # класичний запис: рівно 32 байти
+                        if len(b) > 31:
+                            stats['warn'] += 1
+                            print('  WARN RNAM задовге:', new)
+                            continue
+                        b = b + b'\0' * (32 - len(b))
+                    else:                      # delta-merged: рядок змінної довжини
+                        b = b + b'\0'
+                    subs[i] = (st, b)
+                    dirty = True
+                    stats['written'] += 1
+                    stats['rank'] += 1
             for i, (st, sd) in enumerate(subs):
                 if not table:
                     break
@@ -190,7 +224,7 @@ def process(data, stats):
     return bytes(out)
 
 
-total = {'written': 0, 'warn': 0, 'desc': 0}
+total = {'written': 0, 'warn': 0, 'desc': 0, 'rank': 0}
 touched = []
 for c in contents:
     local = os.path.join(MODROOT, c)
@@ -213,7 +247,8 @@ if len(touched) > 15:
     print('... ще %d плагінів' % (len(touched) - 15))
 print()
 print('плагінів змінено : %d' % len(touched))
-print('назв переписано  : %d' % (total['written'] - total['desc']))
+print('назв переписано  : %d' % (total['written'] - total['desc'] - total['rank']))
+print('звань переписано : %d' % total['rank'])
 print('описів переписано: %d' % total['desc'])
 print('помилок кодування: %d' % total['warn'])
 print('режим            : %s' % ('APPLIED' if APPLY else 'DRY RUN (--apply)'))

@@ -1,0 +1,26 @@
+StaticSwitchingSystemDesc: |-
+  Основа, що дозволяє легко замінювати в грі статичні об'єкти й активатори такими самими об'єктами з іншими моделями.
+StaticSwitcherEnableGlobalDesc: |-
+  Чи робити заміни глобально в зовнішніх локаціях.
+  Тоді далекий краєвид буде правильним, але збереження рано роздуються.
+  Цей параметр краще змінювати в головному меню.
+StaticSwitcherEnableGlobalReplacementsName: "Увімкнути глобальні заміни"
+StaticSwitcherSettings: "Налаштування Static Switcher"
+StaticSwitcherFalseLabel: "Вимкнути"
+StaticSwitcherTrueLabel: "Увімкнути"
+StaticSwitcherModuleDisableButton: "Видалити модуль"
+StaticSwitcherModuleDisableDesc: |-
+  Позначте це, щоб видалити модуль Static Switching System, вибраний вище.
+  Це можна скасувати!
+  І неодмінно зважте на попередження вище.
+StaticSwitcherModuleSelection: "Виберіть модуль, який вимкнути"
+StaticSwitcherModuleSelectionDesc: |-
+  Тут можна вибрати встановлений модуль, щоб його вимкнути.
+  Виберіть модуль тут, а тоді ввімкніть параметр нижче.
+  Після цього гра сама збережеться й закриється.
+  Тоді видаліть мод, який збиралися видалити.
+
+  ПОПЕРЕДЖЕННЯ:
+  Якщо вимкнете модуль тут, але не видалите самі *файли*, він повернеться, щойно ви знову завантажите збереження.
+StaticSwitcherSaveDesc: |-
+  Видалено модуль SSS {moduleName}

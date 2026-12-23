@@ -1,0 +1,23 @@
+SettingsPageName: "Даедра з викликаним спорядженням"
+SettingsPageDescription: |-
+  Прибирає зброю й обладунки даедра після їхньої смерті.
+
+  Радимо в налаштуваннях гри лаунчера OpenMW: «Можна обшукувати під час анімації смерті» - ні (типово: так).
+SettingsGroupName: "Налаштування"
+SettingsGroupDescription: "Можна змінювати будь-коли."
+EnableSettingName: "Увімкнути"
+EnableSettingDescription: "Вмикає цей мод (типово: так)."
+DebugSettingName: "Налагодження"
+DebugSettingDescription: "Виводить налагоджувальні відомості (типово: ні)."
+UseBlacklistsSettingName: "Чорні списки"
+UseBlacklistsSettingDescription: "Див. scripts\\DaedraUseBoundEquipment\\blacklists.lua (типово: так)."
+RemoveEquipmentFromUniqueAndRareDaedraSettingName: "Прибирати спорядження в унікальних і рідкісних даедра"
+RemoveEquipmentFromUniqueAndRareDaedraSettingDescription: "Даедра, яких немає в рівневих списках і які не відроджуються (типово: ні)."
+ChanceOfRemovingWeaponsSettingName: "Шанс прибрати зброю"
+ChanceOfRemovingWeaponsSettingDescription: "Відсоток (типово: 100)."
+ChanceOfRemovingThrowingWeaponsSettingName: "Шанс прибрати метальну зброю"
+ChanceOfRemovingThrowingWeaponsSettingDescription: "Відсоток (типово: 100)."
+ChanceOfRemovingArrowsAndBoltsSettingName: "Шанс прибрати стріли й болти"
+ChanceOfRemovingArrowsAndBoltsSettingDescription: "Відсоток (типово: 0)."
+ChanceOfRemovingArmorSettingName: "Шанс прибрати обладунки"
+ChanceOfRemovingArmorSettingDescription: "Відсоток (типово: 100)."

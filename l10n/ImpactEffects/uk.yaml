@@ -1,0 +1,16 @@
+settings_modName: "Ефекти ударів"
+settings_modDesc: |-
+  Автор Taitechnic		v1.07
+
+  Звуки й візуальні ефекти, коли зброя влучає в поверхні світу.
+
+  Увімкніть чи вимкніть мод або дозвольте ефекти лише для певних цілей.
+
+
+  Дякуємо Archimag за первісний мод MWSE Impact Sounds, на якому заснований цей.
+settings_modCat1_name: "Налаштування"
+settings_modCat1_setting01_name: "Увімкнути звуки й ефекти ударів"
+settings_modCat1_setting02_name: "Гучність звукових ефектів (0-100)"
+settings_modCat1_setting03_name: "Увімкнути для NPC та істот"
+settings_modCat1_setting03_desc: "Звуки й ефекти ударів по ворогах"
+settings_modCat1_setting04_name: "Замахи на ворогів теж з ефектами"

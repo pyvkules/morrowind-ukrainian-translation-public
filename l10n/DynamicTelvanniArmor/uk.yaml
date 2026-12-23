@@ -1,0 +1,5 @@
+needNewerOpenMW: "Для динамічної заміни телваннійських обладунків потрібен OpenMW 0.49 або новіший"
+haveTD: "Беремо обладунки з Tamriel Data"
+haveRR: "Беремо обладунки з RR Mod Series - Better Telvanni Cephalopod Armor"
+haveDanke: "Беремо обладунки Danke"
+missingDep: "Жоден із модів-джерел не ввімкнено, подробиці в readme"

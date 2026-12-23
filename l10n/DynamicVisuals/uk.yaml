@@ -1,0 +1,32 @@
+settings_modName: "Динамічні візуальні ефекти довкілля"
+settings_modDesc: |-
+  Автор Taitechnic		v1.18
+
+  Додає візуальні ефекти довкілля в певних місцях і на предметах світу.
+
+  Свічки куряться димом. Довкола ліхтарів кружляє міль. У двемерських руїнах б'ють блискавки. У гробницях і криптах літає пил.
+
+  Далекі ефекти додають хмару мору й блискавки над Червоною Горою, видні за понад 10 комірок.
+settings_modCat1_name: "Ефекти світу"
+settings_modCat1_setting01_name: "(Увімкнути) Дим над свічками"
+settings_modCat1_setting02_name: "Без диму над переносними свічками"
+settings_modCat1_setting03_name: "Густота диму й сила сяйва"
+settings_modCat1_setting03_desc: "Зміни подіють після переходу в іншу комірку."
+settings_modCat1_setting04_name: "(Увімкнути) Міль біля ліхтарів"
+settings_modCat1_setting05_name: "Шанс появи молі, %"
+settings_modCat1_setting06_name: "Відстань деталізації молі (швидкодія)"
+settings_modCat1_setting07_name: "(Увімкнути) Блискавки на двемерських стрижнях"
+settings_modCat1_setting08_name: "Частота блискавок, шанс у %"
+settings_modCat1_setting09_name: "(Увімкнути) Моровий дим над Червоною Горою"
+settings_modCat1_setting10_name: "(Увімкнути) Морові вітри біля Червоної Гори"
+settings_modCat1_setting11_name: "(Увімкнути) Блискавки над Червоною Горою"
+settings_modCat1_setting12_name: "Частота блискавок, шанс у %"
+settings_modCat2_name: "Ефекти гравця"
+settings_modCat2_setting01_name: "Пил у гробницях і криптах"
+settings_modCat2_setting01_desc: "Задайте густоту пилу або вимкніть його."
+opt_disabled: "вимкнено"
+opt_medium: "середня"
+opt_heavy: "густа"
+opt_atNight: "уночі / у бурю"
+opt_inStorms: "лише в бурю"
+opt_off: "ніколи (вимкнено)"

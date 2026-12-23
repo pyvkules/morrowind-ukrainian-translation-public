@@ -1,0 +1,103 @@
+ConfigTitle: "Розширене вікно персонажа"
+ConfigSummary: |-
+  Заміна вікна персонажа на Lua з вбудованими поліпшеннями та API, через яке інші моди можуть додавати свій вміст.
+  --- v%{version} ---
+ConfigCategoryKeybinds: "Клавіші"
+ToggleStatsWindow1: "Показати/сховати вікно персонажа"
+ToggleStatsWindow2: "Показати/сховати вікно персонажа (дод.)"
+RequiresReload: "Набуде сили після перезавантаження Lua."
+ConfigCategoryWindowOptions: "Параметри вікна"
+ReplaceVanillaWindow: "Замінити ванільне вікно"
+ReplaceVanillaWindowDesc: |-
+  Замінює вбудоване вікно персонажа.
+  Якщо вимкнено, розширене вікно все одно відкривається клавішею.
+  Не працює з увімкненими меню для контролера.
+FontSize: "Розмір шрифту"
+FontSizeDesc: |-
+  Найменший: 12, найбільший: 18, типово: 16
+PaneArrangement: "Розташування панелей"
+PaneArrangementDesc: |-
+  Як розташовано панелі.
+
+  Поруч: права панель біля лівої.
+  Одна під одною: права панель під лівою.
+  Само: перемикається залежно від розміру вікна.
+Panes_SideBySide: "Поруч"
+Panes_Stacked: "Одна під одною"
+Panes_Auto: "Само"
+LeftPaneMinWidth: "Найменша ширина лівої панелі (пікс.)"
+LeftPaneMinWidthDesc: |-
+  У режимі «Поруч» ліва панель не стискатиметься вужче за цю ширину.
+  У режимі «Одна під одною» це найменша ширина всього вікна.
+  Типово: 212
+RightPaneMinWidth: "Найменша ширина правої панелі (пікс.)"
+RightPaneMinWidthDesc: |-
+  У режимі «Само», якщо права панель стала б вужчою за це значення, панелі перейдуть у режим «Одна під одною».
+  Типово: 160
+LeftPaneRatio: "Частка ширини лівої панелі (0.0 - 1.0)"
+LeftPaneRatioDesc: |-
+  У режимі «Поруч» ліва панель займатиме таку частку ширини вікна.
+  Типово: 0.44
+StatWindowPinned: "Вікно персонажа закріплено"
+StatWindowX: "Положення вікна по X (0.0 - 1.0)"
+StatWindowY: "Положення вікна по Y (0.0 - 1.0)"
+StatWindowW: "Ширина вікна (0.0 - 1.0)"
+StatWindowH: "Висота вікна (0.0 - 1.0)"
+ConfigCategoryTweaks: "Поліпшення"
+RestyleBountyAndRep: "Інший вигляд нагороди й репутації"
+RestyleBountyAndRepDesc: |-
+  Прибирає відступ у «Нагорода за голову» й «Репутація» та фарбує їхні підписи так само, як інші показники.
+HideZeroBounty: "Ховати нульову нагороду"
+HideZeroBountyDesc: |-
+  Ховає розділ «Нагорода за голову», коли за вашу голову нічого не призначено.
+FactionAndRepOnLeft: "Фракції й репутація ліворуч"
+FactionAndRepOnLeftDesc: |-
+  Переносить розділи «Фракції» й «Репутація» на ліву панель.
+MaxFactionRepLines: "Найбільша висота фракцій/репутації"
+MaxFactionRepLinesDesc: |-
+  Коли фракції й репутація на лівій панелі, обмежує їхню висоту стількома рядками.
+  0 - без обмеження.
+BirthsignOnLeft: "Знак народження ліворуч"
+BirthsignOnLeftDesc: |-
+  Переносить відомості про знак народження на ліву панель.
+ShowFactionRankInList: "Звання фракції в списку"
+ShowFactionRankInListDesc: |-
+  Показує звання у фракціях поруч із назвами в списку.
+ShowFactionRankInList_Off: "Ні"
+ShowFactionRankInList_Number: "Номер"
+ShowFactionRankInList_Title: "Назва"
+ShowFactionRepInTooltip: "Репутація фракції в підказці"
+ShowFactionRepInTooltipDesc: |-
+  Показує в підказках фракцій поточну репутацію й репутацію, потрібну для наступного звання.
+HouseNameDisplay: "Вигляд назв Домів"
+HouseNameDisplayDesc: |-
+  Як показувати назви Домів у списку фракцій.
+  Повна: «Великий Дім Редоран»
+  Скорочена: «Дім Редоран»
+  Найкоротша: «Редоран»
+HouseNameDisplay_Full: "Повна"
+HouseNameDisplay_Partial: "Скорочена"
+HouseNameDisplay_Minimal: "Найкоротша"
+ConfigCategoryModIntegration: "Сумісність із модами"
+EnableTDFactions: "Фракції TD"
+EnableTDFactionsDesc: |-
+  Групує список фракцій за провінціями Tamriel_Data.
+EnableTDReputation: "Репутація TD"
+EnableTDReputationDesc: |-
+  Показує репутацію в усіх провінціях Tamriel_Data.
+InterfaceReimagined: "Підтримка Interface Reimagined"
+InterfaceReimaginedDesc: |-
+  Підлаштовує вигляд під стиль Interface Reimagined.
+ConfigCategoryMisc: "Різне"
+ShowControllerWarning: "Попереджати про контролер"
+ShowControllerWarningDesc: |-
+  Показує попередження, якщо ввімкнено меню для контролера, бо заміна вікна з ними несумісна.
+TDRep_Title: "Репутація"
+TDRep_Tooltip: "Ваша слава в краї: %s."
+TDRep_Morrowind: "Морровінд"
+TDRep_Skyrim: "Скайрим"
+TDRep_Cyrodiil: "Сиродіїл"
+TDRep_PadomaicIsles: "Падомайські острови"
+TDRep_HighRock: "Хай Рок"
+TDRep_Hammerfell: "Гаммерфел"
+TDFactions_Title: "Фракції"
