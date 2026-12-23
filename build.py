@@ -48,6 +48,8 @@ STEPS = [
     # бачить ні rebuild_esm, ні patch_plugins. Має йти після них: читає вже
     # наші копії.
     ('say', ['tools/patch_scripts.py', '--apply'], 'subtitles and popups from scripts'),
+    # Написи, зашиті в код Lua-модів, а не в l10n. Пише копії скриптів у scripts/.
+    ('lua', ['tools/patch_lua.py', '--apply'], 'hardcoded messages in Lua mods'),
     # ОСТАННІЙ із кроків, що переписують текст реплік: обгортає відмінкові згадки тем
     # у @…# і пише Morrowind.top, щоб рушій робив їх клікабельними (як vanilla).
     # Замінює давній обхід link_topics (той примусово додавав теми в список).

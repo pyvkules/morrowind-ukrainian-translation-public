@@ -1,0 +1,93 @@
+{
+  "_comment": "Написи, зашиті прямо в Lua-скрипти модів, а не в l10n. Ключ - шлях у VFS, значення - пари [точний фрагмент оригіналу разом з лапками, заміна]. tools/patch_lua.py бере оригінальний скрипт мода на машині гравця, підставляє пари й кладе копію в теку перекладу, яка вантажиться останньою. Лапки входять у фрагмент навмисно: так заміна не зачепить той самий текст у ключі чи коментарі.",
+  "scripts/signpost-fast-travel/ui.lua": [
+    ["\"Next\"", "\"Далі\""],
+    ["\"Prev\"", "\"Назад\""]
+  ],
+  "scripts/audiobook.lua": [
+    ["\"Reading\\n\"", "\"Читання вголос\\n\""],
+    ["\"This book does not have an audiobook\"", "\"Ця книга не має аудіоверсії\""],
+    ["\"Stopped reading\\n\"", "\"Читання зупинено\\n\""]
+  ],
+  "scripts/corporeal-carryable-containers/ccc_player.lua": [
+    ["\"You renamed the container.\"", "\"Назву змінено.\""]
+  ],
+  "scripts/luamultimark/lmm_p.lua": [
+    ["\"There are no marked locations. Cast the spell mark before casting recall.\"", "\"Позначених місць немає. Спершу накладіть “Мітку”, а тоді “Повернення”.\""],
+    ["\"Your mysticism level is too low to use this spell.\"", "\"Ваш містицизм надто слабкий для цього заклинання.\""],
+    ["\"Your mysticism level is too low to save another marked location.\"", "\"Ваш містицизм надто слабкий, щоб зберегти ще одне позначене місце.\""],
+    ["\"Location marked as \"", "\"Місце позначено як \""]
+  ],
+  "scripts/ncg/player.lua": [
+    ["\"No data found in save game, NCG will be initialized\"", "\"У збереженні немає даних NCG, їх буде створено\""],
+    ["\"Old NCG game save detected, upgraded save format from v%.2f to v%.2f\"", "\"Знайдено старе збереження NCG, формат оновлено з v%.2f до v%.2f\""]
+  ],
+  "scripts/skill-evolution/player.lua": [
+    ["\"Old Skill Evolution game save detected, upgraded from v%.2f to v%.2f\"", "\"Знайдено старе збереження “Розвитку навичок”, оновлено з v%.2f до v%.2f\""]
+  ],
+  "scripts/sme_widget.lua": [
+    ["\"Dead\"", "\"Мертвий\""]
+  ],
+  "scripts/tamrieldata/player.lua": [
+    ["'Male Imga cannot wear helmets.'", "'Імги-чоловіки не можуть носити шоломи.'"]
+  ],
+  "scripts/action-camera-swap/player.lua": [
+    ["\"OpenMW 0.49 or newer is required to use Action Camera Swap! The mod will not exit, unable to start...\"", "\"Для Action Camera Swap потрібен OpenMW 0.49 або новіший! Мод не може запуститися...\""]
+  ],
+  "scripts/soljumpairdash/scripts/soljumpairdash.lua": [
+    ["'Low fatigue dash... That hurt!'", "'Ривок на виснаженні... Боляче!'"],
+    ["'DASH!'", "'РИВОК!'"],
+    ["'Air moving while out of fatigue!'", "'Рух у повітрі без запасу сил!'"]
+  ],
+  "scripts/solsneakattackbuff/scripts/solsneakattackbuff.lua": [
+    ["'Sneak attack buff ready!'", "'Посилення удару з укриття готове!'"],
+    ["'Sneak Attack x'", "'Удар з укриття x'"],
+    ["': STR + '", "': СИЛ + '"]
+  ],
+  "scripts/solsneakjumpdodge/scripts/solsneakjumpdodge.lua": [
+    ["'Jump Buff Ready'", "'Посилення стрибка готове'"],
+    ["'DODGE!'", "'УХИЛЕННЯ!'"]
+  ],
+  "scripts/solsneakstepdrain/scripts/solsneakstepdrain.lua": [
+    ["'SNEAK + '", "'СКРИТНІСТЬ + '"],
+    ["'SNEAK RESET'", "'СКРИТНІСТЬ СКИНУТО'"],
+    ["'SNEAK - '", "'СКРИТНІСТЬ - '"]
+  ],
+  "scripts/solswimboostdrain/scripts/solswimboostdrain.lua": [
+    ["'BOOST!'", "'РИВОК!'"],
+    ["'Swimming while out of fatigue!'", "'Плавання без запасу сил!'"]
+  ],
+  "scripts/solchargeattackparry/scripts/solchargeattackparry.lua": [
+    ["'DEFENSE UP'", "'ЗАХИСТ ВИЩЕ'"],
+    ["'AGILITY UP'", "'СПРИТНІСТЬ ВИЩЕ'"],
+    ["'CHARGE'", "'ЗАРЯД'"],
+    ["'DEF+'", "'ЗАХ+'"],
+    ["'AGI+'", "'СПР+'"],
+    ["'SPD ETC'", "'ШВД ТОЩО'"]
+  ],
+  "scripts/solweightychargeattacks/scripts/solweightychargeattacks.lua": [
+    ["'STRENGTH UP'", "'СИЛА ВИЩЕ'"],
+    ["'SKILL UP'", "'НАВИЧКА ВИЩЕ'"],
+    ["'CHARGE'", "'ЗАРЯД'"],
+    ["'STR+'", "'СИЛ+'"],
+    ["'ACC+'", "'ВЛУЧ+'"],
+    ["'SPD etc'", "'ШВД тощо'"]
+  ],
+  "scripts/soltimeddirattacks/scripts/soltimeddirattacks.lua": [
+    ["'EARLY'", "'ЗАРАНО'"],
+    ["'GOOD'", "'ДОБРЕ'"],
+    ["'PERFECT'", "'ІДЕАЛЬНО'"],
+    ["'CHOP'", "'РУБЛЯЧИЙ'"],
+    ["'SLASH'", "'РІЖУЧИЙ'"],
+    ["'THRUST'", "'КОЛЮЧИЙ'"],
+    ["'FUMBLE'", "'ХИБА'"],
+    ["'ACC'", "'ВЛУЧ'"],
+    ["'DEF'", "'ЗАХ'"],
+    ["'AGI'", "'СПР'"],
+    ["'FTG, SPD'", "'ВТОМА, ШВД'"]
+  ],
+  "scripts/solstaffspellbuffs/scripts/solstaffspellbuffs.lua": [
+    ["'SPELL'", "'ЧАРИ'"],
+    ["'STAFF'", "'ПАЛИЦЯ'"]
+  ]
+}

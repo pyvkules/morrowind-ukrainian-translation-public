@@ -13,6 +13,8 @@ Fonts/*.ttf
 # (Morrowind.top = phrase->topic map read by the engine). Source: harvested_forms.json.
 *.top
 *.cel
+# Lua-скрипти модів з перекладеними написами, генерує tools/patch_lua.py
+/scripts/
 
 # Working copies and backups
 _backup*/

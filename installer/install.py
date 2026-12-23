@@ -96,6 +96,7 @@ STEPS = [
     ('теми',    'tools/topics/rename_topics.py',  ['--apply']),
     ('інтерфейс', 'tools/gmst/patch_gmst.py',     ['--apply']),
     ('написи',  'tools/patch_scripts.py',         ['--apply']),
+    ('lua',     'tools/patch_lua.py',             ['--apply']),
     ('посилання', 'tools/topics/mark_topics.py',  ['--apply']),
 ]
 # Цей список мусить збігатися з тим, що в build.py, бо збирає те саме.
