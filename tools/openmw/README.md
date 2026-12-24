@@ -40,6 +40,14 @@
 звірено з API за кодом (`L10n::Manager::getMessage`, `Settings::gui()`,
 типи членів), але скомпілює їх лише CI OpenMW.
 
+## Подано
+
+24 грудня 2026: чернетка merge request
+https://gitlab.com/OpenMW/openmw/-/merge_requests/5934, гілка
+`ukrainian-journal-index` у форку https://gitlab.com/zhukotanskiyphilip/openmw.
+Опис MR написав сам користувач (OpenMW не приймає описів, написаних ШІ).
+Перший CI на форку: гілка `ukrainian-journal-index-ci`, той самий коміт.
+
 ## Як подати в OpenMW
 
 OpenMW приймає звернення й зміни на GitLab: https://gitlab.com/OpenMW/openmw

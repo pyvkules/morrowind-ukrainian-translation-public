@@ -312,7 +312,10 @@ RNAM. Їх видно в аркуші персонажа, у списку фра
   І, Ї, Є, Ґ. Патч із 8 автотестами готовий: `tools/openmw/` (README там же,
   з текстом звернення до OpenMW англійською). Подати на
   https://gitlab.com/OpenMW/openmw може лише користувач, зі свого облікового
-  запису. Ключ `JournalIndexLetters` уже в `l10n/Interface/uk.yaml`.
+  запису. Подано 24.12.2026 як чернетку:
+  https://gitlab.com/OpenMW/openmw/-/merge_requests/5934 (опис пише сам
+  користувач: OpenMW не приймає описів від ШІ). Ключ `JournalIndexLetters`
+  уже в `l10n/Interface/uk.yaml`.
   **Наступне:** Lua-доповнення у встановлювачі як тимчасове рішення. Коли
   журнал відкрито, показати літери І, Ї, Є, Ґ і теми на них
   (`types.Player.journal(player).topics`, OpenMW 0.50). Потрібно:
