@@ -76,6 +76,38 @@ def remembered(text):
         return None
     return text[:len(text) - len(text.lstrip())] + uk + text[len(text.rstrip()):]
 
+# --- запасний пошук за ідентифікатором запису (tools/info_ids.json) ---
+# Інші збірки приносять ті самі записи INFO з модів, де англійське речення
+# трохи підправлено (I Heart Vanilla: Unofficial Morrowind Official Plugins
+# Patched, звернення #5). Точний збіг тоді не спрацьовує. Але ідентифікатор
+# тема|INAM той самий, тож беремо англійський текст нашої версії і, якщо
+# він досить схожий, - його переклад. Довідник складає make_info_ids.py.
+import difflib
+INFO_IDS = {}
+_ids_path = os.path.join(TOOLS, 'info_ids.json')
+if os.path.isfile(_ids_path):
+    INFO_IDS = json.load(open(_ids_path, encoding='utf-8'))
+_src_cache = {}
+by_id = 0
+
+
+def by_ref(dial, inam, text):
+    """Переклад за тема|INAM, якщо наша англійська версія схожа на цю."""
+    ref = INFO_IDS.get('%s|%s' % (dial, inam))
+    if not ref:
+        return None
+    name, idx = ref.rsplit(':', 1)
+    if name not in _src_cache:
+        _src_cache[name] = json.load(open(os.path.join(TOOLS, 'src', name + '.json'), encoding='utf-8'))
+    ours = _src_cache[name][int(idx)]
+    uk = memory.get(ours) or memory.get(ours.strip())
+    if not uk:
+        return None
+    if difflib.SequenceMatcher(None, ours.strip().lower(), text.strip().lower()).ratio() < 0.6:
+        return None
+    return uk
+
+
 # --- resolve modlist: data dirs (later wins) + content order ---
 dirs, contents = paths.read_modlist()
 resolved = paths.resolve_plugins(dirs)   # our own output is skipped, so re-runs are idempotent
@@ -83,28 +115,45 @@ resolved = paths.resolve_plugins(dirs)   # our own output is skipped, so re-runs
 
 def patch(data):
     """Return (new_bytes, replaced, warnings) rewriting INFO NAME text."""
+    global by_id
     out = bytearray()
     pos, n = 0, len(data)
     replaced = warn = 0
+    dial = None
     while pos + 16 <= n:
         rtype = data[pos:pos + 4]
         size = struct.unpack('<I', data[pos + 4:pos + 8])[0]
         header_rest = data[pos + 8:pos + 16]
         body = data[pos + 16:pos + 16 + size]
+        if rtype == b'DIAL':
+            sp = 0
+            while sp + 8 <= len(body):
+                if body[sp:sp + 4] == b'NAME':
+                    ss = struct.unpack('<I', body[sp + 4:sp + 8])[0]
+                    dial = body[sp + 8:sp + 8 + ss].rstrip(b'\0').decode('cp1251', 'replace').lower()
+                    break
+                sp += 8 + struct.unpack('<I', body[sp + 4:sp + 8])[0]
         # INFO/NAME - репліка діалогу, BOOK/TEXT - сторінки книги
         if rtype in (b'INFO', b'BOOK'):
             want = b'NAME' if rtype == b'INFO' else b'TEXT'
             new_body = bytearray()
+            inam = None
             sp = 0
             while sp + 8 <= len(body):
                 st = body[sp:sp + 4]
                 ssize = struct.unpack('<I', body[sp + 4:sp + 8])[0]
                 sdata = body[sp + 8:sp + 8 + ssize]
+                if st == b'INAM':
+                    inam = sdata.rstrip(b'\0').decode('cp1251', 'replace')
                 if st == want:
                     had_null = sdata.endswith(b'\0')
                     text = (sdata[:-1] if had_null else sdata).decode('cp1251', 'replace')
                     uk = remembered(text) if rtype == b'INFO' \
                         else BOOKS.get(book_texts.key(text))
+                    if not uk and rtype == b'INFO' and dial and inam:
+                        uk = by_ref(dial, inam, text)
+                        if uk:
+                            by_id += 1
                     if uk:
                         try:
                             enc = uk.encode('cp1251')
@@ -156,4 +205,5 @@ print()
 print('plugins patched : %d' % len(touched))
 print('lines restored  : %d' % total_rep)
 print('encode warnings : %d' % total_warn)
+print('за ідентифікатором: %d' % by_id)
 print('mode            : %s' % ('APPLIED (written to mod root)' if APPLY else 'DRY RUN (use --apply)'))
