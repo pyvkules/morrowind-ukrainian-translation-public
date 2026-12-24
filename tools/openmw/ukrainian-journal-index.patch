@@ -1,0 +1,405 @@
+diff --git a/apps/components_tests/CMakeLists.txt b/apps/components_tests/CMakeLists.txt
+index 2de7647..89cd612 100644
+--- a/apps/components_tests/CMakeLists.txt
++++ b/apps/components_tests/CMakeLists.txt
+@@ -28,6 +28,7 @@ file(GLOB UNITTEST_SRC_FILES
+     misc/testendianness.cpp
+     misc/testglmio.cpp
+     misc/testglmexperimental.cpp
++    misc/testjournalindex.cpp
+     misc/testmathutil.cpp
+     misc/testresourcehelpers.cpp
+     misc/teststringops.cpp
+diff --git a/apps/components_tests/misc/testjournalindex.cpp b/apps/components_tests/misc/testjournalindex.cpp
+new file mode 100644
+index 0000000..6506858
+--- /dev/null
++++ b/apps/components_tests/misc/testjournalindex.cpp
+@@ -0,0 +1,93 @@
++#include <gtest/gtest.h>
++
++#include <components/misc/journalindex.hpp>
++#include <components/misc/utf8stream.hpp>
++
++#include <string>
++#include <vector>
++
++namespace
++{
++    using Misc::encodeUtf8;
++    using Misc::journalIndexColumns;
++    using Misc::journalIndexRows;
++    using Misc::parseJournalIndexLetters;
++
++    TEST(MiscJournalIndexTest, missingMessageKeepsBuiltInIndex)
++    {
++        // The l10n manager returns the key itself when no locale defines the message.
++        EXPECT_TRUE(parseJournalIndexLetters("").empty());
++        EXPECT_TRUE(parseJournalIndexLetters("JournalIndexLetters").empty());
++        EXPECT_TRUE(parseJournalIndexLetters("   ").empty());
++    }
++
++    TEST(MiscJournalIndexTest, ukrainianAlphabetIsParsedInOrder)
++    {
++        const std::vector<Utf8Stream::UnicodeChar> letters
++            = parseJournalIndexLetters("АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЮЯ");
++        ASSERT_EQ(letters.size(), 32u);
++        EXPECT_EQ(letters[0], 0x0410u); // А
++        EXPECT_EQ(letters[4], 0x0490u); // Ґ
++        EXPECT_EQ(letters[7], 0x0404u); // Є
++        EXPECT_EQ(letters[11], 0x0406u); // І
++        EXPECT_EQ(letters[12], 0x0407u); // Ї
++        EXPECT_EQ(letters[31], 0x042Fu); // Я
++    }
++
++    TEST(MiscJournalIndexTest, spacesAndDuplicatesAreIgnored)
++    {
++        const std::vector<Utf8Stream::UnicodeChar> letters = parseJournalIndexLetters("A B\tC A");
++        EXPECT_EQ(letters, (std::vector<Utf8Stream::UnicodeChar>{ 'A', 'B', 'C' }));
++    }
++
++    TEST(MiscJournalIndexTest, encodeUtf8RoundTrips)
++    {
++        EXPECT_EQ(encodeUtf8('A'), std::string("A"));
++        EXPECT_EQ(encodeUtf8(0x0406), std::string("І"));
++        EXPECT_EQ(encodeUtf8(0x0490), std::string("Ґ"));
++        for (Utf8Stream::UnicodeChar ch : parseJournalIndexLetters("АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЮЯ"))
++        {
++            const std::string s = encodeUtf8(ch);
++            EXPECT_EQ(Utf8Stream(s).peek(), ch);
++        }
++    }
++
++    TEST(MiscJournalIndexTest, columnsMatchBuiltInLayouts)
++    {
++        // Latin: 26 letters in two columns of 13.
++        EXPECT_EQ(journalIndexColumns(26, 16), 2);
++        EXPECT_EQ(journalIndexRows(26, 2), 13u);
++        // Russian: 30 letters, 2x15 at small fonts, 3x10 at big ones.
++        EXPECT_EQ(journalIndexColumns(30, 16), 2);
++        EXPECT_EQ(journalIndexColumns(30, 18), 3);
++        EXPECT_EQ(journalIndexRows(30, 3), 10u);
++        // Ukrainian: 32 letters always need three columns of 11.
++        EXPECT_EQ(journalIndexColumns(32, 16), 3);
++        EXPECT_EQ(journalIndexRows(32, 3), 11u);
++    }
++
++    TEST(MiscUtf8StreamTest, toLowerHandlesUkrainianLetters)
++    {
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0404), 0x0454u); // Є -> є
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0406), 0x0456u); // І -> і
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0407), 0x0457u); // Ї -> ї
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0490), 0x0491u); // Ґ -> ґ
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x040E), 0x045Eu); // Ў -> ў (Belarusian)
++    }
++
++    TEST(MiscUtf8StreamTest, toLowerKeepsExistingBehaviour)
++    {
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0401), 0x0451u); // Ё -> ё
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0410), 0x0430u); // А -> а
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x042F), 0x044Fu); // Я -> я
++        EXPECT_EQ(Utf8Stream::toLowerUtf8('A'), static_cast<Utf8Stream::UnicodeChar>('a'));
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0430), 0x0430u); // already lower
++        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0456), 0x0456u); // already lower
++    }
++
++    TEST(MiscUtf8StreamTest, lowerCaseUtf8MatchesUkrainianTopicNames)
++    {
++        EXPECT_EQ(Utf8Stream::lowerCaseUtf8("Імперія"), std::string("імперія"));
++        EXPECT_EQ(Utf8Stream::lowerCaseUtf8("ЇЖА Єдність Ґанок"), std::string("їжа єдність ґанок"));
++    }
++}
+diff --git a/apps/openmw/mwgui/journalbooks.cpp b/apps/openmw/mwgui/journalbooks.cpp
+index c0b0708..282af45 100644
+--- a/apps/openmw/mwgui/journalbooks.cpp
++++ b/apps/openmw/mwgui/journalbooks.cpp
+@@ -3,6 +3,8 @@
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/windowmanager.hpp"
+ 
++#include <components/l10n/manager.hpp>
++#include <components/misc/journalindex.hpp>
+ #include <components/misc/utf8stream.hpp>
+ #include <components/settings/values.hpp>
+ 
+@@ -160,6 +162,8 @@ namespace MWGui
+         , mEncoding(encoding)
+         , mIndexPagesCount(0)
+     {
++        mIndexLetters = Misc::parseJournalIndexLetters(
++            MWBase::Environment::get().getL10nManager()->getMessage("Interface", "JournalIndexLetters"));
+     }
+ 
+     std::shared_ptr<TypesetBook> JournalBooks::createEmptyJournalBook()
+@@ -221,6 +225,9 @@ namespace MWGui
+ 
+     std::shared_ptr<TypesetBook> JournalBooks::createTopicIndexBook()
+     {
++        if (!mIndexLetters.empty())
++            return createLocalizedJournalIndex()->complete();
++
+         bool isRussian = (mEncoding == ToUTF8::WINDOWS_1251);
+ 
+         std::shared_ptr<BookTypesetter> typesetter
+@@ -311,6 +318,37 @@ namespace MWGui
+         return typesetter;
+     }
+ 
++    std::shared_ptr<BookTypesetter> JournalBooks::createLocalizedJournalIndex()
++    {
++        std::shared_ptr<BookTypesetter> typesetter = BookTypesetter::create(92, 260);
++
++        typesetter->setSectionAlignment(BookTypesetter::AlignCenter);
++
++        BookTypesetter::Style* body = typesetter->createStyle({}, MyGUI::Colour::Black);
++
++        mIndexPagesCount = Misc::journalIndexColumns(mIndexLetters.size(), Settings::gui().mFontSize);
++        const std::size_t rows = Misc::journalIndexRows(mIndexLetters.size(), mIndexPagesCount);
++
++        const MWGui::TextColours& textColours = MWBase::Environment::get().getWindowManager()->getTextColours();
++        for (std::size_t i = 0; i < mIndexLetters.size(); ++i)
++        {
++            const Utf8Stream::UnicodeChar ch = mIndexLetters[i];
++            BookTypesetter::Style* style = typesetter->createHotStyle(
++                body, textColours.journalTopic, textColours.journalTopicOver, textColours.journalTopicPressed, ch);
++
++            if (i > 0 && i % rows == 0)
++                typesetter->sectionBreak();
++
++            std::string buffer = "( ";
++            buffer += Misc::encodeUtf8(ch);
++            buffer += " )";
++            typesetter->write(style, buffer);
++            typesetter->lineBreak();
++        }
++
++        return typesetter;
++    }
++
+     std::shared_ptr<BookTypesetter> JournalBooks::createTypesetter()
+     {
+         // TODO: determine page size from layout...
+diff --git a/apps/openmw/mwgui/journalbooks.hpp b/apps/openmw/mwgui/journalbooks.hpp
+index 73348d7..a44a714 100644
+--- a/apps/openmw/mwgui/journalbooks.hpp
++++ b/apps/openmw/mwgui/journalbooks.hpp
+@@ -4,8 +4,11 @@
+ #include "bookpage.hpp"
+ #include "journalviewmodel.hpp"
+ 
++#include <components/misc/utf8stream.hpp>
+ #include <components/toutf8/toutf8.hpp>
+ 
++#include <vector>
++
+ namespace MWGui
+ {
+     int getCyrillicIndexPageCount();
+@@ -27,10 +30,15 @@ namespace MWGui
+         ToUTF8::FromType mEncoding;
+         int mIndexPagesCount;
+ 
++        /// Letters of the topic index from l10n "Interface: JournalIndexLetters";
++        /// empty when the current locale does not define them (built-in index is used).
++        std::vector<Utf8Stream::UnicodeChar> mIndexLetters;
++
+     private:
+         std::shared_ptr<BookTypesetter> createTypesetter();
+         std::shared_ptr<BookTypesetter> createLatinJournalIndex();
+         std::shared_ptr<BookTypesetter> createCyrillicJournalIndex();
++        std::shared_ptr<BookTypesetter> createLocalizedJournalIndex();
+     };
+ }
+ 
+diff --git a/apps/openmw/mwgui/journalwindow.cpp b/apps/openmw/mwgui/journalwindow.cpp
+index 6117254..95c8ac2 100644
+--- a/apps/openmw/mwgui/journalwindow.cpp
++++ b/apps/openmw/mwgui/journalwindow.cpp
+@@ -9,6 +9,7 @@
+ #include <MyGUI_InputManager.h>
+ #include <MyGUI_TextBox.h>
+ 
++#include <components/misc/journalindex.hpp>
+ #include <components/misc/strings/algorithm.hpp>
+ #include <components/widgets/imagebutton.hpp>
+ #include <components/widgets/list.hpp>
+@@ -225,6 +226,9 @@ namespace
+             bool isRussian = (mEncoding == ToUTF8::WINDOWS_1251);
+             if (isRussian) // Cyrillic is either (10 + 10 + 10) or (15 + 15)
+                 mIndexRowCount = MWGui::getCyrillicIndexPageCount();
++            if (!mIndexLetters.empty()) // letters from l10n "Interface: JournalIndexLetters"
++                mIndexRowCount = Misc::journalIndexRows(mIndexLetters.size(),
++                    Misc::journalIndexColumns(mIndexLetters.size(), Settings::gui().mFontSize));
+ 
+             mControllerButtons.mA = "#{Interface:Select}";
+             mControllerButtons.mX = "#{OMWEngine:JournalQuests}";
+@@ -735,6 +739,8 @@ namespace
+             setIndexControllerFocus(false);
+ 
+             int numChars = mEncoding == ToUTF8::WINDOWS_1251 ? 30 : 26;
++            if (!mIndexLetters.empty())
++                numChars = static_cast<int>(mIndexLetters.size());
+             size_t col = mSelectedIndex / mIndexRowCount;
+ 
+             if (offset == -1) // Up
+@@ -784,16 +790,25 @@ namespace
+                 }
+                 else
+                 {
+-                    // Choose an index. Cyrillic capital A is a 0xd090 in UTF-8.
+-                    // Words can not be started with characters 26 or 28.
+-                    int russianOffset = 0xd090;
+-                    if (mSelectedIndex >= 26)
+-                        russianOffset++;
+-                    if (mSelectedIndex >= 27)
+-                        russianOffset++; // 27, not 28, because of skipping char 26
+-                    bool isRussian = (mEncoding == ToUTF8::WINDOWS_1251);
+-                    size_t ch = isRussian ? mSelectedIndex + russianOffset : mSelectedIndex + 'A';
+-                    notifyIndexLinkClicked(static_cast<Utf8Stream::UnicodeChar>(ch));
++                    if (!mIndexLetters.empty())
++                    {
++                        // Letters from l10n "Interface: JournalIndexLetters"
++                        if (mSelectedIndex < mIndexLetters.size())
++                            notifyIndexLinkClicked(mIndexLetters[mSelectedIndex]);
++                    }
++                    else
++                    {
++                        // Choose an index. Cyrillic capital A is a 0xd090 in UTF-8.
++                        // Words can not be started with characters 26 or 28.
++                        int russianOffset = 0xd090;
++                        if (mSelectedIndex >= 26)
++                            russianOffset++;
++                        if (mSelectedIndex >= 27)
++                            russianOffset++; // 27, not 28, because of skipping char 26
++                        bool isRussian = (mEncoding == ToUTF8::WINDOWS_1251);
++                        size_t ch = isRussian ? mSelectedIndex + russianOffset : mSelectedIndex + 'A';
++                        notifyIndexLinkClicked(static_cast<Utf8Stream::UnicodeChar>(ch));
++                    }
+                 }
+             }
+             else if (arg.button == SDL_CONTROLLER_BUTTON_B) // B: Back
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+index b64948d..e989977 100644
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -314,7 +314,7 @@ add_component_dir (esm4
+ 
+ add_component_dir (misc
+     barrier budgetmeasurement color compression constants convert coordinateconverter display endianness float16 frameratelimiter framestats
+-    glmio guarded math mathutil messageformatparser notnullptr objectpool osgpluginchecker osguservalues progressreporter resourcehelpers
++    glmio guarded journalindex math mathutil messageformatparser notnullptr objectpool osgpluginchecker osguservalues progressreporter resourcehelpers
+     rng strongtypedef thread timeconvert timer tuplehelpers tuplemeta utf8stream weakcache windows
+     )
+ 
+diff --git a/components/misc/journalindex.hpp b/components/misc/journalindex.hpp
+new file mode 100644
+index 0000000..d5b0f37
+--- /dev/null
++++ b/components/misc/journalindex.hpp
+@@ -0,0 +1,84 @@
++#ifndef OPENMW_COMPONENTS_MISC_JOURNALINDEX_H
++#define OPENMW_COMPONENTS_MISC_JOURNALINDEX_H
++
++#include <components/misc/utf8stream.hpp>
++
++#include <algorithm>
++#include <cstddef>
++#include <string>
++#include <string_view>
++#include <vector>
++
++namespace Misc
++{
++    /// Letters of a localised journal topic index, read from the l10n message
++    /// "Interface: JournalIndexLetters" (one letter per character, spaces ignored).
++    ///
++    /// The l10n manager returns the key itself when no locale defines it, so an empty
++    /// string, the key or text without letters means "not localised": the caller then
++    /// keeps the built-in Latin or Russian index, unchanged.
++    inline std::vector<Utf8Stream::UnicodeChar> parseJournalIndexLetters(std::string_view message)
++    {
++        std::vector<Utf8Stream::UnicodeChar> letters;
++        if (message.empty() || message == "JournalIndexLetters")
++            return letters;
++        Utf8Stream stream(message);
++        while (!stream.eof())
++        {
++            const Utf8Stream::UnicodeChar ch = stream.consume();
++            if (ch == Utf8Stream::sBadChar() || ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r')
++                continue;
++            if (std::find(letters.begin(), letters.end(), ch) == letters.end())
++                letters.push_back(ch);
++        }
++        return letters;
++    }
++
++    /// UTF-8 encoding of a single code point (used to print index letters).
++    inline std::string encodeUtf8(Utf8Stream::UnicodeChar ch)
++    {
++        std::string out;
++        if (ch <= 0x7f)
++            out += static_cast<char>(ch);
++        else if (ch <= 0x7ff)
++        {
++            out += static_cast<char>(0xc0 | ((ch >> 6) & 0x1f));
++            out += static_cast<char>(0x80 | (ch & 0x3f));
++        }
++        else if (ch <= 0xffff)
++        {
++            out += static_cast<char>(0xe0 | ((ch >> 12) & 0x0f));
++            out += static_cast<char>(0x80 | ((ch >> 6) & 0x3f));
++            out += static_cast<char>(0x80 | (ch & 0x3f));
++        }
++        else
++        {
++            out += static_cast<char>(0xf0 | ((ch >> 18) & 0x07));
++            out += static_cast<char>(0x80 | ((ch >> 12) & 0x3f));
++            out += static_cast<char>(0x80 | ((ch >> 6) & 0x3f));
++            out += static_cast<char>(0x80 | (ch & 0x3f));
++        }
++        return out;
++    }
++
++    /// Number of index columns: two while every column fits 15 rows at the small font
++    /// (the same rule the built-in Cyrillic index uses), three otherwise.
++    inline int journalIndexColumns(std::size_t letterCount, int fontSize)
++    {
++        if (letterCount <= 26)
++            return 2;
++        if (letterCount <= 30 && fontSize < 18)
++            return 2;
++        return 3;
++    }
++
++    /// Rows per column for the given letter count and column count.
++    inline std::size_t journalIndexRows(std::size_t letterCount, int columns)
++    {
++        if (columns <= 0)
++            return letterCount;
++        return (letterCount + static_cast<std::size_t>(columns) - 1) / static_cast<std::size_t>(columns);
++    }
++}
++
++#endif
+diff --git a/components/misc/utf8stream.hpp b/components/misc/utf8stream.hpp
+index d705ddb..b0b3813 100644
+--- a/components/misc/utf8stream.hpp
++++ b/components/misc/utf8stream.hpp
+@@ -110,10 +110,15 @@ public:
+         if (ch >= 0x0410 && ch < 0x0430)
+             return ch + 0x20;
+ 
+-        // Cyrillic IO character
+-        if (ch == 0x0401)
++        // Other Cyrillic capitals of the basic block: Ukrainian Є, І, Ї, Belarusian Ў,
++        // Serbian and Macedonian letters (U+0400..U+040F -> U+0450..U+045F), Ё included
++        if (ch >= 0x0400 && ch < 0x0410)
+             return ch + 0x50;
+ 
++        // Ukrainian Ґ
++        if (ch == 0x0490)
++            return 0x0491;
++
+         // Latin alphabet
+         if (ch >= 0x41 && ch < 0x60)
+             return ch + 0x20;

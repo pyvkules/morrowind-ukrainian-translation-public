@@ -1,0 +1,74 @@
+# Патч OpenMW: українські літери в журналі
+
+`ukrainian-journal-index.patch` виправляє дві вади рушія, через які частина
+українського перекладу працює гірше, ніж має (звернення #4 на GitHub).
+
+1. **Покажчик тем у журналі** малює зашиту російську абетку (`Ы`, `Э`, без
+   `І`, `Ї`, `Є`, `Ґ`). 48 наших тем через це не відкриваються з покажчика.
+   Патч бере літери з l10n, ключ `Interface: JournalIndexLetters`. Наш
+   `l10n/Interface/uk.yaml` його вже задає.
+2. **`Utf8Stream::toLowerUtf8`** знає лише російські великі літери, тож «І»
+   і «і» для рушія різні. Ця функція порівнює й назви тем без огляду на
+   регістр. Патч додає діапазон U+0400…U+040F і `Ґ` (U+0490).
+
+## Сумісність
+
+- Якщо мова не задає `JournalIndexLetters`, працює старий код без змін:
+  латиниця або російська абетка за кодуванням. Для англійської, російської
+  й решти мов поведінка та сама.
+- Логіку винесено в заголовок `components/misc/journalindex.hpp` (чисті
+  функції), тож її можна тестувати без графіки.
+- Патч зроблено на гілці `master` OpenMW (грудень 2026); `git apply --check`
+  на ній проходить чисто.
+
+## Тести
+
+`apps/components_tests/misc/testjournalindex.cpp`, 8 тестів GoogleTest:
+- розбір абетки з l10n;
+- відсутній ключ лишає старий покажчик;
+- кодування UTF-8 туди й назад;
+- розкладка у стовпці (латинська 2×13, російська 2×15 / 3×10, українська 3×11);
+- `toLowerUtf8` для українських літер і незмінність старої поведінки;
+- `lowerCaseUtf8` на назвах тем.
+
+Перевірено MSVC 2022 (`/std:c++17 /W4`, без попереджень) із мінімальною
+заміною GoogleTest:
+- на виправлених заголовках - 8 тестів, 0 падінь;
+- на незміненому `utf8stream.hpp` - 7 падінь із 8, тобто тести справді ловлять ваду.
+
+Повністю OpenMW тут не збирали: `journalbooks.cpp` і `journalwindow.cpp`
+звірено з API за кодом (`L10n::Manager::getMessage`, `Settings::gui()`,
+типи членів), але скомпілює їх лише CI OpenMW.
+
+## Як подати в OpenMW
+
+OpenMW приймає звернення й зміни на GitLab: https://gitlab.com/OpenMW/openmw
+(потрібен обліковий запис). Текст звернення нижче, патч додається як merge
+request або файлом.
+
+---
+
+**Title:** Journal topic index and toLowerUtf8 ignore Ukrainian letters (І, Ї, Є, Ґ)
+
+**Description:**
+
+The journal's topic index uses a hard-coded Russian alphabet whenever the
+encoding is win1251 (`createCyrillicJournalIndex` in
+`apps/openmw/mwgui/journalbooks.cpp`). Ukrainian has І, Ї, Є and Ґ and has no
+Ы, Э or Ё, so in a Ukrainian translation every topic starting with those
+letters cannot be reached from the index. In our translation that is 48
+topics. The controller navigation in `journalwindow.cpp` assumes the same
+fixed alphabet.
+
+`Utf8Stream::toLowerUtf8` also only lowers the Russian range and Ё, so
+case-insensitive comparisons treat "І" and "і" as different letters.
+
+Proposed change (patch attached):
+- a new l10n message `Interface: JournalIndexLetters`. When a locale defines
+  it, the index and the controller navigation use those letters; when it is
+  missing (the l10n manager returns the key), the existing Latin/Russian code
+  runs unchanged;
+- `toLowerUtf8` lowers U+0400..U+040F (Є, І, Ї, Ў, Serbian/Macedonian
+  letters; Ё stays as before) and U+0490 Ґ;
+- the pure logic lives in `components/misc/journalindex.hpp` with GoogleTest
+  coverage in `apps/components_tests/misc/testjournalindex.cpp`.
