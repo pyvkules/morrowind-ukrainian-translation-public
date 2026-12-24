@@ -212,7 +212,7 @@ index 73348d7..a44a714 100644
  }
  
 diff --git a/apps/openmw/mwgui/journalwindow.cpp b/apps/openmw/mwgui/journalwindow.cpp
-index 6117254..95c8ac2 100644
+index 6117254..4647082 100644
 --- a/apps/openmw/mwgui/journalwindow.cpp
 +++ b/apps/openmw/mwgui/journalwindow.cpp
 @@ -9,6 +9,7 @@
@@ -228,8 +228,8 @@ index 6117254..95c8ac2 100644
              if (isRussian) // Cyrillic is either (10 + 10 + 10) or (15 + 15)
                  mIndexRowCount = MWGui::getCyrillicIndexPageCount();
 +            if (!mIndexLetters.empty()) // letters from l10n "Interface: JournalIndexLetters"
-+                mIndexRowCount = Misc::journalIndexRows(mIndexLetters.size(),
-+                    Misc::journalIndexColumns(mIndexLetters.size(), Settings::gui().mFontSize));
++                mIndexRowCount = Misc::journalIndexRows(
++                    mIndexLetters.size(), Misc::journalIndexColumns(mIndexLetters.size(), Settings::gui().mFontSize));
  
              mControllerButtons.mA = "#{Interface:Select}";
              mControllerButtons.mX = "#{OMWEngine:JournalQuests}";

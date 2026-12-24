@@ -30,6 +30,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
 # Питання, свідомо лишені відкритими в §4.
+# Різні слова, що зводяться до одного стему. Перевірено в контексті 24.12.2026.
+FALSE_PAIRS = {
+    u'грати': 'грати (гратися) і ґрати (решітка, двері каналізації)',
+    u'гулі': 'гулі (нежить, попелові гулі) і ґулі (ґуля на черепі, у вірші)',
+    u'ліга': 'ліга (Ліга Гінців) і Ліґ (ім\'я, «від падіння Ліґа»)',
+    u'магі': 'магі (маги) і Маґі (ім\'я Старого Маґі)',
+}
+
 GH_OPEN = (u'гро', u'гра',
            u'гро-', u'гра-')
 
@@ -71,7 +79,7 @@ def main():
     found = 0
     rows = []
     for key, forms in words.items():
-        if key in GH_OPEN:
+        if key in GH_OPEN or key in FALSE_PAIRS:
             continue
         with_ge = [f for f in forms if ge in f]
         without = [f for f in forms if ge not in f]
