@@ -29,6 +29,12 @@
    першими чотирма літерами - відмінок міняє хвіст, а не початок.
 4. Слова немає в жодному перекладі - тема зветься інакше, ніж проза.
 
+Форми з `topic_forms.json`
+--------------------------
+Якщо назва теми інша, ніж у прозі, але для теми є ручна форма («Санґвінова
+прудкість» -> «санґвін поя прудкос», тобто «Санґвінів пояс прудкості»), то
+`mark_topics.py` зробить посилання саме за нею. Таку тему не рахуємо.
+
 Що в `topic_prose_ok.json`
 --------------------------
 Теми-фрази, де переклад свідомо переказав думку іншими словами: `Daedra
@@ -103,7 +109,16 @@ def proper(en):
     return any(c.isupper() for c in en[1:]) or en[0].isupper()
 
 
+def extra_patterns():
+    """Тема -> взірці з ручних форм topic_forms.json (як у mark_topics)."""
+    sys.path.insert(0, HERE)
+    import forms
+    return {t: [forms.pattern(r, raw=True)[0] for r in roots]
+            for t, roots in forms.extra_forms().items()}
+
+
 def main():
+    extra = extra_patterns()
     allow_path = os.path.join(HERE, 'topic_prose_ok.json')
     allow = set(load(allow_path)) if os.path.isfile(allow_path) else set()
     pairs = prose()
@@ -130,6 +145,8 @@ def main():
         rx = re.compile(r'\W+'.join(w + r'[^\W\d_]*' for w in words),
                         re.UNICODE)
         if any(rx.search(t) for t in hits):
+            continue
+        if any(x is not None and x.search(t) for x in extra.get(ours.strip(), ()) for t in hits):
             continue
         found.append((en, ours, ' '.join(words), len(hits), hits[0]))
     for en, ours, word, n, sample in found:
