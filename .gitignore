@@ -16,6 +16,10 @@ Fonts/*.ttf
 # Lua-скрипти модів з перекладеними написами, генерує tools/patch_lua.py
 /scripts/
 
+# Мапи з книжок із українськими підписами, малює tools/maps/draw_maps.py з
+# текстур самого гравця. Це чужі малюнки, тож у git їм не місце.
+/bookart/
+
 # Working copies and backups
 _backup*/
 *.bak

@@ -98,6 +98,7 @@ STEPS = [
     ('написи',  'tools/patch_scripts.py',         ['--apply']),
     ('lua',     'tools/patch_lua.py',             ['--apply']),
     ('посилання', 'tools/topics/mark_topics.py',  ['--apply']),
+    ('мапи',    'tools/maps/draw_maps.py',        []),
 ]
 # Цей список мусить збігатися з тим, що в build.py, бо збирає те саме.
 # Одного разу вони розійшлися: крок `say` додали туди і забули тут, і

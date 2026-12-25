@@ -190,6 +190,9 @@ def main():
         # patch_font вантажиться через runpy, тож статичний аналіз його імпортів
         # не бачить - fontTools треба забрати цілком
         '--collect-all', 'fontTools',
+        # draw_maps теж іде через runpy; Pillow вантажить плагіни форматів
+        # (DDS) на льоту, тож забираємо всі його модулі
+        '--collect-submodules', 'PIL',
         '--noconfirm',
         os.path.join(HERE, 'install.py'),
     ]

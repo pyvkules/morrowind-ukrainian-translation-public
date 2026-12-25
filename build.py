@@ -54,6 +54,9 @@ STEPS = [
     # у @…# і пише Morrowind.top, щоб рушій робив їх клікабельними (як vanilla).
     # Замінює давній обхід link_topics (той примусово додавав теми в список).
     ('mark', ['tools/topics/mark_topics.py', '--apply'], 'inline topic links for inflected forms'),
+    # Мапи в книжках OAAB: стерти англійські підписи на текстурі гравця і написати
+    # українські. Після font, бо пише шрифтом Fonts/MysticCards.ttf.
+    ('maps', ['tools/maps/draw_maps.py'], 'book maps redrawn with Ukrainian labels'),
 ]
 CHECKS = [
     ('validate', ['tools/topics/validate_topics.py'], 'topic integrity'),
