@@ -63,9 +63,33 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8',
 # Модпаки інколи малюють інтерфейс Pelagiad, і тоді MysticCards не патчиться -
 # беремо Pelagiad, у нього кирилиця теж є.
 _WIN = os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts')
-FONTS = ([os.path.join(_WIN, n) for n in ('pala.ttf', 'georgia.ttf', 'times.ttf')]
-         + [os.path.join(paths.MOD_ROOT, 'Fonts', n) for n in ('MysticCards.ttf', 'Pelagiad.ttf')])
+_GAME = [os.path.join(paths.MOD_ROOT, 'Fonts', n) for n in ('MysticCards.ttf', 'Pelagiad.ttf')]
+# Два стилі мап. OAAB підписано антиквою - найближча Palatino з Windows.
+# Мапи TR, PC і SHotN підписано шрифтом книжок самої гри (Magic Cards), тож
+# там беремо наш MysticCards, якому крок font дорисував Є І Ї Ґ.
+STYLES = {
+    'antiqua': [os.path.join(_WIN, n) for n in ('pala.ttf', 'georgia.ttf', 'times.ttf')] + _GAME,
+    'book': _GAME + [os.path.join(_WIN, 'pala.ttf')],
+}
+FONTS = STYLES['antiqua']
 FONT = next((f for f in FONTS if os.path.isfile(f)), FONTS[0])
+MAP_STYLE = {}      # текстура -> стиль, з поля "_style" у tools/maps/*.json
+
+
+# розрядка й обведення: Palatino вузька й світла, MysticCards - ні
+STYLE_LOOK = {'antiqua': (0.12, 1), 'book': (0.02, 0)}
+
+
+def set_style(rel):
+    """Шрифт для мапи rel: за її стилем, перший файл, що є на диску."""
+    global FONT, TRACK, BOLD
+    style = MAP_STYLE.get(rel, 'antiqua')
+    cands = STYLES[style]
+    FONT = next((f for f in cands if os.path.isfile(f)), cands[0])
+    TRACK, BOLD = STYLE_LOOK[style]
+    return FONT
+
+
 SKIP_CANT, SKIP_NONE = 4, 5     # коди build.py / install.py: нема з чого / нема файлу
 INK = 24            # альфа, від якої піксель вважаємо чорнилом
 PAD = 1             # рамку для стирання трохи розширюємо
@@ -76,7 +100,9 @@ CRUMB = 40          # шматок літери за рамкою: пляма, �
 def load_labels():
     out = {}
     for p in sorted(glob.glob(os.path.join(HERE, '*.json'))):
-        for tex, labels in json.load(io.open(p, encoding='utf-8')).items():
+        data = json.load(io.open(p, encoding='utf-8'))
+        MAP_STYLE.update(data.get('_style', {}))
+        for tex, labels in data.items():
             if not tex.startswith('_'):
                 out[tex] = labels
     return out
@@ -280,12 +306,15 @@ TRACK = 0.12    # розрядка між літерами, у кеглях: б�
 HALO = 1        # на стільки пікселів довкола літер мапа розступається
 
 
+_RATIO = {}
+
+
 def font_for(cap):
     """Шрифт, у якого велика літера заввишки cap пікселів (у SS разів більше)."""
-    probe = ImageFont.truetype(FONT, 100)
-    b = probe.getbbox('H')
-    ratio = (b[3] - b[1]) / 100.0
-    return ImageFont.truetype(FONT, max(6, int(round(cap * SS / ratio))))
+    if FONT not in _RATIO:
+        b = ImageFont.truetype(FONT, 100).getbbox('H')
+        _RATIO[FONT] = (b[3] - b[1]) / 100.0
+    return ImageFont.truetype(FONT, max(6, int(round(cap * SS / _RATIO[FONT]))))
 
 
 def render(lines, cap, align='center', angle=0.0):
@@ -295,7 +324,7 @@ def render(lines, cap, align='center', angle=0.0):
     track = cap * TRACK * SS
     widths = [sum(f.getlength(ch) for ch in ln) + track * (len(ln) - 1) for ln in lines]
     W = int(max(widths) + 8 * SS)
-    H = int(cap * SS + pitch * (len(lines) - 1) + 8 * SS)
+    H = int(cap * SS + pitch * (len(lines) - 1) + 8 * SS + cap * SS)
     im = Image.new('L', (W, H), 0)
     d = ImageDraw.Draw(im)
     for k, (ln, wd) in enumerate(zip(lines, widths)):
@@ -305,9 +334,12 @@ def render(lines, cap, align='center', angle=0.0):
                    anchor='ls', stroke_width=BOLD, stroke_fill=255)
             x += f.getlength(ch) + track
     bb = im.getbbox() or (0, 0, W, H)
-    # обрізаємо по чорнилу, але до кратного SS, щоб не зсунути центр
-    x0, y0 = bb[0] // SS * SS, bb[1] // SS * SS
-    x1, y1 = -(-bb[2] // SS) * SS, -(-bb[3] // SS) * SS
+    # по ширині обрізаємо за чорнилом, а по висоті - за кеглем: інакше рядок
+    # із «у» чи «р» сідав би вище за сусідній без хвостів (до кратного SS)
+    top = 4 * SS - int(cap * 0.5 * SS)
+    bot = int(4 * SS + cap * SS + (len(lines) - 1) * pitch + cap * 0.5 * SS)
+    x0, y0 = bb[0] // SS * SS, max(0, top) // SS * SS
+    x1, y1 = -(-bb[2] // SS) * SS, -(-min(H, bot) // SS) * SS
     im = im.crop((x0, y0, x1, y1)).resize(((x1 - x0) // SS, (y1 - y0) // SS), Image.LANCZOS)
     if angle:
         im = im.rotate(angle, resample=Image.BICUBIC, expand=True)
@@ -499,12 +531,13 @@ def main():
         if a == '--out':
             out_root = sys.argv[i + 1]
     check = '--check' in sys.argv
-    if not os.path.isfile(FONT) and not check:
+    if not any(os.path.isfile(f) for f in FONTS) and not check:
         print('немає шрифту з кирилицею (%s) - спершу крок font' % ', '.join(FONTS))
         return SKIP_CANT
     dirs, _ = paths.read_modlist()
     done = missing = 0
     for rel, labels in load_labels().items():
+        set_style(rel)
         name = os.path.splitext(os.path.basename(rel))[0]
         if only and name != only:
             continue

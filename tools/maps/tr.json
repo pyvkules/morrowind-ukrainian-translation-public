@@ -1,0 +1,742 @@
+{
+ "_about": "Мапи Tamriel Rebuilt у книжках (Tamriel_Data). Назви - з тексту самих книжок, імена - за таблицею CONVENTIONS §4; на вивісках пишемо товар, а не професію, бо рід мешканця невідомий.",
+ "_style": {
+  "bookart/tr/firewatch_city_map.dds": "book"
+ },
+ "bookart/tr/firewatch_city_map.dds": [
+  {
+   "en": "1. Drakelight Beacon",
+   "uk": "1. Маяк Дрейклайт",
+   "box": [
+    16,
+    702,
+    219,
+    724
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "1. Маяк Дрейклайт",
+   "cap": 13.600393700787402,
+   "at": [
+    99.0,
+    713.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "2. Ember Keep",
+   "uk": "2. Жаринна твердиня",
+   "box": [
+    15,
+    726,
+    155,
+    749
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "2. Жаринна твердиня",
+   "cap": 13.600393700787402,
+   "at": [
+    107.0,
+    737.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "3. Dustmoth Legion Garrison",
+   "uk": "3. Гарнізон легіону Пилової Метелиці",
+   "box": [
+    15,
+    750,
+    306,
+    772
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "3. Гарнізон легіону Пилової Метелиці",
+   "cap": 12.600393700787402,
+   "at": [
+    167.5,
+    761.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "4. East Empire Company",
+   "uk": "4. Східна Імперська Компанія",
+   "box": [
+    14,
+    774,
+    260,
+    797
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "4. Східна Імперська Компанія",
+   "cap": 13.600393700787402,
+   "at": [
+    142.0,
+    785.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "5. Fort Symmachus",
+   "uk": "5. Форт Сіммаха",
+   "box": [
+    15,
+    798,
+    203,
+    821
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "5. Форт Сіммаха",
+   "cap": 13.600393700787402,
+   "at": [
+    91.5,
+    809.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "6. Census and Excise Office",
+   "uk": "6. Канцелярія перепису й мита",
+   "box": [
+    14,
+    822,
+    282,
+    842
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "6. Канцелярія перепису й мита",
+   "cap": 13.600393700787402,
+   "at": [
+    149.0,
+    832.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "7. Beleth Bakery",
+   "uk": "7. Пекарня Белета",
+   "box": [
+    15,
+    846,
+    177,
+    869
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "7. Пекарня Белета",
+   "cap": 13.600393700787402,
+   "at": [
+    96.0,
+    857.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "8. Western Watchtower",
+   "uk": "8. Західна вартова вежа",
+   "box": [
+    14,
+    870,
+    259,
+    889
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "8. Західна вартова вежа",
+   "cap": 13.600393700787402,
+   "at": [
+    121.0,
+    879.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "9. Iron-Grip's Weapons",
+   "uk": "9. Зброя Залізної Хватки",
+   "box": [
+    14,
+    894,
+    247,
+    917
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "9. Зброя Залізної Хватки",
+   "cap": 13.600393700787402,
+   "at": [
+    126.0,
+    905.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "10. Valvius Matius: Pawnbroker",
+   "uk": "10. Валвій Матій: лихвар",
+   "box": [
+    16,
+    918,
+    331,
+    937
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "10. Валвій Матій: лихвар",
+   "cap": 13.600393700787402,
+   "at": [
+    128.0,
+    927.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "11. Guild of Mages",
+   "uk": "11. Гільдія магів",
+   "box": [
+    16,
+    943,
+    195,
+    964
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "11. Гільдія магів",
+   "cap": 13.600393700787402,
+   "at": [
+    87.0,
+    953.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "12. Grand Chapel of Akatosh",
+   "uk": "12. Велика каплиця Акатоша",
+   "box": [
+    16,
+    967,
+    297,
+    989
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "12. Велика каплиця Акатоша",
+   "cap": 13.600393700787402,
+   "at": [
+    142.0,
+    978.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "13. Briricca Private Bank",
+   "uk": "13. Приватний банк Брірікка",
+   "box": [
+    16,
+    990,
+    269,
+    1009
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 329,
+   "lines": "13. Приватний банк Брірікка",
+   "cap": 13.600393700787402,
+   "at": [
+    142.0,
+    999.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "14. Adlan Fine Garments",
+   "uk": "14. Вишуканий одяг Адлана",
+   "box": [
+    361,
+    703,
+    602,
+    721
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "14. Вишуканий одяг Адлана",
+   "cap": 13.600393700787402,
+   "at": [
+    479.5,
+    712.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "15. College of Firewatch",
+   "uk": "15. Файрвоцька колегія",
+   "box": [
+    361,
+    727,
+    594,
+    748
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "15. Файрвоцька колегія",
+   "cap": 13.600393700787402,
+   "at": [
+    460.5,
+    737.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "16. Ernaia Gelsus: Furnisher",
+   "uk": "16. Ернайя Гелсус: меблі",
+   "box": [
+    361,
+    750,
+    636,
+    770
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "16. Ернайя Гелсус: меблі",
+   "cap": 13.600393700787402,
+   "at": [
+    467.0,
+    760.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "17. Destarmion: Jeweler",
+   "uk": "17. Дестарміон: прикраси",
+   "box": [
+    361,
+    774,
+    593,
+    795
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "17. Дестарміон: прикраси",
+   "cap": 13.600393700787402,
+   "at": [
+    470.5,
+    784.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "18. Runners League",
+   "uk": "18. Ліга Гінців",
+   "box": [
+    361,
+    799,
+    553,
+    820
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "18. Ліга Гінців",
+   "cap": 13.600393700787402,
+   "at": [
+    425.0,
+    809.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "19. Brandir Zabaal: General Supplies",
+   "uk": "19. Брандір Забаал: загальні товари",
+   "box": [
+    361,
+    822,
+    719,
+    845
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "19. Брандір Забаал: загальні товари",
+   "cap": 13.600393700787402,
+   "at": [
+    520.0,
+    833.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "20. Guild of Fighters",
+   "uk": "20. Гільдія бійців",
+   "box": [
+    360,
+    847,
+    560,
+    868
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "20. Гільдія бійців",
+   "cap": 13.600393700787402,
+   "at": [
+    435.5,
+    857.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "21. Chatal Mendor: Fine Armorer",
+   "uk": "21. Чатал Мендор: добірні обладунки",
+   "box": [
+    360,
+    871,
+    687,
+    889
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "21. Чатал Мендор: добірні обладунки",
+   "cap": 13.600393700787402,
+   "at": [
+    522.5,
+    880.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "22. Daranith & Daranith: Barristers",
+   "uk": "22. Дараніт і Дараніт: правники",
+   "box": [
+    360,
+    894,
+    717,
+    914
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "22. Дараніт і Дараніт: правники",
+   "cap": 13.600393700787402,
+   "at": [
+    504.0,
+    904.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "23. Eastern Watchtower",
+   "uk": "23. Східна вартова вежа",
+   "box": [
+    360,
+    918,
+    606,
+    938
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "23. Східна вартова вежа",
+   "cap": 13.600393700787402,
+   "at": [
+    467.0,
+    928.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "24. The Queen's Cutlass",
+   "uk": "24. Королевин кортик",
+   "box": [
+    360,
+    942,
+    590,
+    963
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "24. Королевин кортик",
+   "cap": 13.600393700787402,
+   "at": [
+    455.0,
+    952.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "25. Edheldur's Rookery",
+   "uk": "25. Грачівня Едгелдура",
+   "box": [
+    360,
+    966,
+    587,
+    989
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "25. Грачівня Едгелдура",
+   "cap": 13.600393700787402,
+   "at": [
+    459.5,
+    977.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "26. Mist-Eyes: Apothecary",
+   "uk": "26. Туманні-Очі: аптека",
+   "box": [
+    360,
+    990,
+    617,
+    1013
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 380,
+   "lines": "26. Туманні-Очі: аптека",
+   "cap": 13.600393700787402,
+   "at": [
+    465.5,
+    1001.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "27. The Howling Noose",
+   "uk": "27. Зашморг",
+   "box": [
+    747,
+    702,
+    981,
+    724
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 272,
+   "lines": "27. Зашморг",
+   "cap": 13.600393700787402,
+   "at": [
+    801.0,
+    713.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "28. Southern Watchtower",
+   "uk": "28. Південна вартова вежа",
+   "box": [
+    747,
+    726,
+    1009,
+    745
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 272,
+   "lines": "28. Південна вартова вежа",
+   "cap": 13.600393700787402,
+   "at": [
+    862.5,
+    735.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "29. Telyn Vedrith: Clothier",
+   "uk": "29. Телин Ведріт: одяг",
+   "box": [
+    747,
+    750,
+    1010,
+    773
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 272,
+   "lines": "29. Телин Ведріт: одяг",
+   "cap": 13.600393700787402,
+   "at": [
+    847.0,
+    761.5
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "30. Dorash gro-Drethan:",
+   "uk": "30. Дораш ґро-Дретан:",
+   "box": [
+    748,
+    774,
+    986,
+    796
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 272,
+   "lines": "30. Дораш ґро-Дретан:",
+   "cap": 13.600393700787402,
+   "at": [
+    848.5,
+    785.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "Enchanter",
+   "uk": "зачарування",
+   "box": [
+    781,
+    798,
+    884,
+    818
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 240,
+   "lines": "зачарування",
+   "cap": 13.600393700787402,
+   "at": [
+    831.0,
+    808.0
+   ],
+   "group": "legend"
+  },
+  {
+   "en": "Docks",
+   "uk": "Пристань",
+   "box": [
+    171,
+    528,
+    233,
+    554
+   ],
+   "lines": "Пристань",
+   "cap": 16.0,
+   "at": [
+    216.0,
+    542.0
+   ]
+  },
+  {
+   "en": "Old Fortress",
+   "uk": "Стара фортеця",
+   "box": [
+    384,
+    304,
+    509,
+    331
+   ],
+   "lines": "Стара фортеця",
+   "cap": 15.75,
+   "at": [
+    466.5,
+    319.5
+   ]
+  },
+  {
+   "en": "Vaynth\nQuarter",
+   "uk": "Квартал\nВейнт",
+   "box": [
+    611,
+    158,
+    700,
+    209
+   ],
+   "keep_lines": true,
+   "lines": "Квартал\nВейнт",
+   "cap": 17.5,
+   "at": [
+    651.5,
+    182.5
+   ]
+  },
+  {
+   "en": "Uriel's\nQuarter",
+   "uk": "Уріелів\nквартал",
+   "box": [
+    544,
+    479,
+    627,
+    522
+   ],
+   "keep_lines": true,
+   "lines": "Уріелів\nквартал",
+   "cap": 14.75,
+   "at": [
+    586.5,
+    499.5
+   ]
+  },
+  {
+   "en": "Gate\nQuarter",
+   "uk": "Квартал\nБрами",
+   "box": [
+    835,
+    373,
+    918,
+    416
+   ],
+   "keep_lines": true,
+   "lines": "Квартал\nБрами",
+   "cap": 15.75,
+   "at": [
+    877.5,
+    393.5
+   ]
+  }
+ ]
+}

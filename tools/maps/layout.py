@@ -232,6 +232,7 @@ def lay_map(rel, labels, dirs):
     src = dm.find_texture(rel, dirs)
     if not src:
         return None
+    dm.set_style(rel)
     img = Image.open(src).convert('RGBA')
     orig = img.split()[3]
     art = dm.erase_labels(orig, labels)
@@ -243,6 +244,21 @@ def lay_map(rel, labels, dirs):
         if lb.get('uk'):
             caps[i] = measure_cap(lb)
     caps = snap(caps)
+    # рядки легенди (group): один кегль на стовпчик - найбільший, з яким
+    # влазить кожен рядок
+    groups = {}
+    for i in caps:
+        lb = labels[i]
+        if lb.get('max_w'):
+            w = dm.render(lb['uk'].split('\n'), caps[i]).width
+            if w > lb['max_w']:
+                caps[i] = caps[i] * lb['max_w'] / float(w)
+        if lb.get('group'):
+            groups.setdefault(lb['group'], []).append(i)
+    for members in groups.values():
+        c = min(caps[i] for i in members)
+        for i in members:
+            caps[i] = c
     orig_ink = np.asarray(orig) >= dm.INK
     gone_all = orig_ink & (art_ink < dm.INK / 255.0)
     owns = {}
@@ -302,12 +318,18 @@ def lay_map(rel, labels, dirs):
                 options = [lb['uk'].split('\n')]
             else:
                 options = breaks(lb['uk'].split())
-            radius = int(lb.get('radius', max(8, caps[i] * 2.2)))
+            radius = 0 if lb.get('fixed') else int(lb.get('radius', max(8, caps[i] * 2.2)))
             best = None
             for lines in options:
                 for shrink in (0, 0.5, 1.0, 1.5):
                     cap = caps[i] - shrink
                     t = dm.render(lines, cap, lb.get('align', 'center'), ang)
+                    if lb.get('max_w') and t.width > lb['max_w']:
+                        # рядок легенди: має влізти у свій стовпчик, хай і дрібніше
+                        if shrink < 1.5:
+                            continue
+                        cap = cap * lb['max_w'] / float(t.width)
+                        t = dm.render(lines, cap, lb.get('align', 'center'), ang)
                     t_arr = np.asarray(t) / 255.0
                     h_arr = halo_of(t)
                     cx = cx0
@@ -343,6 +365,7 @@ def main():
     for p in sorted(f for f in os.listdir(HERE) if f.endswith('.json')):
         path = os.path.join(HERE, p)
         data = json.load(io.open(path, encoding='utf-8'))
+        dm.MAP_STYLE.update(data.get('_style', {}))
         changed = False
         for rel, labels in data.items():
             if rel.startswith('_'):
