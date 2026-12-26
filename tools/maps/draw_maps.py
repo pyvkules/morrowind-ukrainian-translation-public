@@ -14,21 +14,27 @@
 видно сторінку книжки. Тож стерти підпис - це обнулити альфу, а написати -
 покласти чорні літери з альфою. Підбирати колір паперу не треба.
 
-Стираємо все чорнило в рамці підпису (для похилого підпису рамка теж похила) і
-ще дрібні шматки літер, що з неї вистають. Перша спроба стирала лише окремі
-плями, що цілком лежать у рамці, але літери на цих мапах злипаються з лініями
-будинків, і такі підписи лишалися. Тому рамки мусять бути тісними.
+Стираємо лише літери (див. erase): пляма, що вся лежить у рамці підпису, -
+це літери; у плямі, злиплій із будинком чи берегом, лишаємо лінії, що
+виходять за рамку або задовгі для літери. Український підпис пишемо
+Palatino Linotype - класичною антиквою з Windows, найближчою до шрифту мап
+(сам файл шрифту не роздаємо, беремо з системи гравця), з легкою розрядкою.
+Довкола літер мапа на піксель розступається, як на друкованих мапах.
 
 Дані
 ----
 `tools/maps/*.json`: шлях текстури -> список підписів. Підпис має рамку
 `box` [x0, y0, x1, y1] у пікселях текстури, англійський текст `en` (рядки
 через \\n), український `uk` і кут `angle` у градусах (проти годинникової).
-Необов'язкові: `size` - кегль, якщо автоматичний не годиться; `parts` -
-стирати не всю рамку, а лише ці (рамка кожного рядка, коли поруч будинок);
-`erase` - додаткові рамки, де теж стерти чорнило; `align: left` - рівняти
-за лівим краєм рамки (легенда); `stretch` - у скільки разів
-український підпис може бути ширший за англійський; `dx`, `dy` - зсув.
+Необов'язкові: `parts` - стирати не всю рамку, а лише ці (коли поруч
+будинок); `erase` - додаткові рамки, де теж стерти чорнило; `align: left` -
+рівняти за лівим краєм (легенда); `curved` - підпис іде дугою (`arc_pts` -
+три точки середньої лінії, якщо дугу не знайдено самотужки).
+
+Кегль `cap`, переноси `lines`, місце `at` і дугу `arc` пише
+`tools/maps/layout.py` (запускаємо в розробці, потрібен numpy): він міряє
+кегль оригіналу і шукає місце, де український підпис найменше накриває
+малюнок. Без цих полів крок малює в рамці оригіналу.
 
     py tools/maps/draw_maps.py            # намалювати все
     py tools/maps/draw_maps.py --check    # лише знайти текстури, нічого не писати
@@ -56,11 +62,14 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8',
 # Шрифт заголовків самої гри (MysticCards), якому крок font дорисував Є І Ї Ґ.
 # Модпаки інколи малюють інтерфейс Pelagiad, і тоді MysticCards не патчиться -
 # беремо Pelagiad, у нього кирилиця теж є.
-FONTS = [os.path.join(paths.MOD_ROOT, 'Fonts', n) for n in ('MysticCards.ttf', 'Pelagiad.ttf')]
+_WIN = os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts')
+FONTS = ([os.path.join(_WIN, n) for n in ('pala.ttf', 'georgia.ttf', 'times.ttf')]
+         + [os.path.join(paths.MOD_ROOT, 'Fonts', n) for n in ('MysticCards.ttf', 'Pelagiad.ttf')])
 FONT = next((f for f in FONTS if os.path.isfile(f)), FONTS[0])
 SKIP_CANT, SKIP_NONE = 4, 5     # коди build.py / install.py: нема з чого / нема файлу
 INK = 24            # альфа, від якої піксель вважаємо чорнилом
 PAD = 1             # рамку для стирання трохи розширюємо
+ENDS = 0            # подовжити вздовж рядка; 0, бо так стирались береги, - вистає літера, правимо рамку
 CRUMB = 40          # шматок літери за рамкою: пляма, не більша за стільки пікселів
 
 
@@ -98,15 +107,20 @@ def find_texture(rel, dirs):
     return found
 
 
-def label_poly(lb):
-    """Многокутник, який займає підпис: рамка або похилий прямокутник."""
+def label_poly(lb, ends=0):
+    """Многокутник, який займає підпис: рамка або похилий прямокутник.
+
+    ends - на скільки пікселів подовжити його вздовж рядка: перша й остання
+    літери часто трохи вистають за рамку, а поперек рядка рамка має лишатися
+    тісною, бо там уздовж підпису йдуть стіни й береги.
+    """
     x0, y0, x1, y1 = lb['box']
     ang = float(lb.get('angle', 0))
     if not ang:
-        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        return [(x0 - ends, y0), (x1 + ends, y0), (x1 + ends, y1), (x0 - ends, y1)]
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     r = math.radians(ang)
-    L = along(lb) / 2
+    L = along(lb) / 2 + ends
     H = lb.get('height', 14) / 2
     ux, uy = math.cos(r), -math.sin(r)      # уздовж напису (вісь y донизу)
     vx, vy = math.sin(r), math.cos(r)       # поперек
@@ -129,133 +143,340 @@ def along(lb):
     return max(10.0, L)
 
 
-def crumbs(ink, region):
-    """Малі плями чорнила за межею області, що її торкаються: хвости літер."""
-    w, h = ink.size
-    pi, pr = ink.load(), region.load()
-    seen = set()
-    out = []
-    for y in range(h):
-        for x in range(w):
-            if not pr[x, y]:
-                continue
+def _mask(img):
+    return bytearray(img.tobytes())
+
+
+def erase(alpha, polys, longs=None):
+    """Стерти літери в многокутниках, а лінії мапи, що крізь них ідуть, лишити.
+
+    Пляма чорнила, що вся лежить у підписі (з невеликими хвостами), - це
+    літери, її стираємо цілком. Пляма, злипла з будинком чи берегом, далеко
+    виходить за підпис; у ній стираємо лише пікселі, чия лінія (по
+    горизонталі, вертикалі чи діагоналі) не тягнеться за межу підпису: стінка
+    будинку, що перетинає підпис, виходить за нього, а штрих літери - ні.
+    Ще лишаємо довгі прямі (довші за висоту літери): це стінка будинку, що
+    торкається літер, а не сама літера. `longs` - така довжина для кожного
+    многокутника.
+    """
+    w, h = alpha.size
+    reg = Image.new('L', alpha.size, 0)
+    d = ImageDraw.Draw(reg)
+    lng = Image.new('L', alpha.size, 0)
+    dl = ImageDraw.Draw(lng)
+    for k, poly in enumerate(polys):
+        d.polygon(poly, fill=255, outline=255)
+        dl.polygon(poly, fill=int(longs[k]) if longs else 255, outline=0)
+    for _ in range(PAD):
+        reg = reg.filter(ImageFilter.MaxFilter(3))
+        lng = lng.filter(ImageFilter.MaxFilter(3))
+    near = reg.filter(ImageFilter.MaxFilter(7))
+    R, N, L = _mask(reg), _mask(near), _mask(lng)
+    ink = bytearray(1 if v >= INK else 0 for v in alpha.tobytes())
+    comp = bytearray(w * h)     # 0 - не бачили, 1 - літера, 2 - злипла пляма
+    gone = bytearray(w * h)
+    for start in range(w * h):
+        if not (R[start] and ink[start]) or comp[start]:
+            continue
+        seen, q, out = [start], collections.deque([start]), 0
+        comp[start] = 9
+        while q:
+            i = q.popleft()
+            if not N[i]:
+                out += 1
+            y, x = divmod(i, w)
+            for dy in (-1, 0, 1):
+                yy = y + dy
+                if not 0 <= yy < h:
+                    continue
+                for dx in (-1, 0, 1):
+                    xx = x + dx
+                    if 0 <= xx < w:
+                        j = yy * w + xx
+                        if ink[j] and not comp[j]:
+                            comp[j] = 9
+                            seen.append(j)
+                            q.append(j)
+        kind = 1 if out <= CRUMB else 2
+        for i in seen:
+            comp[i] = kind
+            if kind == 1:
+                gone[i] = 1
+    for i in range(w * h):
+        if comp[i] == 2 and R[i] and not crosses(i, ink, R, w, h, L[i] or 255):
+            gone[i] = 1
+    # від злиплої плями після стирання лишаються уламки - кінчики літер чи
+    # обрізки ліній; дрібні прибираємо
+    seen = bytearray(w * h)
+    for start in range(w * h):
+        if comp[start] != 2 or gone[start] or seen[start] or not N[start]:
+            continue
+        blob, q = [start], collections.deque([start])
+        seen[start] = 1
+        while q and len(blob) <= CUT_CRUMB:
+            i = q.popleft()
+            y, x = divmod(i, w)
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
-                    sx, sy = x + dx, y + dy
-                    if not (0 <= sx < w and 0 <= sy < h) or (sx, sy) in seen:
-                        continue
-                    if pr[sx, sy] or not pi[sx, sy]:
-                        continue
-                    # обійти пляму, але не далі за CRUMB пікселів
-                    blob, q, big = [], collections.deque([(sx, sy)]), False
-                    seen.add((sx, sy))
-                    while q:
-                        px, py = q.popleft()
-                        blob.append((px, py))
-                        if len(blob) > CRUMB:
-                            big = True
-                        for ey in (-1, 0, 1):
-                            for ex in (-1, 0, 1):
-                                nx, ny = px + ex, py + ey
-                                if (0 <= nx < w and 0 <= ny < h and (nx, ny) not in seen
-                                        and pi[nx, ny] and not pr[nx, ny]):
-                                    seen.add((nx, ny))
-                                    q.append((nx, ny))
-                    if not big:
-                        out.extend(blob)
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < h and 0 <= xx < w:
+                        j = yy * w + xx
+                        if ink[j] and not gone[j] and not seen[j]:
+                            seen[j] = 1
+                            blob.append(j)
+                            q.append(j)
+        if len(blob) <= CUT_CRUMB and not q:
+            for i in blob:
+                gone[i] = 1
+    g = Image.frombytes('L', alpha.size, bytes(255 if v else 0 for v in gone))
+    # півтони по краю стертих літер теж прибрати, але не край ліній, що лишились
+    left = Image.frombytes('L', alpha.size, bytes(255 if (k and not v) else 0
+                                                  for k, v in zip(ink, gone)))
+    soft = alpha.point(lambda v: 255 if v < INK else 0)
+    fringe = ImageChops.multiply(ImageChops.multiply(g.filter(ImageFilter.MaxFilter(3)), soft),
+                                 ImageChops.invert(left.filter(ImageFilter.MaxFilter(3))))
+    g = ImageChops.lighter(g, fringe)
+    return Image.composite(Image.new('L', alpha.size, 0), alpha, g)
+
+
+CUT_CRUMB = 30  # уламок злиплої з літерами плями, що лишився після стирання
+RUN_OUT = 4     # скільки пікселів лінія має пройти за межею підпису, щоб її лишити
+
+
+def crosses(i, ink, R, w, h, long_run):
+    """Чи належить піксель лінії мапи: виходить за підпис або задовга для літери."""
+    y0, x0 = divmod(i, w)
+    for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+        run = 1
+        for sx, sy in ((dx, dy), (-dx, -dy)):
+            x, y, out = x0, y0, 0
+            while True:
+                x += sx
+                y += sy
+                if not (0 <= x < w and 0 <= y < h) or not ink[y * w + x]:
+                    break
+                run += 1
+                if not R[y * w + x]:
+                    out += 1
+                    if out >= RUN_OUT:
+                        return True
+        if (dy == 0 or dx == 0) and run >= long_run:
+            # лише біля краю підпису: стінка, що торкається літер, лежить за
+            # ними, а злиплі засічки всередині підпису - теж довгі, але свої
+            px, py = dy * EDGE, dx * EDGE
+            for k in (1, -1):
+                x, y = x0 + k * px, y0 + k * py
+                if not (0 <= x < w and 0 <= y < h) or not R[y * w + x]:
+                    return True
+    return False
+
+
+EDGE = 3        # «біля краю» - за стільки пікселів поперек лінії вже не підпис
+
+
+SS = 4          # малюємо вчетверо більше і зменшуємо: так рівніші краї
+LEAD = 1.38     # відстань між рядками в кеглях великої літери
+TRACK = 0.12    # розрядка між літерами, у кеглях: без неї вузька І зливається з Ш
+HALO = 1        # на стільки пікселів довкола літер мапа розступається
+
+
+def font_for(cap):
+    """Шрифт, у якого велика літера заввишки cap пікселів (у SS разів більше)."""
+    probe = ImageFont.truetype(FONT, 100)
+    b = probe.getbbox('H')
+    ratio = (b[3] - b[1]) / 100.0
+    return ImageFont.truetype(FONT, max(6, int(round(cap * SS / ratio))))
+
+
+def render(lines, cap, align='center', angle=0.0):
+    """Підпис як маска 'L' у пікселях текстури; центр маски - центр підпису."""
+    f = font_for(cap)
+    pitch = cap * LEAD * SS
+    track = cap * TRACK * SS
+    widths = [sum(f.getlength(ch) for ch in ln) + track * (len(ln) - 1) for ln in lines]
+    W = int(max(widths) + 8 * SS)
+    H = int(cap * SS + pitch * (len(lines) - 1) + 8 * SS)
+    im = Image.new('L', (W, H), 0)
+    d = ImageDraw.Draw(im)
+    for k, (ln, wd) in enumerate(zip(lines, widths)):
+        x = 4 * SS if align == 'left' else (W - wd) / 2
+        for ch in ln:       # по літері: розрядка, як у великих літер оригіналу
+            d.text((x, 4 * SS + cap * SS + k * pitch), ch, font=f, fill=255,
+                   anchor='ls', stroke_width=BOLD, stroke_fill=255)
+            x += f.getlength(ch) + track
+    bb = im.getbbox() or (0, 0, W, H)
+    # обрізаємо по чорнилу, але до кратного SS, щоб не зсунути центр
+    x0, y0 = bb[0] // SS * SS, bb[1] // SS * SS
+    x1, y1 = -(-bb[2] // SS) * SS, -(-bb[3] // SS) * SS
+    im = im.crop((x0, y0, x1, y1)).resize(((x1 - x0) // SS, (y1 - y0) // SS), Image.LANCZOS)
+    if angle:
+        im = im.rotate(angle, resample=Image.BICUBIC, expand=True)
+    return im
+
+
+BOLD = 1        # товщина обведення на збільшеному полотні: +1/4 пікселя до штриха
+
+
+def render_arc(text, cap, arc, size):
+    """Підпис по дузі, як моря й гори на мапах: маска на всю текстуру.
+
+    arc = [cx, cy, r, mid, dir, up]: центр і радіус середньої лінії літер,
+    кут середини підпису (градуси, вісь y донизу), напрям читання (+1 - кут
+    росте) і куди дивиться верх літер (+1 - від центру, -1 - до центру).
+    """
+    cx, cy, r, mid, sgn, up = arc
+    f = font_for(cap)
+    track = cap * TRACK * SS
+    adv = [f.getlength(ch) for ch in text]
+    total = (sum(adv) + track * (len(text) - 1)) / SS
+    layer = Image.new('L', size, 0)
+    s = -total / 2
+    for ch, a in zip(text, adv):
+        w = a / SS
+        s_mid = s + w / 2
+        th = math.radians(mid) + sgn * s_mid / r
+        px, py = cx + r * math.cos(th), cy + r * math.sin(th)
+        if ch != ' ':
+            g = Image.new('L', (int(a + 8 * SS), int(cap * SS * 2 + 8 * SS)), 0)
+            ImageDraw.Draw(g).text((4 * SS, 4 * SS + cap * SS * 1.5), ch, font=f, fill=255,
+                                   anchor='ls', stroke_width=BOLD, stroke_fill=255)
+            g = g.resize((g.width // SS, g.height // SS), Image.LANCZOS)
+            # центр гліфа: посередині ширини, на половині великої літери
+            gx, gy = 4 + w / 2, 4 + cap * 1.5 - cap / 2
+            # дотична в напрямку читання й поворот так, щоб верх дивився куди треба
+            tx, ty = -math.sin(th) * sgn, math.cos(th) * sgn
+            ang = -math.degrees(math.atan2(ty, tx))
+            big = Image.new('L', (g.width * 3, g.height * 3), 0)
+            big.paste(g, (g.width, g.height))
+            rot = big.rotate(ang, resample=Image.BICUBIC,
+                             center=(g.width + gx, g.height + gy))
+            layer = ImageChops.lighter(layer, _shift(rot, px - (g.width + gx), py - (g.height + gy), size))
+        s += w + track / SS
+    return layer
+
+
+def _shift(im, dx, dy, size):
+    out = Image.new('L', size, 0)
+    out.paste(im, (int(round(dx)), int(round(dy))))
     return out
 
 
-def erase(alpha, polys):
-    """Стерти все чорнило в многокутниках і літери, що з них трохи вистають."""
-    region = Image.new('L', alpha.size, 0)
-    d = ImageDraw.Draw(region)
-    for poly in polys:
-        d.polygon(poly, fill=255, outline=255)
-    for _ in range(PAD):
-        region = region.filter(ImageFilter.MaxFilter(3))
-    ink = alpha.point(lambda v: 255 if v >= INK else 0)
-    pr = region.load()
-    for xy in crumbs(ink, region):
-        pr[xy] = 255
-    return Image.composite(Image.new('L', alpha.size, 0), alpha, region)
+def caps_of(lb):
+    if lb.get('cap'):
+        return float(lb['cap'])
+    if lb.get('angle'):
+        return lb.get('height', 14) * 0.62
+    x0, y0, x1, y1 = lb['box']
+    return (y1 - y0) / len(lb['en'].split('\n')) * 0.66
 
 
-def text_layer(lines, font, spacing):
-    widths, boxes = [], []
-    for ln in lines:
-        b = font.getbbox(ln)
-        boxes.append(b)
-        widths.append(b[2] - b[0])
-    asc, desc = font.getmetrics()
-    line_h = asc + desc
-    W = max(widths) + 8
-    H = line_h * len(lines) + int(spacing * line_h) * (len(lines) - 1) + 8
-    im = Image.new('L', (W, H), 0)
-    d = ImageDraw.Draw(im)
-    y = 4
-    for ln, wdt, b in zip(lines, widths, boxes):
-        d.text(((W - wdt) / 2 - b[0], y), ln, font=font, fill=255)
-        y += line_h + int(spacing * line_h)
-    return im.crop(im.getbbox() or (0, 0, W, H))
+def place(lb, t, size):
+    """Лівий верхній кут маски t для підпису lb."""
+    if lb.get('at'):
+        cx, cy = lb['at']
+    else:
+        x0, y0, x1, y1 = lb['box']
+        cx, cy = (x0 + x1) / 2 + lb.get('dx', 0), (y0 + y1) / 2 + lb.get('dy', 0)
+        if lb.get('align') == 'left':
+            cx = x0 + lb.get('dx', 0) + t.width / 2
+    px, py = int(round(cx - t.width / 2)), int(round(cy - t.height / 2))
+    px = min(max(px, 1), size[0] - t.width - 1)
+    py = min(max(py, 1), size[1] - t.height - 1)
+    return px, py
 
 
-def fit(label, box_w, box_h):
-    """Кегль, з яким український підпис влізе приблизно туди ж, де англійський."""
-    lines = label['uk'].split('\n')
-    n_en = len(label['en'].split('\n'))
-    spacing = 0.05
-    if label.get('size'):
-        return lines, ImageFont.truetype(FONT, label['size']), spacing
-    # висота великих літер оригіналу -> кегль
-    cap = box_h / n_en * 0.92
-    size = max(8, int(cap / 0.72))
-    max_w = box_w * float(label.get('stretch', 1.15))
-    max_h = box_h * 1.15 * len(lines) / n_en
-    while size > 8:
-        f = ImageFont.truetype(FONT, size)
-        im = text_layer(lines, f, spacing)
-        if im.width <= max_w and im.height <= max_h:
-            break
-        size -= 1
-    return lines, ImageFont.truetype(FONT, size), spacing
+def lines_of(lb):
+    ln = lb.get('lines')
+    if ln and ln.split() == lb['uk'].split():
+        return ln.split('\n')
+    return lb['uk'].split('\n')
+
+
+def long_run(lb):
+    """Пряма, довша за це, - вже не штрих літери (з запасом на засічки)."""
+    n = len(lb['en'].split('\n'))
+    per = lb.get('height', 14) if lb.get('angle') else (lb['box'][3] - lb['box'][1]) / float(n)
+    return max(10, int(per * 0.9))
+
+
+def erase_labels(alpha, labels):
+    polys, longs = [], []
+    for lb in labels:
+        extra = lb.get('parts', []) + lb.get('erase', [])
+        if 'parts' not in lb:
+            polys.append(label_poly(lb, ENDS))
+        polys.extend([(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in extra)
+        longs.extend([long_run(lb)] * (len(extra) + ('parts' not in lb)))
+    return erase(alpha, polys, longs)
+
+
+ORPHAN = 12     # уламок лінії, що лишився між ореолами, - не більший за стільки пікселів
+
+
+def drop_orphans(alpha, before, zone):
+    """Прибрати дрібні уламки, які ореол відрізав від ліній мапи."""
+    w, h = alpha.size
+    ink = bytearray(1 if v >= INK else 0 for v in alpha.tobytes())
+    was = before.tobytes()
+    Z = zone.tobytes()
+    seen = bytearray(w * h)
+    kill = bytearray(w * h)
+    for start in range(w * h):
+        if not ink[start] or seen[start] or not Z[start]:
+            continue
+        blob, q = [start], collections.deque([start])
+        seen[start] = 1
+        while q and len(blob) <= ORPHAN:
+            i = q.popleft()
+            y, x = divmod(i, w)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < h and 0 <= xx < w:
+                        j = yy * w + xx
+                        if ink[j] and not seen[j]:
+                            seen[j] = 1
+                            blob.append(j)
+                            q.append(j)
+        # лише те, що раніше було частиною більшої лінії
+        if len(blob) <= ORPHAN and not q and all(was[i] >= INK for i in blob):
+            for i in blob:
+                kill[i] = 1
+    k = Image.frombytes('L', alpha.size, bytes(255 if v else 0 for v in kill))
+    k = k.filter(ImageFilter.MaxFilter(3))
+    return Image.composite(Image.new('L', alpha.size, 0), alpha, k)
+
+
+def halo(layer):
+    m = layer.point(lambda v: 255 if v > 40 else 0)
+    for _ in range(HALO):
+        m = m.filter(ImageFilter.MaxFilter(3))
+    # край твердий: м'який лишав сірі тіні перерізаних ліній
+    return m
 
 
 def draw(img, labels):
     img = img.convert('RGBA')
     r, g, b, alpha = img.split()
-    polys = []
-    for lb in labels:
-        if 'parts' not in lb:
-            polys.append(label_poly(lb))
-        for x0, y0, x1, y1 in lb.get('parts', []) + lb.get('erase', []):
-            polys.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
-    alpha = erase(alpha, polys)
+    alpha = erase_labels(alpha, labels)
     layer = Image.new('L', img.size, 0)
     for lb in labels:
         if not lb.get('uk'):
             continue
-        x0, y0, x1, y1 = lb['box']
-        ang = float(lb.get('angle', 0))
-        if ang:
-            bw, bh = along(lb), lb.get('height', 14)
-        else:
-            bw, bh = x1 - x0, y1 - y0
-        lines, font, spacing = fit(lb, bw, bh)
-        t = text_layer(lines, font, spacing)
-        if ang:
-            t = t.rotate(ang, resample=Image.BICUBIC, expand=True)
-        cx = (x0 + x1) / 2 + lb.get('dx', 0)
-        cy = (y0 + y1) / 2 + lb.get('dy', 0)
-        px, py = int(round(cx - t.width / 2)), int(round(cy - t.height / 2))
-        if lb.get('align') == 'left':       # легенда: стрілка ліворуч від слова
-            px = x0 + lb.get('dx', 0)
-        # український підпис буває ширший; біля краю мапи не даємо йому вилізти
-        px = min(max(px, 2), img.width - t.width - 2)
-        py = min(max(py, 1), img.height - t.height - 1)
+        if lb.get('arc'):
+            layer = ImageChops.lighter(layer, render_arc(lb['uk'].replace('\n', ' '),
+                                                         caps_of(lb), lb['arc'], img.size))
+            continue
+        t = render(lines_of(lb), caps_of(lb), lb.get('align', 'center'),
+                   float(lb.get('angle', 0)))
         tmp = Image.new('L', img.size, 0)
-        tmp.paste(t, (px, py))
+        tmp.paste(t, place(lb, t, img.size))
         layer = ImageChops.lighter(layer, tmp)
+    # мапа розступається довкола літер, як на справжніх мапах
+    hl = halo(layer)
+    before = alpha
+    alpha = ImageChops.multiply(alpha, ImageChops.invert(hl))
+    alpha = drop_orphans(alpha, before, hl.filter(ImageFilter.MaxFilter(5)))
     alpha = ImageChops.lighter(alpha, layer)
     black = Image.new('L', img.size, 0)
     has_ink = layer.point(lambda v: 255 if v else 0)
@@ -264,11 +485,9 @@ def draw(img, labels):
 
 
 def save_dds(img, path):
+    # без стиснення: DXT розмиває дрібні літери, а мегабайт на мапу - дрібниця
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    try:
-        img.save(path, format='DDS', pixel_format='DXT5')
-    except Exception:
-        img.save(path, format='DDS')
+    img.save(path, format='DDS')
 
 
 def main():
