@@ -243,6 +243,16 @@ def lay_map(rel, labels, dirs):
     for i, lb in enumerate(labels):
         if lb.get('uk'):
             caps[i] = measure_cap(lb)
+            if dm.MAP_STYLE.get(rel) == 'book' and not lb.get('angle'):
+                # шрифт цих мап вужчий і вищий за наш MysticCards: з ширини
+                # кегль виходить замалий. Беремо висоту рядка оригіналу, але
+                # не більше ніж на третину понад ширину, щоб не розлізлося
+                x0, y0, x1, y1 = lb['box']
+                rows = np.nonzero((np.asarray(orig)[y0:y1 + 1, x0:x1 + 1] >= 128).sum(1) >= 2)[0]
+                if len(rows):
+                    n = len(lb['en'].split('\n'))
+                    span = (rows[-1] - rows[0] + 1) / (n + (n - 1) * (dm.LEAD - 1))
+                    caps[i] = max(caps[i], min(span / 1.2, caps[i] * 1.35))
     caps = snap(caps)
     # рядки легенди (group): один кегль на стовпчик - найбільший, з яким
     # влазить кожен рядок
