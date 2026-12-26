@@ -23,17 +23,23 @@
 
 ## Тести
 
-`apps/components_tests/misc/testjournalindex.cpp`, 8 тестів GoogleTest:
+`apps/components_tests/misc/testjournalindex.cpp`, 9 тестів GoogleTest:
 - розбір абетки з l10n;
 - відсутній ключ лишає старий покажчик;
 - кодування UTF-8 туди й назад;
 - розкладка у стовпці (латинська 2×13, російська 2×15 / 3×10, українська 3×11);
 - `toLowerUtf8` для українських літер і незмінність старої поведінки;
-- `lowerCaseUtf8` на назвах тем.
+- `lowerCaseUtf8` на назвах тем;
+- `toLowerUtf8` проти ICU (`u_tolower`) на всіх символах, які функція має
+  знати: друкований ASCII, німецькі літери, кирилиця U+0400…U+045F, Ґ/ґ.
+  Цей тест попросив супровідник OpenMW (AnyOldName3) у MR. Він знайшов
+  давню ваду: латинський діапазон ішов до U+005F, і `[ \ ] ^ _` ставали
+  `{ | } ~` і DEL. Виправлено (лише A..Z). На наш переклад вада не впливала.
 
 Перевірено MSVC 2022 (`/std:c++17 /W4`, без попереджень) із мінімальною
 заміною GoogleTest:
-- на виправлених заголовках - 8 тестів, 0 падінь;
+- на виправлених заголовках - 9 тестів, 0 падінь (порівняння з ICU - на
+  ICU з Windows SDK, `icu.h`);
 - на незміненому `utf8stream.hpp` - 7 падінь із 8, тобто тести справді ловлять ваду.
 
 Повністю OpenMW тут не збирали: `journalbooks.cpp` і `journalwindow.cpp`
@@ -47,6 +53,9 @@ https://gitlab.com/OpenMW/openmw/-/merge_requests/5934, гілка
 `ukrainian-journal-index` у форку https://gitlab.com/zhukotanskiyphilip/openmw.
 Опис MR написав сам користувач (OpenMW не приймає описів, написаних ШІ).
 Перший CI на форку: гілка `ukrainian-journal-index-ci`, той самий коміт.
+26 грудня 2026: другий коміт у MR (cca88b2) - тест проти ICU і виправлення
+діапазону латиниці. Локальна копія гілки: `E:\Morrowind\OpenMW\openmw-src`
+(неглибокий клон, `--depth 5`).
 
 ## Як подати в OpenMW
 

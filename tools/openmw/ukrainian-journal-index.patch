@@ -12,14 +12,16 @@ index 2de7647..89cd612 100644
      misc/teststringops.cpp
 diff --git a/apps/components_tests/misc/testjournalindex.cpp b/apps/components_tests/misc/testjournalindex.cpp
 new file mode 100644
-index 0000000..6506858
+index 0000000..27f1d6a
 --- /dev/null
 +++ b/apps/components_tests/misc/testjournalindex.cpp
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,113 @@
 +#include <gtest/gtest.h>
 +
 +#include <components/misc/journalindex.hpp>
 +#include <components/misc/utf8stream.hpp>
++
++#include <unicode/uchar.h>
 +
 +#include <string>
 +#include <vector>
@@ -101,6 +103,24 @@ index 0000000..6506858
 +        EXPECT_EQ(Utf8Stream::toLowerUtf8('A'), static_cast<Utf8Stream::UnicodeChar>('a'));
 +        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0430), 0x0430u); // already lower
 +        EXPECT_EQ(Utf8Stream::toLowerUtf8(0x0456), 0x0456u); // already lower
++    }
++
++    TEST(MiscUtf8StreamTest, toLowerMatchesIcuForSupportedCharacters)
++    {
++        std::vector<Utf8Stream::UnicodeChar> chars;
++        for (Utf8Stream::UnicodeChar ch = 0x20; ch < 0x7F; ++ch) // printable ASCII
++            chars.push_back(ch);
++        for (Utf8Stream::UnicodeChar ch : { 0xC4u, 0xD6u, 0xDCu, 0xDFu, 0xE4u, 0xF6u, 0xFCu, 0x1E9Eu }) // German
++            chars.push_back(ch);
++        for (Utf8Stream::UnicodeChar ch = 0x0400; ch < 0x0460; ++ch) // basic Cyrillic block
++            chars.push_back(ch);
++        chars.push_back(0x0490); // Ґ
++        chars.push_back(0x0491); // ґ
++
++        for (Utf8Stream::UnicodeChar ch : chars)
++            EXPECT_EQ(
++                Utf8Stream::toLowerUtf8(ch), static_cast<Utf8Stream::UnicodeChar>(u_tolower(static_cast<UChar32>(ch))))
++                << "U+" << std::hex << ch;
 +    }
 +
 +    TEST(MiscUtf8StreamTest, lowerCaseUtf8MatchesUkrainianTopicNames)
@@ -382,10 +402,10 @@ index 0000000..d5b0f37
 +
 +#endif
 diff --git a/components/misc/utf8stream.hpp b/components/misc/utf8stream.hpp
-index d705ddb..b0b3813 100644
+index d705ddb..c921508 100644
 --- a/components/misc/utf8stream.hpp
 +++ b/components/misc/utf8stream.hpp
-@@ -110,10 +110,15 @@ public:
+@@ -110,12 +110,17 @@ public:
          if (ch >= 0x0410 && ch < 0x0430)
              return ch + 0x20;
  
@@ -401,5 +421,8 @@ index d705ddb..b0b3813 100644
 +            return 0x0491;
 +
          // Latin alphabet
-         if (ch >= 0x41 && ch < 0x60)
+-        if (ch >= 0x41 && ch < 0x60)
++        if (ch >= 0x41 && ch < 0x5B)
              return ch + 0x20;
+ 
+         // German characters
