@@ -14,7 +14,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from qc_all import QCmp3, MOS_MIN, CER_MAX
+from qc_all import QCmp3, MOS_MIN, CER_MAX, suspicious
 
 TRIES = [(1.5, 1.5), (0.0, 0.0)]
 
@@ -35,7 +35,7 @@ def main():
         r = json.loads(l); qc[r['file']] = r
     fp = os.path.join(out, 'fix.jsonl')
     done = {json.loads(l)['file'] for l in open(fp, encoding='utf-8')} if os.path.exists(fp) else set()
-    bad = [f for f, r in qc.items() if (r['mos'] < MOS_MIN or r['cer'] > CER_MAX) and f not in done]
+    bad = [f for f, r in qc.items() if suspicious(r) and f not in done]
     print('підозрілих до виправлення', len(bad), flush=True)
     g = Gen6(S); q = QCmp3(); log = open(fp, 'a', encoding='utf-8')
     score = lambda r: r['mos'] - 5 * r['cer']
@@ -49,11 +49,13 @@ def main():
             tmp = path + '.try.mp3'
             sf.write(tmp, y.astype(np.float32) / 32768, fs, format='MP3', subtype='MPEG_LAYER_III')
             r = q.check(tmp, lg['uk'])
+            for k in ('mos_orig', 'cer_orig'):
+                if k in qc[f]: r[k] = qc[f][k]
             if score(r) > score(best):
                 os.replace(tmp, path); best = dict(r, a=a, b=b)
             else:
                 os.remove(tmp)
-            if best['mos'] >= MOS_MIN and best['cer'] <= CER_MAX:
+            if not suspicious(best):
                 break
         best['file'] = f
         log.write(json.dumps(best, ensure_ascii=False) + '\n'); log.flush()
