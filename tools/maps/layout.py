@@ -229,11 +229,11 @@ def best_spot(cost_glyph, cost_halo, own, t_arr, h_arr, cx0, cy0, radius, size, 
 
 
 def lay_map(rel, labels, dirs):
-    src = dm.find_texture(rel, dirs)
-    if not src:
+    img = dm.open_source(rel, dirs)
+    if img is None:
         return None
     dm.set_style(rel)
-    img = Image.open(src).convert('RGBA')
+    img = img.convert('RGBA')
     orig = img.split()[3]
     art = dm.erase_labels(orig, labels)
     art_ink = np.asarray(art) / 255.0

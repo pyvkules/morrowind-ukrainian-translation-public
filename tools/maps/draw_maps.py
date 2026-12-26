@@ -51,6 +51,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
 sys.path.insert(0, TOOLS)
+import bsa  # noqa: E402
 import paths  # noqa: E402
 
 # Лише Pillow, без numpy: крок біжить і в exe встановлювача, а тягнути туди
@@ -131,6 +132,27 @@ def find_texture(rel, dirs):
         if cur and os.path.isfile(cur):
             found = cur
     return found
+
+
+_ARCHIVES = None
+
+
+def open_source(rel, dirs):
+    """Оригінал мапи: окремий файл тек даних, а як нема - з BSA (ванільні
+    карти провінцій лежать у Morrowind.bsa). Окремий файл має перевагу, як і
+    в рушії. Повертає картинку або None."""
+    global _ARCHIVES
+    src = find_texture(rel, dirs)
+    if src:
+        img = Image.open(src)
+        img.load()
+        return img
+    if _ARCHIVES is None:
+        try:
+            _ARCHIVES = bsa.archives(paths.openmw_cfg(), dirs)
+        except OSError:
+            _ARCHIVES = []
+    return bsa.open_image(_ARCHIVES, rel)
 
 
 def label_poly(lb, ends=0):
@@ -541,16 +563,14 @@ def main():
         name = os.path.splitext(os.path.basename(rel))[0]
         if only and name != only:
             continue
-        src = find_texture(rel, dirs)
-        if not src:
+        img = open_source(rel, dirs)
+        if img is None:
             missing += 1      # мода з цією мапою в збірці немає - це не помилка
             continue
         if check:
-            print('%-40s %s' % (rel, src))
+            print('%-40s %s' % (rel, img.size))
             done += 1
             continue
-        img = Image.open(src)
-        img.load()
         res = draw(img, labels)
         save_dds(res, os.path.join(out_root, *rel.split('/')))
         done += 1
