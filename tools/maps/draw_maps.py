@@ -142,11 +142,15 @@ def open_source(rel, dirs):
     карти провінцій лежать у Morrowind.bsa). Окремий файл має перевагу, як і
     в рушії. Повертає картинку або None."""
     global _ARCHIVES
-    src = find_texture(rel, dirs)
-    if src:
-        img = Image.open(src)
-        img.load()
-        return img
+    # книжка може посилатися на .tga, а рушій бере .dds, якщо такий є:
+    # пишемо завжди .dds, а оригінал шукаємо під будь-яким із розширень
+    base = os.path.splitext(rel)[0]
+    for cand in (rel, base + '.tga', base + '.dds', base + '.bmp'):
+        src = find_texture(cand, dirs)
+        if src:
+            img = Image.open(src)
+            img.load()
+            return img
     if _ARCHIVES is None:
         try:
             _ARCHIVES = bsa.archives(paths.openmw_cfg(), dirs)

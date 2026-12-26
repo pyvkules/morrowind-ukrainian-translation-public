@@ -215,16 +215,17 @@ def best_spot(cost_glyph, cost_halo, own, t_arr, h_arr, cx0, cy0, radius, size, 
     xs = [0] if fixed_x else range(-radius, radius + 1)
     for dy in range(-radius, radius + 1):
         for dx in xs:
-            px = int(round(cx0 + dx - tw / 2))
-            py = int(round(cy0 + dy - th / 2))
-            if px < 1 or py < 1 or px + tw > W - 1 or py + th > H - 1:
+            # біля краю мапи підпис притискаємо до краю, а не викидаємо
+            px = min(max(int(round(cx0 + dx - tw / 2)), 1), W - 1 - tw)
+            py = min(max(int(round(cy0 + dy - th / 2)), 1), H - 1 - th)
+            if px < 0 or py < 0:
                 continue
             c = (cost_halo[py:py + th, px:px + tw] * h_arr).sum() \
                 + (cost_glyph[py:py + th, px:px + tw] * t_arr).sum() \
                 + W_DIST * math.hypot(dx, dy) \
                 + W_UNCOVER * (own_total - (own[py:py + th, px:px + tw] * h_arr).sum())
             if best is None or c < best[0]:
-                best = (c, cx0 + dx, cy0 + dy)
+                best = (c, px + tw / 2.0, py + th / 2.0)
     return best
 
 
