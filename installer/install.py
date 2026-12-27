@@ -1787,7 +1787,32 @@ def verify_cfg(cfg_path, mod_dir):
     return notes
 
 
+def check_libs():
+    """Чи є в exe бібліотеки, які потрібні крокам збірки.
+
+    Кроки йдуть через runpy, тож PyInstaller їхніх імпортів не бачить. CI
+    запускає exe з `--check-libs`: 26.12.2026 вийшов exe без Pillow, і
+    встановлення падало на кроці мап уже в гравців.
+    """
+    bad = []
+    try:
+        from fontTools.ttLib import TTFont  # noqa: F401
+    except ImportError as e:
+        bad.append('fontTools: %s' % e)
+    try:
+        from PIL import Image, DdsImagePlugin, ImageFont  # noqa: F401
+    except Exception as e:                       # noqa: BLE001
+        bad.append('Pillow: %s' % e)
+    for b in bad:
+        out('НЕМА  ' + b)
+    if not bad:
+        out('бібліотеки на місці: fontTools, Pillow (DDS)')
+    return 1 if bad else 0
+
+
 def main():
+    if '--check-libs' in sys.argv:
+        return check_libs()
     out('=' * 62)
     out(' %s' % APP)
     out(' %s' % version_line())
@@ -1835,7 +1860,7 @@ def main():
 
 # Аргументи, що означають «працюємо в консолі». Без жодного з них людина,
 # найпевніше, просто двічі клацнула файл — тоді відкриваємо вікно.
-CLI_FLAGS = ('--cfg', '--uninstall', '--dry-run', '--no-pause', '--console')
+CLI_FLAGS = ('--cfg', '--uninstall', '--dry-run', '--no-pause', '--console', '--check-libs')
 
 
 if __name__ == '__main__':

@@ -56,7 +56,14 @@ import paths  # noqa: E402
 
 # Лише Pillow, без numpy: крок біжить і в exe встановлювача, а тягнути туди
 # двадцять мегабайтів numpy заради шістнадцяти картинок не варто.
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont  # noqa: E402
+# Без Pillow мапи лишаються англійськими, але решта перекладу ставиться:
+# 26.12.2026 його забули покласти в exe, і через один цей крок у гравців
+# не встановлювалося нічого.
+try:
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont  # noqa: E402
+except ImportError:
+    print('Нема бібліотеки Pillow: мапи в книжках лишаються англійськими.')
+    sys.exit(4)                     # SKIP_CANT: нема з чого
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8',
                               errors='replace', write_through=True)

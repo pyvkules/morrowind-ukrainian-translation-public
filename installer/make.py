@@ -150,6 +150,20 @@ def zip_dir(src, dest):
 
 
 def main():
+    # Кроки збірки йдуть через runpy, тож PyInstaller не бачить їхніх
+    # імпортів і мовчки збирає exe без бібліотеки, якої нема в цьому Python.
+    # 26.12.2026 так вийшов exe без Pillow, і в гравців падало встановлення.
+    missing = []
+    for mod in ('fontTools', 'PIL'):
+        try:
+            __import__(mod)
+        except ImportError:
+            missing.append(mod)
+    if missing:
+        print('Нема бібліотек для кроків збірки: %s. Постав їх і збирай знову.'
+              % ', '.join(missing))
+        sys.exit(1)
+
     if '--clean' in sys.argv:
         for d in (BUILD, DIST, os.path.join(HERE, '__pycache__')):
             shutil.rmtree(d, ignore_errors=True)

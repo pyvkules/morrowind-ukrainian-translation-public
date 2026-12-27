@@ -54,7 +54,9 @@ jobs:
         # pyinstaller` без версії - це чужий код, який міняється між нашими
         # збірками без нашого відома; а нас і так питають, чи немає в exe
         # чогось зайвого.
-        run: pip install pyinstaller==6.22.3 fonttools==4.69.1
+        # Pillow потрібен кроку мап (draw_maps.py). Без нього тут збірка
+        # 26.12.2026 вийшла без PIL, і в гравців падало встановлення.
+        run: pip install pyinstaller==6.22.3 fonttools==4.69.1 pillow==11.3.0
 
       - name: Зібрати exe
         run: python installer/make.py
@@ -88,6 +90,17 @@ jobs:
           if ($LASTEXITCODE -ne 2 -or $out2 -notmatch 'OpenMW') {
             Write-Error "розпакований варіант поводиться інакше: код $LASTEXITCODE"
             exit 1
+          }
+          # Бібліотеки кроків збірки всередині exe. Кроки йдуть через runpy,
+          # тож PyInstaller їх не бачить: 26.12.2026 exe вийшов без Pillow, і
+          # встановлення падало вже в гравців, а перевірка вище це пропустила.
+          foreach ($exe in @(".\installer\dist\ukrainizer-setup.exe", $dir)) {
+            $libs = & $exe --check-libs --no-pause 2>&1 | Out-String
+            Write-Host $libs
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "$exe : у збірці бракує бібліотек"
+              exit 1
+            }
           }
           # Обов'язково: інакше крок успадкує $LASTEXITCODE від самого exe,
           # а це двійка — і GitHub позначить успішну перевірку як провал.
