@@ -13265,6 +13265,14 @@
   "nl": 7,
   "plugin": "patch for purists.esm"
  },
+ "ab375cf440df6590": {
+  "title": "I'm My Own Grandpa",
+  "chars": 575,
+  "ntags": 21,
+  "tagsig": "0a8985abee50",
+  "nl": 20,
+  "plugin": "entertainers.esp"
+ },
  "ab3e6d9c208133fd": {
   "title": "On Lycanthropy",
   "chars": 6078,
@@ -14077,6 +14085,14 @@
   "tagsig": "daba3daa7dc9",
   "nl": 21,
   "plugin": "tamriel_data.esm"
+ },
+ "b678602f4299a981": {
+  "title": "The Balladeer's Fakebook",
+  "chars": 768,
+  "ntags": 30,
+  "tagsig": "d4496cb8369f",
+  "nl": 26,
+  "plugin": "entertainers.esp"
  },
  "b683a49ff222a89c": {
   "title": "Guide to Vivec",
