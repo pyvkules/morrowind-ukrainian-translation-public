@@ -10,7 +10,10 @@
 Пише після кожного файла: MP3 і рядок у <out>/log.jsonl. Перезапуск
 продовжує з місця зупинки. Кілька процесів ділять роботу: `--part 0/3`.
 
-    python gen_all.py <S> <out> [--part i/n] [--limit N]
+    python gen_all.py <S> <out> [--part i/n] [--limit N] [--redo]
+
+--redo: переробити й готові файли, яких стосуються правки генератора:
+питальні репліки, голоси з voicegen6.TWEAK і слова зі словника наголосів.
 """
 import argparse, json, os, sys, time, warnings
 warnings.filterwarnings('ignore')
@@ -52,12 +55,13 @@ def main():
     ap.add_argument('S'); ap.add_argument('out')
     ap.add_argument('--part', default='0/1'); ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--threads', type=int, default=0)
+    ap.add_argument('--redo', action='store_true')
     a = ap.parse_args()
     import torch, soundfile as sf
     torch.set_grad_enabled(False)
     if a.threads:
         torch.set_num_threads(a.threads)
-    from voicegen6 import Gen6
+    from voicegen6 import Gen6, TWEAK
     todo, skip = plan(a.S)
     i, n = map(int, a.part.split('/'))
     mine = todo[i::n]
@@ -69,7 +73,11 @@ def main():
         rel = os.path.join(*t['file'].split('/'))   # рушій не розрізняє регістр
         path = os.path.join(a.out, rel)
         if os.path.exists(path):
-            continue
+            if not a.redo:
+                continue
+            fixed = g.fix_spoken(t.get('spoken', ''))
+            if not ('?' in t['uk'] or '%s|%d' % (race, sex) in TWEAK or fixed != t.get('spoken', '')):
+                continue
         os.makedirs(os.path.dirname(path), exist_ok=True)
         row = dict(t, race=race, sex=sex)
         y, fs, info = g.render(row)
