@@ -34,7 +34,7 @@ BANDS = [125, 250, 500, 1000, 2000, 4000, 8000]
 MIN_PAUSE, MAX_EQ, BREATH_SHARE = 0.12, 6.0, 0.6
 MOS_SLACK = 0.2
 BREATH_TOP, BREATH_TRIM = 3000.0, -6.0   # Гц; дБ поверх каліброваного
-BREATH = True                            # False: лише паузи й спектр
+BREATH = False   # 28.12.2026 користувач обрав варіант без шуму (7f); --breath вмикає придих
 LEVELS = [-30, -25, -21, -18, -15, -12, -9, -6]
 
 
@@ -219,7 +219,7 @@ def main():
         calibrate(*sys.argv[2:5])
     elif sys.argv[1] == 'apply':
         global BREATH
-        BREATH = '--no-breath' not in sys.argv
+        BREATH = '--breath' in sys.argv
         prof = json.load(open(sys.argv[2], encoding='utf-8'))
         x = apply(prof, sys.argv[3], load(sys.argv[4]))
         import wave
