@@ -35,6 +35,8 @@
     ukrainizer-setup.exe --cfg <шлях>     # вказати openmw.cfg вручну
     ukrainizer-setup.exe --uninstall      # прибрати за собою
     ukrainizer-setup.exe --dry-run        # лише показати, що зробить
+    ukrainizer-setup.exe --translate-save "<файл .omwsave>"
+                                          # журнал і теми старого збереження українською
 """
 import glob
 import io
@@ -1787,6 +1789,37 @@ def verify_cfg(cfg_path, mod_dir):
     return notes
 
 
+def translate_save(mod_dir, save):
+    """Перекласти журнал і теми у збереженні, зробленому до перекладу.
+
+    Утиліта лежить у встановленому перекладі (tools/saves/translate_save.py)
+    і читає вже перекладені плагіни, тож переклад має бути встановлений.
+    Пише поруч новий файл, оригінал не чіпає.
+    """
+    script = os.path.join(mod_dir, 'tools', 'saves', 'translate_save.py')
+    if not os.path.isfile(script):
+        out('Спершу встанови переклад: утиліти збережень ще нема в %s' % mod_dir)
+        return 1
+    if not save or not os.path.isfile(save):
+        out('Не знайдено збереження: %s' % save)
+        return 1
+    saved_argv, saved_cwd = sys.argv[:], os.getcwd()
+    os.chdir(mod_dir)
+    for p in (mod_dir, os.path.join(mod_dir, 'tools')):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    sys.argv = [script, os.path.abspath(os.path.join(saved_cwd, save))]
+    try:
+        runpy.run_path(script, run_name='__main__')
+        code = 0
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else (0 if not e.code else 1)
+    finally:
+        sys.argv = saved_argv
+        os.chdir(saved_cwd)
+    return code
+
+
 def check_libs():
     """Чи є в exe бібліотеки, які потрібні крокам збірки.
 
@@ -1832,6 +1865,9 @@ def main():
     out('Ставимо у           : %s' % mod_dir)
     out()
 
+    if '--translate-save' in sys.argv:
+        return translate_save(mod_dir, arg('--translate-save'))
+
     if '--uninstall' in sys.argv:
         if dry:
             out('(пробний запуск) прибрав би теку і рядок data=')
@@ -1860,7 +1896,8 @@ def main():
 
 # Аргументи, що означають «працюємо в консолі». Без жодного з них людина,
 # найпевніше, просто двічі клацнула файл — тоді відкриваємо вікно.
-CLI_FLAGS = ('--cfg', '--uninstall', '--dry-run', '--no-pause', '--console', '--check-libs')
+CLI_FLAGS = ('--cfg', '--uninstall', '--dry-run', '--no-pause', '--console', '--check-libs',
+             '--translate-save')
 
 
 if __name__ == '__main__':
