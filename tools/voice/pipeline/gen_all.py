@@ -15,6 +15,8 @@
 --redo: переробити й готові файли, яких стосуються правки генератора:
 питальні репліки, голоси з voicegen6.TWEAK і слова зі словника наголосів.
 --voice "Nord|1": лише репліки цього голосу (разом із --redo - переробити їх).
+--redo-before "2026-12-28 18:20": переробляти лише файли, старші за цей час
+(щоб продовжити перерваний --redo, не повторюючи вже переробленого).
 """
 import argparse, json, os, sys, time, warnings
 warnings.filterwarnings('ignore')
@@ -58,6 +60,7 @@ def main():
     ap.add_argument('--threads', type=int, default=0)
     ap.add_argument('--redo', action='store_true')
     ap.add_argument('--voice', default='')
+    ap.add_argument('--redo-before', default='')
     a = ap.parse_args()
     import torch, soundfile as sf
     torch.set_grad_enabled(False)
@@ -79,6 +82,11 @@ def main():
         if os.path.exists(path):
             if not a.redo:
                 continue
+            if a.redo_before:
+                import datetime
+                cut = datetime.datetime.strptime(a.redo_before, '%Y-%m-%d %H:%M').timestamp()
+                if os.path.getmtime(path) >= cut:
+                    continue
             fixed = g.fix_spoken(t.get('spoken', ''))
             if not (a.voice or '?' in t['uk'] or '%s|%d' % (race, sex) in TWEAK or fixed != t.get('spoken', '')):
                 continue
