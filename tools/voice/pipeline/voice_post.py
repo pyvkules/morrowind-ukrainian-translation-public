@@ -33,6 +33,8 @@ FS = 24000
 BANDS = [125, 250, 500, 1000, 2000, 4000, 8000]
 MIN_PAUSE, MAX_EQ, BREATH_SHARE = 0.12, 6.0, 0.6
 MOS_SLACK = 0.2
+BREATH_TOP, BREATH_TRIM = 3000.0, -6.0   # Гц; дБ поверх каліброваного
+BREATH = True                            # False: лише паузи й спектр
 LEVELS = [-30, -25, -21, -18, -15, -12, -9, -6]
 
 
@@ -174,17 +176,25 @@ def equalize(x, eq):
 
 
 def add_breath(x, db):
-    """Шум зі спектром голосу там, де звучить голос; db - рівень шуму відносно голосу."""
+    """Придих: шум лише в смузі подиху й лише на голосних.
+
+    Перша версія (шум зі спектром усієї репліки, обвідна від повної
+    гучності) звучала як шипіння в усіх записах, найбільше в данмера
+    (відгук користувача 28.12.2026): шум сягав 4-11 кГц і йшов ще й за
+    свистячими. Тепер шум обрізано вище BREATH_TOP Гц, а гучність його
+    йде за енергією нижче 1 кГц, тобто за голосними.
+    """
     if db <= -60:
         return x
     rng = np.random.default_rng(7)
-    noise = rng.standard_normal(len(x))
-    N = np.fft.rfft(noise); X = np.abs(np.fft.rfft(x))
-    k = 64; env = np.convolve(X, np.ones(k) / k, mode='same')       # згладжена обвідна спектра
-    noise = np.fft.irfft(N * env, n=len(x)); noise /= (np.sqrt((noise ** 2).mean()) + 1e-12)
-    # обвідна гучності голосу, 20 мс
-    w = int(FS * 0.02); a = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, mode='same'))
-    return x + noise * a * 10 ** (db / 20)
+    N = np.fft.rfft(rng.standard_normal(len(x))); f = np.fft.rfftfreq(len(x), 1 / FS)
+    X = np.abs(np.fft.rfft(x)); env = np.convolve(X, np.ones(64) / 64, mode='same')
+    lp = np.clip((BREATH_TOP * 1.5 - f) / (BREATH_TOP * 0.5), 0, 1)       # 1 до BREATH_TOP, 0 від 1.5x
+    noise = np.fft.irfft(N * env * lp, n=len(x)); noise /= (np.sqrt((noise ** 2).mean()) + 1e-12)
+    low = np.fft.irfft(np.fft.rfft(x) * (f < 1000), n=len(x))             # голосні, без свистячих
+    w = int(FS * 0.02); a = np.sqrt(np.convolve(low ** 2, np.ones(w) / w, mode='same'))
+    a *= np.sqrt((x ** 2).mean()) / (np.sqrt((low ** 2).mean()) + 1e-12)
+    return x + noise * a * 10 ** ((db + BREATH_TRIM) / 20)
 
 
 def apply(prof, voice, x):
@@ -194,7 +204,7 @@ def apply(prof, voice, x):
     if p.get('pause_orig') and p.get('pause_ours'):
         x = shorten_pauses(x, p['pause_orig'] / p['pause_ours'])
     x = equalize(x, p['eq'])
-    if 'breath_db' in p:
+    if BREATH and 'breath_db' in p:
         x = add_breath(x, p['breath_db'])
     pk = np.max(np.abs(x))
     if pk > 0.97:
@@ -208,6 +218,8 @@ def main():
     elif sys.argv[1] == 'calibrate':
         calibrate(*sys.argv[2:5])
     elif sys.argv[1] == 'apply':
+        global BREATH
+        BREATH = '--no-breath' not in sys.argv
         prof = json.load(open(sys.argv[2], encoding='utf-8'))
         x = apply(prof, sys.argv[3], load(sys.argv[4]))
         import wave
