@@ -35,7 +35,7 @@ from voicegen5 import Gen5
 # раса|стать -> поправки голосу: alpha/beta (сила напрямку раси), f0 і rng
 # (множники висоти й діапазону), loud (дБ), tempo (множник тривалості)
 TWEAK = {
-    'Nord|1': dict(alpha=1.0, beta=1.0),
+    'Nord|1': dict(alpha=1.0, beta=1.0, rng=0.7),   # 28.12: дрижання - діапазон висоти тягнув і тремтіння моделі
     'Wood Elf|1': dict(alpha=1.0, beta=1.0),
     'Khajiit|0': dict(alpha=2.0, beta=1.6),
     'Breton|1': dict(f0=0.95, rng=0.8, loud=-2.0, tempo=1.08),
