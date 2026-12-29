@@ -9,7 +9,8 @@
   "bookart/tr/narsis_city_map_01.dds": "book",
   "bookart/tr/oldebonheart_region_map.dds": "book",
   "bookart/tr/oldebonheart_city_map.dds": "book",
-  "bookart/tr/oldebonheart_ebontower_city_map.dds": "book"
+  "bookart/tr/oldebonheart_ebontower_city_map.dds": "book",
+  "bookart/tr/almasthirr_city_map.dds": "book"
  },
  "bookart/tr/firewatch_city_map.dds": [
   {
@@ -6889,6 +6890,1009 @@
    "at": [
     644.0,
     948.0
+   ]
+  }
+ ],
+ "bookart/tr/almasthirr_city_map.dds": [
+  {
+   "en": "1. Feldil Vulunith: Armorer",
+   "uk": "1. Фелділ Вулуніт: обладунки",
+   "box": [
+    6,
+    726,
+    272,
+    745
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "1. Фелділ Вулуніт: обладунки",
+   "cap": 12.660550458715596,
+   "at": [
+    126.5,
+    735.5
+   ]
+  },
+  {
+   "en": "2. Darane Navur: Trader",
+   "uk": "2. Даране Навур: крам",
+   "box": [
+    6,
+    756,
+    272,
+    775
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "2. Даране Навур: крам",
+   "cap": 12.660550458715596,
+   "at": [
+    95.0,
+    765.5
+   ]
+  },
+  {
+   "en": "3. Hetman's Residence",
+   "uk": "3. Оселя гетьмана",
+   "box": [
+    6,
+    785,
+    272,
+    804
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "3. Оселя гетьмана",
+   "cap": 12.660550458715596,
+   "at": [
+    79.0,
+    794.5
+   ]
+  },
+  {
+   "en": "4. Anmoleth: Outfitter",
+   "uk": "4. Анмолет: спорядження",
+   "box": [
+    6,
+    815,
+    272,
+    834
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "4. Анмолет: спорядження",
+   "cap": 12.660550458715596,
+   "at": [
+    104.5,
+    824.5
+   ]
+  },
+  {
+   "en": "5. Samsi Adranibaal: Pawnbroker",
+   "uk": "5. Самсі Адранібаал: застава",
+   "box": [
+    6,
+    844,
+    272,
+    863
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "5. Самсі Адранібаал: застава",
+   "cap": 12.660550458715596,
+   "at": [
+    122.5,
+    853.5
+   ]
+  },
+  {
+   "en": "6. Infirmary of St. Meris",
+   "uk": "6. Лічниця святої Меріс",
+   "box": [
+    6,
+    874,
+    272,
+    893
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "6. Лічниця святої Меріс",
+   "cap": 12.660550458715596,
+   "at": [
+    103.0,
+    883.5
+   ]
+  },
+  {
+   "en": "7. Guild of Fighters",
+   "uk": "7. Гільдія бійців",
+   "box": [
+    6,
+    904,
+    272,
+    923
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "7. Гільдія бійців",
+   "cap": 12.660550458715596,
+   "at": [
+    71.0,
+    913.5
+   ]
+  },
+  {
+   "en": "8. Galasa Savas: Bookseller",
+   "uk": "8. Галаса Савас: книги",
+   "box": [
+    6,
+    933,
+    272,
+    952
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "8. Галаса Савас: книги",
+   "cap": 12.660550458715596,
+   "at": [
+    95.0,
+    942.5
+   ]
+  },
+  {
+   "en": "9. The Limping Scrib",
+   "uk": "9. “Кульгавий скриб”",
+   "box": [
+    6,
+    963,
+    272,
+    982
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "9. “Кульгавий скриб”",
+   "cap": 12.660550458715596,
+   "at": [
+    87.0,
+    972.5
+   ]
+  },
+  {
+   "en": "10. Morag Tong Guildhall",
+   "uk": "10. Зала Мораг Тонг",
+   "box": [
+    6,
+    992,
+    272,
+    1011
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 266,
+   "lines": "10. Зала Мораг Тонг",
+   "cap": 12.660550458715596,
+   "at": [
+    89.0,
+    1001.5
+   ]
+  },
+  {
+   "en": "11. Guild of Mages",
+   "uk": "11. Гільдія магів",
+   "box": [
+    276,
+    726,
+    516,
+    745
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "11. Гільдія магів",
+   "cap": 12.660550458715596,
+   "at": [
+    341.5,
+    735.5
+   ]
+  },
+  {
+   "en": "12. Docks Warehouse",
+   "uk": "12. Портовий склад",
+   "box": [
+    276,
+    756,
+    516,
+    775
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "12. Портовий склад",
+   "cap": 12.660550458715596,
+   "at": [
+    354.0,
+    765.5
+   ]
+  },
+  {
+   "en": "13. The Pious Pirate",
+   "uk": "13. “Побожний пірат”",
+   "box": [
+    276,
+    785,
+    516,
+    804
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "13. “Побожний пірат”",
+   "cap": 12.160550458715596,
+   "at": [
+    358.5,
+    795.0
+   ]
+  },
+  {
+   "en": "15. Port Authority",
+   "uk": "14. Портова управа",
+   "box": [
+    276,
+    815,
+    516,
+    834
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "14. Портова управа",
+   "cap": 12.660550458715596,
+   "at": [
+    354.5,
+    824.5
+   ]
+  },
+  {
+   "en": "15. Fishers and Brewers Hall",
+   "uk": "15. Зала рибарів і броварів",
+   "box": [
+    276,
+    844,
+    516,
+    863
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "15. Зала рибарів і броварів",
+   "cap": 12.660550458715596,
+   "at": [
+    385.5,
+    853.5
+   ]
+  },
+  {
+   "en": "16. Hostel of the Crossing",
+   "uk": "16. Притулок Переправи",
+   "box": [
+    276,
+    874,
+    516,
+    893
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "16. Притулок Переправи",
+   "cap": 12.660550458715596,
+   "at": [
+    374.0,
+    883.5
+   ]
+  },
+  {
+   "en": "17. Hall of Tribute",
+   "uk": "17. Зала данини",
+   "box": [
+    276,
+    904,
+    516,
+    923
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "17. Зала данини",
+   "cap": 12.660550458715596,
+   "at": [
+    339.0,
+    913.5
+   ]
+  },
+  {
+   "en": "18. Silt Strider Port",
+   "uk": "18. Пристань силт-страйдера",
+   "box": [
+    276,
+    933,
+    516,
+    952
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "18. Пристань силт-страйдера",
+   "cap": 12.160550458715596,
+   "at": [
+    392.0,
+    943.0
+   ]
+  },
+  {
+   "en": "19. Northern Lighthouse",
+   "uk": "19. Північний маяк",
+   "box": [
+    276,
+    963,
+    516,
+    982
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "19. Північний маяк",
+   "cap": 12.660550458715596,
+   "at": [
+    349.5,
+    972.5
+   ]
+  },
+  {
+   "en": "20. Monastery of St. Veloth",
+   "uk": "20. Монастир святого Велота",
+   "box": [
+    520,
+    726,
+    771,
+    745
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "20. Монастир святого Велота",
+   "cap": 12.660550458715596,
+   "at": [
+    643.0,
+    735.5
+   ]
+  },
+  {
+   "en": "21. Contraband Warehouse",
+   "uk": "21. Склад контрабанди",
+   "box": [
+    520,
+    756,
+    771,
+    775
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "21. Склад контрабанди",
+   "cap": 12.660550458715596,
+   "at": [
+    610.0,
+    765.5
+   ]
+  },
+  {
+   "en": "22. Southern Lighthouse",
+   "uk": "22. Південний маяк",
+   "box": [
+    520,
+    785,
+    771,
+    804
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "22. Південний маяк",
+   "cap": 12.660550458715596,
+   "at": [
+    595.0,
+    794.5
+   ]
+  },
+  {
+   "en": "23. Thirsty Saint Cornerclub",
+   "uk": "23. Клуб “Спраглий святий”",
+   "box": [
+    520,
+    815,
+    771,
+    834
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "23. Клуб “Спраглий святий”",
+   "cap": 12.160550458715596,
+   "at": [
+    628.0,
+    825.0
+   ]
+  },
+  {
+   "en": "24. Tailors and Dyers Hall",
+   "uk": "24. Зала кравців і фарбарів",
+   "box": [
+    520,
+    844,
+    771,
+    863
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "24. Зала кравців і фарбарів",
+   "cap": 12.660550458715596,
+   "at": [
+    630.5,
+    853.5
+   ]
+  },
+  {
+   "en": "25. Temple",
+   "uk": "25. Храм",
+   "box": [
+    520,
+    874,
+    771,
+    893
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "25. Храм",
+   "cap": 12.660550458715596,
+   "at": [
+    554.0,
+    883.5
+   ]
+  },
+  {
+   "en": "26. Galran Darvu: Alchemist",
+   "uk": "26. Галран Дарву: алхімія",
+   "box": [
+    520,
+    904,
+    771,
+    923
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "26. Галран Дарву: алхімія",
+   "cap": 12.660550458715596,
+   "at": [
+    624.0,
+    913.5
+   ]
+  },
+  {
+   "en": "27. Talvenyl Lerano: Enchanter",
+   "uk": "27. Талвеніл Лерано: чари",
+   "box": [
+    520,
+    933,
+    771,
+    952
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "27. Талвеніл Лерано: чари",
+   "cap": 12.660550458715596,
+   "at": [
+    624.5,
+    942.5
+   ]
+  },
+  {
+   "en": "28. Office of Recording",
+   "uk": "28. Канцелярія записів",
+   "box": [
+    520,
+    963,
+    771,
+    982
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 251,
+   "lines": "28. Канцелярія записів",
+   "cap": 12.660550458715596,
+   "at": [
+    609.0,
+    972.5
+   ]
+  },
+  {
+   "en": "29. Ordinator Barracks",
+   "uk": "29. Казарми Ординаторів",
+   "box": [
+    775,
+    726,
+    1020,
+    745
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "29. Казарми Ординаторів",
+   "cap": 12.660550458715596,
+   "at": [
+    877.5,
+    735.5
+   ]
+  },
+  {
+   "en": "30. Office of the Watch",
+   "uk": "30. Управа варти",
+   "box": [
+    775,
+    756,
+    1020,
+    775
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "30. Управа варти",
+   "cap": 12.660550458715596,
+   "at": [
+    843.0,
+    765.5
+   ]
+  },
+  {
+   "en": "31. Prison",
+   "uk": "31. В'язниця",
+   "box": [
+    775,
+    785,
+    1020,
+    804
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "31. В'язниця",
+   "cap": 12.660550458715596,
+   "at": [
+    822.0,
+    794.5
+   ]
+  },
+  {
+   "en": "32. Library",
+   "uk": "32. Бібліотека",
+   "box": [
+    775,
+    815,
+    1020,
+    834
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "32. Бібліотека",
+   "cap": 12.660550458715596,
+   "at": [
+    833.5,
+    824.5
+   ]
+  },
+  {
+   "en": "33. Gaelwaen: Fletcher",
+   "uk": "33. Гаелвен: стріли",
+   "box": [
+    775,
+    844,
+    1020,
+    863
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "33. Гаелвен: стріли",
+   "cap": 12.660550458715596,
+   "at": [
+    852.0,
+    853.5
+   ]
+  },
+  {
+   "en": "34. Tilresi: Bookseller",
+   "uk": "34. Тілресі: книги",
+   "box": [
+    775,
+    874,
+    1020,
+    893
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "34. Тілресі: книги",
+   "cap": 12.660550458715596,
+   "at": [
+    844.5,
+    883.5
+   ]
+  },
+  {
+   "en": "35. Tombs",
+   "uk": "35. Гробниці",
+   "box": [
+    775,
+    904,
+    1020,
+    923
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "35. Гробниці",
+   "cap": 12.660550458715596,
+   "at": [
+    823.5,
+    913.5
+   ]
+  },
+  {
+   "en": "36. Dralas Vando: Trader",
+   "uk": "36. Дралас Вандо: крам",
+   "box": [
+    775,
+    933,
+    1020,
+    952
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "36. Дралас Вандо: крам",
+   "cap": 12.660550458715596,
+   "at": [
+    867.5,
+    942.5
+   ]
+  },
+  {
+   "en": "37. Office of Intercession",
+   "uk": "37. Канцелярія заступництва",
+   "box": [
+    775,
+    963,
+    1020,
+    982
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 245,
+   "lines": "37. Канцелярія заступництва",
+   "cap": 12.160550458715596,
+   "at": [
+    888.0,
+    973.0
+   ]
+  },
+  {
+   "en": "Market Street",
+   "uk": "Ринкова вулиця",
+   "box": [
+    168,
+    171,
+    242,
+    188
+   ],
+   "lines": "Ринкова вулиця",
+   "cap": 8.5,
+   "at": [
+    203.0,
+    178.5
+   ]
+  },
+  {
+   "en": "Viaduct",
+   "uk": "Віадук",
+   "box": [
+    694,
+    166,
+    759,
+    188
+   ],
+   "lines": "Віадук",
+   "cap": 13.25,
+   "at": [
+    725.0,
+    178.0
+   ]
+  },
+  {
+   "en": "Docks\nDistrict",
+   "uk": "Район\nдоків",
+   "box": [
+    474,
+    328,
+    531,
+    359
+   ],
+   "keep_lines": true,
+   "lines": "Район\nдоків",
+   "cap": 10.75,
+   "at": [
+    504.0,
+    343.5
+   ]
+  },
+  {
+   "en": "Canalworks",
+   "uk": "Канали",
+   "box": [
+    135,
+    408,
+    250,
+    437
+   ],
+   "lines": "Канали",
+   "cap": 19.25,
+   "at": [
+    189.5,
+    422.5
+   ]
+  },
+  {
+   "en": "Lower Waistworks",
+   "uk": "Нижній ярус",
+   "box": [
+    415,
+    409,
+    599,
+    436
+   ],
+   "wipe": [
+    [
+     416,
+     414,
+     434,
+     432
+    ]
+   ],
+   "lines": "Нижній ярус",
+   "cap": 19.0,
+   "at": [
+    510.5,
+    421.5
+   ]
+  },
+  {
+   "en": "Upper Waistworks",
+   "uk": "Верхній ярус",
+   "box": [
+    732,
+    406,
+    913,
+    440
+   ],
+   "lines": "Верхній ярус",
+   "cap": 19.25,
+   "at": [
+    814.0,
+    422.5
+   ]
+  },
+  {
+   "en": "To Lower\nWaistworks",
+   "uk": "На нижній\nярус",
+   "box": [
+    70,
+    452,
+    143,
+    484
+   ],
+   "keep_lines": true,
+   "lines": "На нижній\nярус",
+   "cap": 9.0,
+   "at": [
+    106.5,
+    468.0
+   ]
+  },
+  {
+   "en": "To Lower\nWaistworks",
+   "uk": "На нижній\nярус",
+   "box": [
+    70,
+    654,
+    144,
+    687
+   ],
+   "keep_lines": true,
+   "lines": "На нижній\nярус",
+   "cap": 9.0,
+   "at": [
+    107.5,
+    669.0
+   ]
+  },
+  {
+   "en": "To Upper\nWaistworks",
+   "uk": "На верхній\nярус",
+   "box": [
+    465,
+    446,
+    539,
+    477
+   ],
+   "keep_lines": true,
+   "lines": "На верхній\nярус",
+   "cap": 9.0,
+   "at": [
+    505.5,
+    461.0
+   ]
+  },
+  {
+   "en": "To Upper\nWaistworks",
+   "uk": "На верхній\nярус",
+   "box": [
+    465,
+    659,
+    539,
+    692
+   ],
+   "keep_lines": true,
+   "lines": "На верхній\nярус",
+   "cap": 10.5,
+   "at": [
+    505.0,
+    675.0
+   ]
+  },
+  {
+   "en": "To Canalworks",
+   "uk": "До каналів",
+   "box": [
+    402,
+    543,
+    422,
+    602
+   ],
+   "angle": 90,
+   "height": 14,
+   "fixed": true,
+   "lines": "До каналів",
+   "cap": 6.0,
+   "at": [
+    412.0,
+    572.0
+   ]
+  },
+  {
+   "en": "To Lower Waistworks",
+   "uk": "На нижній ярус",
+   "box": [
+    757,
+    446,
+    888,
+    465
+   ],
+   "lines": "На нижній ярус",
+   "cap": 9.0,
+   "at": [
+    823.5,
+    455.0
+   ]
+  },
+  {
+   "en": "To Lower Waistworks",
+   "uk": "На нижній ярус",
+   "box": [
+    761,
+    672,
+    892,
+    691
+   ],
+   "lines": "На нижній ярус",
+   "cap": 9.0,
+   "at": [
+    843.5,
+    681.0
    ]
   }
  ]
