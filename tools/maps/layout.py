@@ -325,7 +325,7 @@ def lay_map(rel, labels, dirs):
             cx0, cy0 = center(lb)
             ang = float(lb.get('angle', 0))
             n_en = len(lb['en'].split('\n'))
-            if ang or lb.get('align') == 'left' or lb.get('keep_lines'):
+            if ang or lb.get('align') in ('left', 'right') or lb.get('keep_lines'):
                 options = [lb['uk'].split('\n')]
             else:
                 options = breaks(lb['uk'].split())
@@ -346,8 +346,10 @@ def lay_map(rel, labels, dirs):
                     cx = cx0
                     if lb.get('align') == 'left':
                         cx = lb['box'][0] + lb.get('dx', 0) + t.width / 2
+                    elif lb.get('align') == 'right':
+                        cx = lb['box'][2] + lb.get('dx', 0) - t.width / 2
                     spot = best_spot(cost_glyph, cost_halo, owns[i], t_arr, h_arr, cx, cy0, radius,
-                                     size, fixed_x=lb.get('align') == 'left')
+                                     size, fixed_x=lb.get('align') in ('left', 'right'))
                     if spot is None:
                         continue
                     c = spot[0] + W_SHRINK * shrink * 2 + W_LINES * max(0, len(lines) - n_en)

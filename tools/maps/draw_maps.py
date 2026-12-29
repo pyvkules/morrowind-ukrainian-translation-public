@@ -29,7 +29,7 @@ Palatino Linotype - класичною антиквою з Windows, найбли
 Необов'язкові: `parts` - стирати не всю рамку, а лише ці (коли поруч
 будинок); `erase` - додаткові рамки, де теж стерти чорнило; `wipe` - рамки,
 де стерти все без розбору (літера, злипла з будинком); `align: left` -
-рівняти за лівим краєм (легенда); `curved` - підпис іде дугою (`arc_pts` -
+рівняти за лівим краєм (легенда), `align: right` - за правим; `curved` - підпис іде дугою (`arc_pts` -
 три точки середньої лінії, якщо дугу не знайдено самотужки).
 
 Кегль `cap`, переноси `lines`, місце `at` і дугу `arc` пише
@@ -362,7 +362,7 @@ def render(lines, cap, align='center', angle=0.0):
     im = Image.new('L', (W, H), 0)
     d = ImageDraw.Draw(im)
     for k, (ln, wd) in enumerate(zip(lines, widths)):
-        x = 4 * SS if align == 'left' else (W - wd) / 2
+        x = 4 * SS if align == 'left' else W - 4 * SS - wd if align == 'right' else (W - wd) / 2
         for ch in ln:       # по літері: розрядка, як у великих літер оригіналу
             d.text((x, 4 * SS + cap * SS + k * pitch), ch, font=f, fill=255,
                    anchor='ls', stroke_width=BOLD, stroke_fill=255)
@@ -445,6 +445,8 @@ def place(lb, t, size):
         cx, cy = (x0 + x1) / 2 + lb.get('dx', 0), (y0 + y1) / 2 + lb.get('dy', 0)
         if lb.get('align') == 'left':
             cx = x0 + lb.get('dx', 0) + t.width / 2
+        elif lb.get('align') == 'right':
+            cx = x1 + lb.get('dx', 0) - t.width / 2
     px, py = int(round(cx - t.width / 2)), int(round(cy - t.height / 2))
     px = min(max(px, 1), size[0] - t.width - 1)
     py = min(max(py, 1), size[1] - t.height - 1)
