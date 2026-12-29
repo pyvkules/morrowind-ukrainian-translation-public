@@ -12,7 +12,8 @@
   "bookart/tr/oldebonheart_ebontower_city_map.dds": "book",
   "bookart/tr/almasthirr_city_map.dds": "book",
   "bookart/tr/bal_foyen_region_map.dds": "book",
-  "bookart/tr/bal_foyen_city_map.dds": "book"
+  "bookart/tr/bal_foyen_city_map.dds": "book",
+  "bookart/tr/map_aanthirin.dds": "book"
  },
  "bookart/tr/firewatch_city_map.dds": [
   {
@@ -9879,6 +9880,438 @@
    "at": [
     300.0,
     994.5
+   ]
+  }
+ ],
+ "bookart/tr/map_aanthirin.dds": [
+  {
+   "en": "GOL\nMOK",
+   "uk": "ГОЛ\nМОК",
+   "box": [
+    148,
+    8,
+    206,
+    45
+   ],
+   "keep_lines": true,
+   "wipe": [
+    [
+     148,
+     8,
+     206,
+     45,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "max_w": 38,
+   "lines": "ГОЛ\nМОК",
+   "cap": 11.535714285714286,
+   "at": [
+    177.0,
+    26.5
+   ]
+  },
+  {
+   "en": "OLD EBONHEART",
+   "uk": "СТАРИЙ ЕБОНГАРТ",
+   "box": [
+    188,
+    92,
+    352,
+    116
+   ],
+   "wipe": [
+    [
+     188,
+     92,
+     352,
+     116,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 170,
+   "lines": "СТАРИЙ ЕБОНГАРТ",
+   "cap": 10.468253968253968,
+   "at": [
+    270.0,
+    104.0
+   ]
+  },
+  {
+   "en": "ST. SERYN'S INFIRMARY",
+   "uk": "ЛІЧНИЦЯ СВ. СЕРИНА",
+   "box": [
+    298,
+    121,
+    438,
+    143
+   ],
+   "wipe": [
+    [
+     298,
+     121,
+     438,
+     143,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 146,
+   "lines": "ЛІЧНИЦЯ СВ. СЕРИНА",
+   "cap": 8.326797385620916,
+   "at": [
+    367.5,
+    132.5
+   ]
+  },
+  {
+   "en": "MUNDRETHI\nPLANTATION",
+   "uk": "ПЛАНТАЦІЯ\nМУНДРЕТІ",
+   "box": [
+    24,
+    190,
+    106,
+    222
+   ],
+   "keep_lines": true,
+   "wipe": [
+    [
+     24,
+     190,
+     106,
+     222,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "max_w": 88,
+   "lines": "ПЛАНТАЦІЯ\nМУНДРЕТІ",
+   "cap": 8.377551020408163,
+   "at": [
+    65.5,
+    206.0
+   ]
+  },
+  {
+   "en": "FELMS",
+   "uk": "ФЕЛМС",
+   "box": [
+    240,
+    189,
+    287,
+    212
+   ],
+   "wipe": [
+    [
+     240,
+     189,
+     287,
+     212,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 53,
+   "lines": "ФЕЛМС",
+   "cap": 8.342857142857143,
+   "at": [
+    263.0,
+    200.5
+   ]
+  },
+  {
+   "en": "ITHUL",
+   "uk": "ІТУЛ",
+   "box": [
+    247,
+    232,
+    291,
+    250
+   ],
+   "wipe": [
+    [
+     247,
+     232,
+     291,
+     250,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 50,
+   "lines": "ІТУЛ",
+   "cap": 11.5,
+   "at": [
+    269.0,
+    241.0
+   ]
+  },
+  {
+   "en": "DONDRIL",
+   "uk": "ДОНДРІЛ",
+   "box": [
+    351,
+    197,
+    412,
+    216
+   ],
+   "wipe": [
+    [
+     351,
+     197,
+     412,
+     216,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 67,
+   "lines": "ДОНДРІЛ",
+   "cap": 9.197368421052632,
+   "at": [
+    381.5,
+    207.0
+   ]
+  },
+  {
+   "en": "VHUL",
+   "uk": "ВГУЛ",
+   "box": [
+    392,
+    281,
+    434,
+    302
+   ],
+   "wipe": [
+    [
+     392,
+     281,
+     434,
+     302,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 48,
+   "lines": "ВГУЛ",
+   "cap": 13.0,
+   "at": [
+    413.0,
+    292.0
+   ]
+  },
+  {
+   "en": "RIVER",
+   "uk": "РІЧКА",
+   "box": [
+    206,
+    138,
+    229,
+    224
+   ],
+   "angle": -84,
+   "height": 15,
+   "fixed": true,
+   "lines": "РІЧКА",
+   "cap": 17.0,
+   "at": [
+    217.5,
+    181.0
+   ]
+  },
+  {
+   "en": "THIRR",
+   "uk": "ТІРР",
+   "box": [
+    198,
+    268,
+    224,
+    357
+   ],
+   "angle": -83,
+   "height": 16,
+   "fixed": true,
+   "lines": "ТІРР",
+   "cap": 15.5,
+   "at": [
+    211.0,
+    313.0
+   ]
+  },
+  {
+   "en": "ORAN",
+   "uk": "ОРАН",
+   "box": [
+    10,
+    310,
+    84,
+    342
+   ],
+   "wipe": [
+    [
+     10,
+     310,
+     84,
+     342,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 80,
+   "lines": "ОРАН",
+   "cap": 18.34065934065934,
+   "at": [
+    46.5,
+    326.0
+   ]
+  },
+  {
+   "en": "PLANTATION",
+   "uk": "ПЛАНТАЦІЯ",
+   "box": [
+    4,
+    337,
+    75,
+    352
+   ],
+   "wipe": [
+    [
+     4,
+     337,
+     75,
+     352,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 77,
+   "lines": "ПЛАНТАЦІЯ",
+   "cap": 8.555555555555555,
+   "at": [
+    40.0,
+    344.5
+   ]
+  },
+  {
+   "en": "DAEDRIC\nSHRINE",
+   "uk": "ДАЕДРИЧНА\nСВЯТИНЯ",
+   "box": [
+    236,
+    329,
+    294,
+    358
+   ],
+   "keep_lines": true,
+   "wipe": [
+    [
+     236,
+     329,
+     294,
+     358,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "max_w": 64,
+   "lines": "ДАЕДРИЧНА\nСВЯТИНЯ",
+   "cap": 5.611111111111111,
+   "at": [
+    265.5,
+    343.5
+   ]
+  },
+  {
+   "en": "ROA DYR",
+   "uk": "РОА ДІР",
+   "box": [
+    383,
+    390,
+    478,
+    420
+   ],
+   "wipe": [
+    [
+     383,
+     390,
+     478,
+     420,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 101,
+   "lines": "РОА ДІР",
+   "cap": 14.701680672268907,
+   "at": [
+    430.5,
+    405.0
+   ]
+  },
+  {
+   "en": "INDAL\nRUHN",
+   "uk": "ІНДАЛ-\nРУН",
+   "box": [
+    55,
+    412,
+    103,
+    456
+   ],
+   "keep_lines": true,
+   "wipe": [
+    [
+     55,
+     412,
+     103,
+     456,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "max_w": 54,
+   "lines": "ІНДАЛ-\nРУН",
+   "cap": 9.673913043478262,
+   "at": [
+    79.0,
+    434.0
+   ]
+  },
+  {
+   "en": "ALMAS THIRR",
+   "uk": "АЛЬМАС ТІРР",
+   "box": [
+    166,
+    474,
+    298,
+    504
+   ],
+   "wipe": [
+    [
+     166,
+     474,
+     298,
+     504,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 138,
+   "lines": "АЛЬМАС ТІРР",
+   "cap": 11.533333333333333,
+   "at": [
+    232.5,
+    489.0
    ]
   }
  ]

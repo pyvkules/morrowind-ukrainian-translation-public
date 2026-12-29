@@ -28,7 +28,8 @@ Palatino Linotype - класичною антиквою з Windows, найбли
 через \\n), український `uk` і кут `angle` у градусах (проти годинникової).
 Необов'язкові: `parts` - стирати не всю рамку, а лише ці (коли поруч
 будинок); `erase` - додаткові рамки, де теж стерти чорнило; `wipe` - рамки,
-де стерти все без розбору (літера, злипла з будинком); `align: left` -
+де стерти все без розбору (літера, злипла з будинком; п'ятий елемент
+`"flat"` - заповнити рамку від країв, коли довкола літер м'яка тінь); `align: left` -
 рівняти за лівим краєм (легенда), `align: right` - за правим; `curved` - підпис іде дугою (`arc_pts` -
 три точки середньої лінії, якщо дугу не знайдено самотужки).
 
@@ -481,6 +482,37 @@ def erase_labels(alpha, labels):
     return alpha
 
 
+def _diffuse_rgba(img, x0, y0, x1, y1, iters=400):
+    """`flat`: рамку заповнюємо дифузією від її країв - м'яка тінь довкола
+    берегів плавно тягнеться всередину, без латки й без смуг. Темні лінії на
+    краю (будинок, берег) у край не беремо: замість них - медіана решти краю.
+    Рахуємо в передмноженому кольорі, щоб прозорі пікселі не темнили колір."""
+    import numpy as np
+    w, h = img.size
+    x0, y0 = max(x0, 1), max(y0, 1)
+    x1, y1 = min(x1, w - 2), min(y1, h - 2)
+    a = np.asarray(img.convert('RGBA'), dtype=float)
+    sub = a[y0 - 1:y1 + 2, x0 - 1:x1 + 2].copy()
+    pm = sub.copy()
+    pm[..., :3] *= pm[..., 3:4] / 255.0
+    edge = np.ones(pm.shape[:2], bool)
+    edge[1:-1, 1:-1] = False
+    dark = edge & (sub[..., 3] >= 128)
+    ok = edge & ~dark
+    if ok.any():
+        pm[dark] = np.median(pm[ok], axis=0)
+    pm[1:-1, 1:-1] = pm[ok].mean(axis=0) if ok.any() else 0
+    for _ in range(iters):
+        pm[1:-1, 1:-1] = (pm[:-2, 1:-1] + pm[2:, 1:-1] + pm[1:-1, :-2] + pm[1:-1, 2:]) / 4.0
+    al = pm[1:-1, 1:-1, 3:4]
+    col = np.where(al > 0, pm[1:-1, 1:-1, :3] * 255.0 / np.maximum(al, 1e-6), 0)
+    a[y0:y1 + 1, x0:x1 + 1, :3] = col
+    a[y0:y1 + 1, x0:x1 + 1, 3:4] = al
+    return Image.fromarray(np.clip(a + 0.5, 0, 255).astype('uint8'), 'RGBA')
+
+
+
+
 def wipe(alpha, rect):
     """Стерти рамку цілком, а тло (м'яку тінь довкола будинків) відновити.
 
@@ -489,10 +521,13 @@ def wipe(alpha, rect):
     лишилась; якщо краї дуже різні (там край будинку), - світлішим із них,
     щоб будинок не тягнувся смугою.
     """
-    x0, y0, x1, y1 = rect
+    x0, y0, x1, y1 = rect[:4]
     w, h = alpha.size
     px = alpha.load()
     ya, yb = max(y0 - 1, 0), min(y1 + 1, h - 1)
+    if rect[4:] == ['flat']:
+        rgba = Image.merge('RGBA', (alpha, alpha, alpha, alpha))
+        return _diffuse_rgba(rgba, x0, y0, x1, y1).split()[3]
     dark = 128
     edge = [px[x, y] for x in range(x0, x1 + 1) for y in (ya, yb) if px[x, y] < dark]
     fall = int(sum(edge) / len(edge)) if edge else 0
@@ -553,8 +588,41 @@ def halo(layer):
     return m
 
 
+def wipe_rgba(img, rect):
+    """`wipe` для кольору: на деяких мапах довкола літер біла тінь (колір
+    білий, а не чорний), і самої альфи мало - лишалися б сірі латки. Колір і
+    альфу кожного стовпчика тягнемо від краю над рамкою до краю під нею;
+    темну лінію на краю (будинок) не беремо, а беремо другий край."""
+    x0, y0, x1, y1 = rect[:4]
+    w, h = img.size
+    px = img.load()
+    ya, yb = max(y0 - 1, 0), min(y1 + 1, h - 1)
+    if rect[4:] == ['flat']:
+        return _diffuse_rgba(img, x0, y0, x1, y1)
+
+    def dark(p):
+        return p[3] >= 128 and (p[0] + p[1] + p[2]) < 300
+
+    for x in range(max(x0, 0), min(x1 + 1, w)):
+        top, bot = px[x, ya], px[x, yb]
+        if dark(top) and not dark(bot):
+            top = bot
+        elif dark(bot) and not dark(top):
+            bot = top
+        elif dark(top) and dark(bot):
+            top = bot = (255, 255, 255, 0)
+        if abs(top[3] - bot[3]) > 48:
+            top = bot = min(top, bot, key=lambda p: p[3])
+        for y in range(max(y0, 0), min(y1 + 1, h)):
+            t = (y - ya) / float(yb - ya)
+            px[x, y] = tuple(int(round(a + (c - a) * t)) for a, c in zip(top, bot))
+    return img
+
+
 def draw(img, labels):
     img = img.convert('RGBA')
+    for r in [r for lb in labels for r in lb.get('wipe', [])]:
+        img = wipe_rgba(img, r)
     r, g, b, alpha = img.split()
     alpha = erase_labels(alpha, labels)
     layer = Image.new('L', img.size, 0)
