@@ -19,10 +19,9 @@ SCVR "<n>1380", значення INTV 1 - жінка; так у 77 ваніль�
   * копія: INAM = INAM оригіналу + "F", PNAM = PNAM оригіналу; оригінал
     тепер стоїть після копії (PNAM = INAM копії). Рушій упорядковує
     репліки саме за PNAM;
-  * журнал (тема типу 4) пише сам герой від першої особи («я знайшов»), а
-    умов у записів журналу нема. Тому журнал переписуємо на місці під
-    стать, яку гравець обрав у встановлювачі (config.json: "hero":
-    "female", або --hero female). Без вибору лишається чоловічий;
+  * журнал (тема типу 4) пише сам герой, а умов у записів журналу нема,
+    тому його перекладено без роду героя (CONVENTIONS, «Рід героя»), і цей
+    крок його не чіпає;
   * у репліці вже шість умов - місця для сьомої нема, лишаємо як є;
   * повторний запуск не дублює: якщо копія з цим INAM уже є, пропускаємо.
 
@@ -41,25 +40,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'dialogue'))
 import paths  # noqa: E402
-from feminine import feminine, feminine_line  # noqa: E402
+from feminine import feminine_line  # noqa: E402
 
 MODROOT = paths.MOD_ROOT
 APPLY = '--apply' in sys.argv
 SUFFIX = 'F'
-
-
-def hero_female():
-    if '--hero' in sys.argv:
-        return sys.argv[sys.argv.index('--hero') + 1].lower().startswith('f')
-    try:
-        import json
-        cfg = json.load(open(os.path.join(MODROOT, 'config.json'), encoding='utf-8'))
-        return str(cfg.get('hero', '')).lower().startswith('f')
-    except (OSError, ValueError):
-        return False
-
-
-HERO_F = hero_female()
 
 
 def subrecords(body):
@@ -142,20 +127,6 @@ def process(data, stats):
             if pn in old_prev:                            # оригінал стояв за копією
                 subs = [(st, old_prev[pn] + b'\0') if st == b'PNAM' else (st, sd) for st, sd in subs]
                 body = rebuild(subs); size = len(body); f = dict(subs)
-        if rtype == b'INFO' and dtype == 4 and HERO_F:
-            subs = list(subrecords(body))
-            for k, (st, sd) in enumerate(subs):
-                if st == b'NAME':
-                    t = zs(sd).decode('cp1251', 'replace')
-                    fj = feminine(t, 'я')
-                    if fj:
-                        try:
-                            fb = fj.encode('cp1251')
-                        except UnicodeEncodeError:
-                            break
-                        subs[k] = (st, fb + (b'\0' if sd.endswith(b'\0') else b''))
-                        body = rebuild(subs); size = len(body); stats['journal'] += 1
-                    break
         if rtype == b'INFO' and dtype != 4:
             subs = list(subrecords(body))
             f = dict(subs)
@@ -203,7 +174,7 @@ def process(data, stats):
 def main():
     dirs, contents = paths.read_modlist()
     resolved = paths.resolve_plugins(dirs)
-    stats = {'added': 0, 'full': 0, 'enc': 0, 'removed': 0, 'journal': 0}
+    stats = {'added': 0, 'full': 0, 'enc': 0, 'removed': 0}
     touched = []
     for c in contents:
         local = os.path.join(MODROOT, c)
@@ -228,8 +199,6 @@ def main():
     print('пропущено (6 умов)        : %d' % stats['full'])
     print('пропущено (кодування)     : %d' % stats['enc'])
     print('старих копій прибрано     : %d' % stats['removed'])
-    print('герой                     : %s' % ('жінка' if HERO_F else 'чоловік (типово)'))
-    print('записів журналу в жін. роді: %d' % stats['journal'])
     print('режим                     : %s' % ('ЗАПИСАНО' if APPLY else 'ПРОБНИЙ (--apply щоб записати)'))
 
 

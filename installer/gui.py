@@ -46,7 +46,7 @@ BUSYBG, BUSYTOP, DEADEDGE = '#3A3526', '#4A442F', '#1F2229'
 
 PAD = 28                    # бічні поля
 W = 760                     # ширина стала; змінюється тільки висота
-H_PLAIN, H_LOG = 740, 960   # без подробиць і з ними (+60: рядки «Герой» і «Озвучка»)
+H_PLAIN, H_LOG = 710, 930   # без подробиць і з ними (+30: рядок «Озвучка»)
 
 TR, ENGINE, MODS = 'tr', 'engine', 'mods'
 
@@ -224,32 +224,9 @@ class App:
             card.pack(fill='x', pady=(0 if not i else 8, 0))
             self.cards[key] = card
 
-        # Стать героя: рід у щоденнику («я знайшов» / «я знайшла»).
-        # Репліки NPC зважають на стать самі, тут лише щоденник.
-        hero_row = tk.Frame(box, bg=BG)
-        hero_row.pack(fill='x', pady=(14, 0))
-        hero_lbl = tk.Label(hero_row, text='Герой', bg=BG, fg=LABEL, font=self.f_label)
-        hero_lbl.pack(side='left')
-        try:
-            prev = install.previous_hero(install.describe(self.cfg())[3]) if self.cfg() else None
-        except Exception:                       # noqa: BLE001 - лише підказка
-            prev = None
-        install.HERO = prev or 'male'
-        self.hero_opts = {}
-        for key, txt in (('female', 'жінка'), ('male', 'чоловік')):
-            l = tk.Label(hero_row, text=txt, bg=BG, font=self.f_small, cursor='hand2')
-            l.pack(side='right', padx=(12, 0))
-            l.bind('<Button-1>', lambda e, k=key: self.set_hero(k))
-            self.hero_opts[key] = l
-        self.set_hero(install.HERO)
-        Tip([hero_row, hero_lbl] + list(self.hero_opts.values()),
-            'Щоденник герой пише сам, тож він у роді героя: «я знайшов» чи '
-            '«я знайшла». Репліки інших персонажів зважають на стать самі. '
-            'Змінити можна, поставивши переклад ще раз.', self)
-
         # Озвучка: окремий пакет, на вибір (installer/voice.py).
         voice_row = tk.Frame(box, bg=BG)
-        voice_row.pack(fill='x', pady=(10, 0))
+        voice_row.pack(fill='x', pady=(14, 0))
         voice_lbl = tk.Label(voice_row, text='Озвучка', bg=BG, fg=LABEL, font=self.f_label)
         voice_lbl.pack(side='left')
         try:
@@ -310,24 +287,15 @@ class App:
             self.refresh()
 
     def voice_only(self):
-        """Переклад стоїть, той самий герой, інша озвучка: перезбирати
+        """Переклад стоїть, а озвучка інша: перезбирати
         переклад не треба, міняємо лише озвучку."""
         cfg = self.cfg()
         if not (cfg and self.installed(cfg) and self.plan.get() == TR):
             return False
         try:
-            mod_dir = install.describe(cfg)[3]
-            same_hero = (install.previous_hero(mod_dir) or 'male') == install.HERO
-            return same_hero and install.installed_voice(cfg) != install.VOICE
+            return install.installed_voice(cfg) != install.VOICE
         except Exception:                       # noqa: BLE001 - тоді звичайний шлях
             return False
-
-    def set_hero(self, key):
-        install.HERO = key
-        for k, l in self.hero_opts.items():
-            l.configure(fg=GOLD if k == key else MUTED)
-        if getattr(self, 'ready', False) and not self.busy:
-            self.refresh()
 
     def build_footer(self):
         bar = tk.Frame(self.root, bg=FOOT)

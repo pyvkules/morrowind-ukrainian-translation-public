@@ -35,7 +35,6 @@
     ukrainizer-setup.exe --cfg <шлях>     # вказати openmw.cfg вручну
     ukrainizer-setup.exe --uninstall      # прибрати за собою
     ukrainizer-setup.exe --dry-run        # лише показати, що зробить
-    ukrainizer-setup.exe --hero female    # героїня: щоденник у жіночому роді
     ukrainizer-setup.exe --voice dub      # озвучка: dub (дубляж), voiceover (закадровий), none
     ukrainizer-setup.exe --voice-only --voice none
                                           # змінити лише озвучку (none - голоси акторів)
@@ -1676,8 +1675,7 @@ def install_to(cfg):
 
     # Прибираємо попередню версію: інакше файл-тінь, якого вже немає в новій
     # збірці, лишиться в теці й далі перекриватиме справжній плагін мода.
-    hero = hero_choice(mod_dir)          # до прибирання: у старому config.json
-    vmode = voice_choice(mod_dir)
+    vmode = voice_choice(mod_dir)        # до прибирання: у старому config.json
     if os.path.isfile(os.path.join(mod_dir, MARKER)):
         shutil.rmtree(mod_dir, ignore_errors=True)
         out('Прибрано попередню версію.')
@@ -1694,8 +1692,7 @@ def install_to(cfg):
 
     # звідси наші скрипти знають, який модліст читати
     with io.open(os.path.join(mod_dir, 'config.json'), 'w', encoding='utf-8') as f:
-        json.dump({'openmw_cfg': cfg, 'hero': hero, 'voice': vmode}, f, ensure_ascii=False, indent=1)
-    out('Герой: %s (щоденник у цьому роді)' % ('жінка' if hero == 'female' else 'чоловік'))
+        json.dump({'openmw_cfg': cfg, 'voice': vmode}, f, ensure_ascii=False, indent=1)
 
     out()
     out('Збираю. Це кілька хвилин.')
@@ -1798,28 +1795,6 @@ def verify_cfg(cfg_path, mod_dir):
         notes.append('')
         notes.append('Перевірено: encoding=win1251 у силі, теку видно.')
     return notes
-
-
-# Стать героя: від неї залежить рід у щоденнику («я знайшов» / «я знайшла»).
-# Репліки NPC зважають на стать самі (patch_gender.py). Вікно ставить це
-# значення, консоль - прапорець --hero female.
-HERO = None
-
-
-def hero_choice(mod_dir=None):
-    if '--hero' in sys.argv:
-        return 'female' if arg('--hero', '').lower().startswith(('f', 'ж')) else 'male'
-    if HERO:
-        return HERO
-    return previous_hero(mod_dir) or 'male'
-
-
-def previous_hero(mod_dir):
-    """Вибір із минулого встановлення, щоб оновлення його не скидало."""
-    try:
-        return json.load(io.open(os.path.join(mod_dir, 'config.json'), encoding='utf-8')).get('hero')
-    except (OSError, ValueError, TypeError):
-        return None
 
 
 # Озвучка: none / dub / voiceover (installer/voice.py). Вікно ставить це
@@ -2057,7 +2032,7 @@ def main():
 # Аргументи, що означають «працюємо в консолі». Без жодного з них людина,
 # найпевніше, просто двічі клацнула файл — тоді відкриваємо вікно.
 CLI_FLAGS = ('--cfg', '--uninstall', '--dry-run', '--no-pause', '--console', '--check-libs',
-             '--translate-save', '--hero', '--voice', '--voice-only')
+             '--translate-save', '--voice', '--voice-only')
 
 
 if __name__ == '__main__':
