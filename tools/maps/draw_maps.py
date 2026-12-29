@@ -27,7 +27,8 @@ Palatino Linotype - класичною антиквою з Windows, найбли
 `box` [x0, y0, x1, y1] у пікселях текстури, англійський текст `en` (рядки
 через \\n), український `uk` і кут `angle` у градусах (проти годинникової).
 Необов'язкові: `parts` - стирати не всю рамку, а лише ці (коли поруч
-будинок); `erase` - додаткові рамки, де теж стерти чорнило; `align: left` -
+будинок); `erase` - додаткові рамки, де теж стерти чорнило; `wipe` - рамки,
+де стерти все без розбору (літера, злипла з будинком); `align: left` -
 рівняти за лівим краєм (легенда); `curved` - підпис іде дугою (`arc_pts` -
 три точки середньої лінії, якщо дугу не знайдено самотужки).
 
@@ -472,7 +473,13 @@ def erase_labels(alpha, labels):
             polys.append(label_poly(lb, ENDS))
         polys.extend([(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in extra)
         longs.extend([long_run(lb)] * (len(extra) + ('parts' not in lb)))
-    return erase(alpha, polys, longs)
+    alpha = erase(alpha, polys, longs)
+    wipes = [r for lb in labels for r in lb.get('wipe', [])]
+    if wipes:
+        d = ImageDraw.Draw(alpha)
+        for x0, y0, x1, y1 in wipes:
+            d.rectangle([x0, y0, x1, y1], fill=0)
+    return alpha
 
 
 ORPHAN = 12     # уламок лінії, що лишився між ореолами, - не більший за стільки пікселів
