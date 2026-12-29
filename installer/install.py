@@ -37,6 +37,8 @@
     ukrainizer-setup.exe --dry-run        # лише показати, що зробить
     ukrainizer-setup.exe --hero female    # героїня: щоденник у жіночому роді
     ukrainizer-setup.exe --voice dub      # озвучка: dub (дубляж), voiceover (закадровий), none
+    ukrainizer-setup.exe --voice-only --voice none
+                                          # змінити лише озвучку (none - голоси акторів)
     ukrainizer-setup.exe --translate-save "<файл .omwsave>"
                                           # журнал і теми старого збереження українською
 """
@@ -1838,41 +1840,100 @@ def voice_choice(mod_dir=None):
 
 
 def install_voice(cfg, mod_dir, mode):
-    """Поставити, переставити чи прибрати озвучку. Повертає 0 або 1."""
+    """Поставити, переставити чи прибрати озвучку. Повертає 0 або 1.
+
+    Сценарії, заради яких воно так влаштоване:
+      * не сподобалось - «без озвучки» повертає голоси акторів: прибирає теку,
+        рядок у openmw.cfg і завантажений архів (місце на диску);
+      * дубляж <-> закадровий - з архіву, що вже лежить у кеші, без нового
+        завантаження;
+      * оновлення перекладу з тим самим вибором - нічого не робимо, якщо
+        пакет на сервері не змінився (і без мережі теж);
+      * обрив завантаження чи збій змішування - попередня озвучка лишається
+        як була: нова тека збирається поруч і підміняє стару лише готовою.
+    """
     import voice
     import engine
     vdir = voice.voice_dir(cfg)
+    zpath = voice.cache_zip(cfg)
     if mode == 'none':
-        if voice.remove(vdir):
-            out('Озвучку вилучено.')
+        removed = voice.remove(vdir)
+        if os.path.isfile(zpath):
+            shutil.rmtree(os.path.dirname(zpath), ignore_errors=True)
         write_cfg(cfg, voice.set_data_line(read_cfg(cfg), vdir, mod_dir, remove=True))
+        if removed:
+            out('Озвучку вилучено, в грі знову голоси акторів.')
         return 0
-    import tempfile
+    word = 'дубляж' if mode == 'dub' else 'закадровий переклад'
+    state = voice.read_state(os.path.join(vdir, voice.MARKER)) or {}
+    tag = voice.remote_tag()
+    have_zip = os.path.isfile(zpath)
+    zip_state = voice.read_state(zpath + '.json') or {}
+    fresh_zip = have_zip and (tag is None or zip_state.get('tag') == tag)
+    if state.get('mode') == mode and (tag is None or state.get('tag') == tag):
+        write_cfg(cfg, voice.set_data_line(read_cfg(cfg), vdir, mod_dir))
+        out('Озвучка вже стоїть (%s), пропускаю.' % word)
+        return 0
     out()
-    tmp = os.path.join(tempfile.gettempdir(), 'ukrainian-voice.zip')
+    new_dir = vdir + '.new'
     try:
-        voice.fetch(tmp, out, engine.download)
-        voice.unpack(tmp, vdir, out)
+        if not fresh_zip:
+            if tag is None and not have_zip:
+                raise OSError('нема зв\'язку з сервером')
+            voice.fetch(zpath, out, engine.download)
+            voice.write_state(zpath + '.json', {'tag': tag})
+        else:
+            out('Беру озвучку з кешу, без завантаження.')
+        voice.unpack(zpath, new_dir, out)
+        if mode == 'voiceover':
+            sys.path.insert(0, os.path.join(mod_dir, 'tools'))
+            import bsa
+            skip = {os.path.normcase(os.path.abspath(d)) for d in (vdir, new_dir, mod_dir)}
+            dirs = [d for d in all_data_dirs(cfg) if os.path.normcase(os.path.abspath(d)) not in skip]
+            voice.make_voiceover(new_dir, dirs, bsa.archives(cfg, dirs), out)
+        voice.write_state(os.path.join(new_dir, voice.MARKER),
+                          {'mode': mode, 'tag': tag or zip_state.get('tag')})
+        voice.swap_in(new_dir, vdir)
     except Exception as e:                       # noqa: BLE001 - без озвучки гра однаково працює
-        out('Озвучку не вдалося завантажити: %s' % e)
-        out('Переклад поставлено, грати можна й без неї.')
+        shutil.rmtree(new_dir, ignore_errors=True)
+        out('Озвучку поставити не вдалося: %s' % e)
+        if state:
+            out('Лишаю попередню (%s).' % ('дубляж' if state.get('mode') == 'dub' else 'закадровий'))
+        else:
+            out('Переклад поставлено, грати можна й без неї.')
         return 1
-    finally:
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
-    if mode == 'voiceover':
-        sys.path.insert(0, os.path.join(mod_dir, 'tools'))
-        import bsa
-        dirs = [d for d in all_data_dirs(cfg)
-                if os.path.normcase(os.path.abspath(d)) not in
-                (os.path.normcase(os.path.abspath(vdir)), os.path.normcase(os.path.abspath(mod_dir)))]
-        voice.make_voiceover(vdir, dirs, bsa.archives(cfg, dirs), out)
     write_cfg(cfg, voice.set_data_line(read_cfg(cfg), vdir, mod_dir))
-    out('Озвучка: %s. Вимкнути можна в лаунчері, теку %s.'
-        % ('дубляж' if mode == 'dub' else 'закадровий переклад', voice.DIR_NAME))
+    out('Озвучка: %s. Повернути голоси акторів: вибери «без» і натисни «Змінити озвучку»,'
+        ' або вимкни теку %s у лаунчері.' % (word, voice.DIR_NAME))
     return 0
+
+
+def change_voice(cfg):
+    """Лише озвучка, без перезбирання перекладу (вікно: «Змінити озвучку»,
+    консоль: --voice-only --voice dub|voiceover|none)."""
+    _, _, _, mod_dir = describe(cfg)
+    if not os.path.isfile(os.path.join(mod_dir, MARKER)):
+        out('Спершу постав переклад: озвучка ставиться поверх нього.')
+        return 1
+    mode = voice_choice()
+    code = install_voice(cfg, mod_dir, mode)
+    if code == 0:
+        cp = os.path.join(mod_dir, 'config.json')
+        try:
+            conf = json.load(io.open(cp, encoding='utf-8'))
+        except (OSError, ValueError):
+            conf = {'openmw_cfg': cfg}
+        conf['voice'] = mode
+        with io.open(cp, 'w', encoding='utf-8') as f:
+            json.dump(conf, f, ensure_ascii=False, indent=1)
+    return code
+
+
+def installed_voice(cfg):
+    """Що з озвучки стоїть зараз: none / dub / voiceover."""
+    import voice
+    st = voice.read_state(os.path.join(voice.voice_dir(cfg), voice.MARKER))
+    return (st or {}).get('mode') or 'none'
 
 
 def translate_save(mod_dir, save):
@@ -1961,6 +2022,12 @@ def main():
     if '--translate-save' in sys.argv:
         return translate_save(mod_dir, arg('--translate-save'))
 
+    if '--voice-only' in sys.argv:
+        if dry:
+            out('(пробний запуск) змінив би лише озвучку на %s' % voice_choice())
+            return 0
+        return change_voice(cfg)
+
     if '--uninstall' in sys.argv:
         if dry:
             out('(пробний запуск) прибрав би теку і рядок data=')
@@ -1990,7 +2057,7 @@ def main():
 # Аргументи, що означають «працюємо в консолі». Без жодного з них людина,
 # найпевніше, просто двічі клацнула файл — тоді відкриваємо вікно.
 CLI_FLAGS = ('--cfg', '--uninstall', '--dry-run', '--no-pause', '--console', '--check-libs',
-             '--translate-save', '--hero', '--voice')
+             '--translate-save', '--hero', '--voice', '--voice-only')
 
 
 if __name__ == '__main__':

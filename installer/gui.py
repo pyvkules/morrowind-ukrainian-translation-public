@@ -130,6 +130,7 @@ class App:
         root.bind('<Up>', lambda e: self.move(-1))
         root.bind('<Down>', lambda e: self.move(1))
 
+        self.ready = True            # далі вибір героя чи озвучки оновлює кнопку
         self.refresh()
         threading.Thread(target=self.read_stamp, daemon=True).start()
         root.after(80, self.drain)
@@ -266,7 +267,9 @@ class App:
         Tip([voice_row, voice_lbl] + list(self.voice_opts.values()),
             'Українські голоси, синтезовані з дикторів, що дали згоду. Дубляж '
             'замінює голос актора, закадровий лишає його тихо під перекладом. '
-            'Близько 250 МБ. Вимкнути можна в лаунчері.', self)
+            'Близько 210 МБ. Не сподобалось - вибери «без» і натисни «Змінити '
+            'озвучку»: повернуться голоси акторів. Між дубляжем і закадровим '
+            'перемикається без нового завантаження.', self)
 
         self.label = tk.Label(box, text='Кроки', bg=BG, fg=LABEL,
                               font=self.f_label, anchor='w')
@@ -303,11 +306,28 @@ class App:
         install.VOICE = key
         for k, l in self.voice_opts.items():
             l.configure(fg=GOLD if k == key else MUTED)
+        if getattr(self, 'ready', False) and not self.busy:
+            self.refresh()
+
+    def voice_only(self):
+        """Переклад стоїть, той самий герой, інша озвучка: перезбирати
+        переклад не треба, міняємо лише озвучку."""
+        cfg = self.cfg()
+        if not (cfg and self.installed(cfg) and self.plan.get() == TR):
+            return False
+        try:
+            mod_dir = install.describe(cfg)[3]
+            same_hero = (install.previous_hero(mod_dir) or 'male') == install.HERO
+            return same_hero and install.installed_voice(cfg) != install.VOICE
+        except Exception:                       # noqa: BLE001 - тоді звичайний шлях
+            return False
 
     def set_hero(self, key):
         install.HERO = key
         for k, l in self.hero_opts.items():
             l.configure(fg=GOLD if k == key else MUTED)
+        if getattr(self, 'ready', False) and not self.busy:
+            self.refresh()
 
     def build_footer(self):
         bar = tk.Frame(self.root, bg=FOOT)
@@ -478,7 +498,10 @@ class App:
         self.progress(0)
         self.emblem('brand')
 
-        self.go.set_text('Оновити' if (plan == TR and has_tr) else 'Встановити')
+        if self.voice_only():
+            self.go.set_text('Змінити озвучку')
+        else:
+            self.go.set_text('Оновити' if (plan == TR and has_tr) else 'Встановити')
         self.go.set_command(self.start)
         self.go.enable(bool(game) or have)
         self.rm.set_text('Вилучити')
@@ -557,6 +580,9 @@ class App:
         if self.busy or not self.go.enabled:
             return
         plan = self.plan.get()
+        if self.voice_only():
+            self.run(install.change_voice)
+            return
         self.run(lambda cfg: self.chain(plan, cfg))
 
     def chain(self, plan, cfg):

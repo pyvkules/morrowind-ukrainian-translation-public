@@ -32,9 +32,51 @@ def voice_dir(cfg):
     return os.path.join(os.path.dirname(cfg), 'mods', DIR_NAME)
 
 
+def cache_zip(cfg):
+    """Завантажений пакет тримаємо: перемкнутися між дубляжем і закадровим
+    можна без нових 200 МБ. «Без озвучки» прибирає й його."""
+    return os.path.join(os.path.dirname(cfg), 'mods', DIR_NAME + '-cache', 'ukrainian-voice.zip')
+
+
+def remote_tag(timeout=20):
+    """Мітка версії пакета на сервері (ETag чи дата й розмір) або None без мережі."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(VOICE_URL, method='HEAD')
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            h = r.headers
+            return h.get('ETag') or '%s|%s' % (h.get('Last-Modified'), h.get('Content-Length'))
+    except Exception:                                    # noqa: BLE001 - офлайн не помилка
+        return None
+
+
+def read_state(path):
+    """Що стоїть: {'mode':..., 'tag':...}. Старий маркер (просто 'voice') - дубляж невідомої версії."""
+    import json
+    try:
+        raw = io.open(path, encoding='utf-8').read().strip()
+    except OSError:
+        return None
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return {'mode': 'dub', 'tag': None}
+
+
+def write_state(path, state):
+    import json
+    io.open(path, 'w', encoding='utf-8').write(json.dumps(state, ensure_ascii=False))
+
+
 def fetch(dest_zip, on_line, download):
-    on_line('Завантажую озвучку (близько 250 МБ)...')
-    download(VOICE_URL, dest_zip, 0, lambda p: on_line('  %d%%' % p))
+    on_line('Завантажую озвучку (близько 210 МБ)...')
+    os.makedirs(os.path.dirname(dest_zip), exist_ok=True)
+    part = dest_zip + '.part'
+    download(VOICE_URL, part, 0, lambda p: on_line('  %d%%' % p))
+    with zipfile.ZipFile(part) as z:                    # битий архів не підміняє добрий
+        if z.testzip() is not None:
+            raise ValueError('архів пошкоджено')
+    os.replace(part, dest_zip)
 
 
 def unpack(zip_path, vdir, on_line):
@@ -170,3 +212,17 @@ def remove(vdir):
         shutil.rmtree(vdir, ignore_errors=True)
         return True
     return False
+
+
+def swap_in(new_dir, vdir):
+    """Нова тека стає на місце старої, лише коли вже готова повністю:
+    обірване завантаження чи змішування лишає попередню озвучку цілою."""
+    old = vdir + '.old'
+    if os.path.isdir(old):
+        shutil.rmtree(old, ignore_errors=True)
+    if os.path.isdir(vdir):
+        if not os.path.isfile(os.path.join(vdir, MARKER)):
+            raise OSError('у %s щось чуже, не чіпаю' % vdir)
+        os.replace(vdir, old)
+    os.replace(new_dir, vdir)
+    shutil.rmtree(old, ignore_errors=True)
