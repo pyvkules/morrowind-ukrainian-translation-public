@@ -15,7 +15,8 @@
   "bookart/tr/bal_foyen_city_map.dds": "book",
   "bookart/tr/map_aanthirin.dds": "book",
   "bookart/tr/tr_map1_telvannis.dds": "book",
-  "bookart/tr/tr_bellman_512_256.dds": "book"
+  "bookart/tr/tr_bellman_512_256.dds": "book",
+  "bookart/tr/necrom_map_color.dds": "book"
  },
  "bookart/tr/firewatch_city_map.dds": [
   {
@@ -10636,6 +10637,359 @@
    "at": [
     373.0,
     201.5
+   ]
+  }
+ ],
+ "bookart/tr/necrom_map_color.dds": [
+  {
+   "en": "Watchtower",
+   "uk": "Вартова вежа",
+   "box": [
+    1,
+    47,
+    72,
+    62
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     1,
+     47,
+     72,
+     62,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 79,
+   "halo": false,
+   "lines": "Вартова вежа",
+   "cap": 7.34047619047619,
+   "at": [
+    36.5,
+    54.5
+   ]
+  },
+  {
+   "en": "Shrine\nof\nthe Lovers",
+   "uk": "Святиня\nЗакоханих",
+   "box": [
+    127,
+    31,
+    190,
+    72
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     127,
+     31,
+     190,
+     72,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 71,
+   "halo": false,
+   "lines": "Святиня\nЗакоханих",
+   "cap": 8.0,
+   "at": [
+    158.0,
+    51.5
+   ]
+  },
+  {
+   "en": "Charnelworks",
+   "uk": "Трупарня",
+   "box": [
+    273,
+    49,
+    369,
+    69
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     273,
+     49,
+     369,
+     69,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 104,
+   "halo": false,
+   "lines": "Трупарня",
+   "cap": 12.75,
+   "at": [
+    321.0,
+    59.5
+   ]
+  },
+  {
+   "en": "Catacombs",
+   "uk": "Катакомби",
+   "box": [
+    306,
+    75,
+    370,
+    92
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     306,
+     75,
+     370,
+     92,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 72,
+   "halo": false,
+   "lines": "Катакомби",
+   "cap": 8.891752577319588,
+   "at": [
+    338.5,
+    83.0
+   ]
+  },
+  {
+   "en": "Pilgrim's\nGate",
+   "uk": "Брама\nПрочан",
+   "box": [
+    145,
+    98,
+    197,
+    128
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     145,
+     98,
+     197,
+     128,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 60,
+   "halo": false,
+   "lines": "Брама\nПрочан",
+   "cap": 10.0,
+   "at": [
+    171.0,
+    112.5
+   ]
+  },
+  {
+   "en": "Temple\nGate",
+   "uk": "Храмова\nбрама",
+   "box": [
+    231,
+    125,
+    265,
+    151
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     231,
+     125,
+     265,
+     151,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 42,
+   "halo": false,
+   "lines": "Храмова\nбрама",
+   "cap": 6.642857142857142,
+   "at": [
+    248.0,
+    137.5
+   ]
+  },
+  {
+   "en": "Temple Pathway",
+   "uk": "Храмовий шлях",
+   "box": [
+    278,
+    141,
+    370,
+    158
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     278,
+     141,
+     370,
+     158,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 100,
+   "halo": false,
+   "lines": "Храмовий шлях",
+   "cap": 8.717391304347826,
+   "at": [
+    324.0,
+    149.5
+   ]
+  },
+  {
+   "en": "Upper\nDistrict",
+   "uk": "Горішній\nрайон",
+   "box": [
+    404,
+    108,
+    464,
+    142
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     404,
+     108,
+     464,
+     142,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 68,
+   "halo": false,
+   "lines": "Горішній\nрайон",
+   "cap": 10.25,
+   "at": [
+    434.0,
+    125.0
+   ]
+  },
+  {
+   "en": "Ancestors'\nFane",
+   "uk": "Святилище\nПредків",
+   "box": [
+    286,
+    176,
+    363,
+    214
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     286,
+     176,
+     363,
+     214,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 85,
+   "halo": false,
+   "lines": "Святилище\nПредків",
+   "cap": 10.166666666666666,
+   "at": [
+    325.0,
+    195.0
+   ]
+  },
+  {
+   "en": "Sinner's\nGate",
+   "uk": "Брама\nГрішників",
+   "box": [
+    452,
+    200,
+    501,
+    231
+   ],
+   "parts": [],
+   "wipe": [
+    [
+     452,
+     200,
+     501,
+     231,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 57,
+   "halo": false,
+   "lines": "Брама\nГрішників",
+   "cap": 7.677966101694915,
+   "at": [
+    476.5,
+    215.0
+   ]
+  },
+  {
+   "en": "Waterfront",
+   "uk": "Набережна",
+   "box": [
+    203,
+    4,
+    262,
+    52
+   ],
+   "angle": 36,
+   "height": 14,
+   "parts": [],
+   "wipe": [
+    [
+     204,
+     30,
+     222,
+     52,
+     "flat"
+    ],
+    [
+     214,
+     20,
+     236,
+     42,
+     "flat"
+    ],
+    [
+     226,
+     10,
+     250,
+     32,
+     "flat"
+    ],
+    [
+     238,
+     2,
+     262,
+     22,
+     "flat"
+    ]
+   ],
+   "fixed": true,
+   "halo": false,
+   "lines": "Набережна",
+   "cap": 7.5,
+   "at": [
+    233.0,
+    28.0
    ]
   }
  ]

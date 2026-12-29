@@ -500,7 +500,8 @@ def _diffuse_rgba(img, x0, y0, x1, y1, iters=400):
     pm[..., :3] *= pm[..., 3:4] / 255.0
     edge = np.ones(pm.shape[:2], bool)
     edge[1:-1, 1:-1] = False
-    dark = edge & (sub[..., 3] >= 128)
+    # темне - непрозоре й темне за кольором (на кольоровій мапі непрозоре все)
+    dark = edge & (sub[..., 3] >= 128) & (sub[..., :3].sum(-1) < 400)
     ok = edge & ~dark
     if ok.any():
         pm[dark] = np.median(pm[ok], axis=0)
@@ -629,12 +630,15 @@ def draw(img, labels):
     r, g, b, alpha = img.split()
     alpha = erase_labels(alpha, labels)
     layer = Image.new('L', img.size, 0)
+    hlayer = Image.new('L', img.size, 0)
     for lb in labels:
         if not lb.get('uk'):
             continue
         if lb.get('arc'):
-            layer = ImageChops.lighter(layer, render_arc(lb['uk'].replace('\n', ' '),
-                                                         caps_of(lb), lb['arc'], img.size))
+            t = render_arc(lb['uk'].replace('\n', ' '), caps_of(lb), lb['arc'], img.size)
+            layer = ImageChops.lighter(layer, t)
+            if lb.get('halo', True):
+                hlayer = ImageChops.lighter(hlayer, t)
             continue
         t = render(lines_of(lb), caps_of(lb), lb.get('align', 'center'),
                    float(lb.get('angle', 0)))
@@ -647,15 +651,25 @@ def draw(img, labels):
         tmp = Image.new('L', img.size, 0)
         tmp.paste(t, place(lb, t, img.size))
         layer = ImageChops.lighter(layer, tmp)
-    # мапа розступається довкола літер, як на справжніх мапах
-    hl = halo(layer)
+        if lb.get('halo', True):
+            hlayer = ImageChops.lighter(hlayer, tmp)
+    # мапа розступається довкола літер, як на справжніх мапах (кольорова
+    # мапа - ні: там ореол показав би папір крізь фарбу)
+    hl = halo(hlayer)
     before = alpha
     alpha = ImageChops.multiply(alpha, ImageChops.invert(hl))
     alpha = drop_orphans(alpha, before, hl.filter(ImageFilter.MaxFilter(5)))
-    alpha = ImageChops.lighter(alpha, layer)
-    black = Image.new('L', img.size, 0)
-    has_ink = layer.point(lambda v: 255 if v else 0)
-    r, g, b = (Image.composite(black, ch, has_ink) for ch in (r, g, b))
+    # чорна літера з густиною c поверх мапи (колір rgb, альфа a) - звичайне
+    # накладання. На прозорому тлі це просто альфа літери; на кольоровій мапі
+    # край літери м'яко переходить у фарбу, а не стає чорною плямою.
+    import numpy as np
+    c = np.asarray(layer, dtype=float) / 255.0
+    a = np.asarray(alpha, dtype=float) / 255.0
+    out_a = c + a * (1 - c)
+    k = np.where(out_a > 0, a * (1 - c) / np.maximum(out_a, 1e-6), 0)
+    r, g, b = (Image.fromarray(np.clip(np.asarray(ch, dtype=float) * k + 0.5, 0, 255).astype('uint8'), 'L')
+               for ch in (r, g, b))
+    alpha = Image.fromarray(np.clip(out_a * 255 + 0.5, 0, 255).astype('uint8'), 'L')
     return Image.merge('RGBA', (r, g, b, alpha))
 
 
