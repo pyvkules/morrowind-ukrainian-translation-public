@@ -56,7 +56,8 @@ jobs:
         # чогось зайвого.
         # Pillow потрібен кроку мап (draw_maps.py). Без нього тут збірка
         # 26.12.2026 вийшла без PIL, і в гравців падало встановлення.
-        run: pip install pyinstaller==6.22.3 fonttools==4.69.1 pillow==11.3.0
+        # numpy і soundfile - для закадрової озвучки (змішування в гравця).
+        run: pip install pyinstaller==6.22.3 fonttools==4.69.1 pillow==11.3.0 numpy==2.2.6 soundfile==0.13.1
 
       - name: Зібрати exe
         run: python installer/make.py

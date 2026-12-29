@@ -36,6 +36,7 @@
     ukrainizer-setup.exe --uninstall      # прибрати за собою
     ukrainizer-setup.exe --dry-run        # лише показати, що зробить
     ukrainizer-setup.exe --hero female    # героїня: щоденник у жіночому роді
+    ukrainizer-setup.exe --voice dub      # озвучка: dub (дубляж), voiceover (закадровий), none
     ukrainizer-setup.exe --translate-save "<файл .omwsave>"
                                           # журнал і теми старого збереження українською
 """
@@ -1613,6 +1614,7 @@ def install_modlist(cfg):
 
 def uninstall_from(cfg):
     lines, dirs, master, mod_dir = describe(cfg)
+    install_voice(cfg, mod_dir, 'none')
     for note in rewrite_cfg(cfg, mod_dir, remove=True):
         out('  ' + note)
     for note in set_locale_everywhere(cfg, remove=True):
@@ -1673,6 +1675,7 @@ def install_to(cfg):
     # Прибираємо попередню версію: інакше файл-тінь, якого вже немає в новій
     # збірці, лишиться в теці й далі перекриватиме справжній плагін мода.
     hero = hero_choice(mod_dir)          # до прибирання: у старому config.json
+    vmode = voice_choice(mod_dir)
     if os.path.isfile(os.path.join(mod_dir, MARKER)):
         shutil.rmtree(mod_dir, ignore_errors=True)
         out('Прибрано попередню версію.')
@@ -1689,7 +1692,7 @@ def install_to(cfg):
 
     # звідси наші скрипти знають, який модліст читати
     with io.open(os.path.join(mod_dir, 'config.json'), 'w', encoding='utf-8') as f:
-        json.dump({'openmw_cfg': cfg, 'hero': hero}, f, ensure_ascii=False, indent=1)
+        json.dump({'openmw_cfg': cfg, 'hero': hero, 'voice': vmode}, f, ensure_ascii=False, indent=1)
     out('Герой: %s (щоденник у цьому роді)' % ('жінка' if hero == 'female' else 'чоловік'))
 
     out()
@@ -1747,6 +1750,8 @@ def install_to(cfg):
 
     for note in verify_cfg(cfg, mod_dir):
         out(note)
+
+    install_voice(cfg, mod_dir, vmode)
 
     short, total = modlist_drift(lines)
     if short:
@@ -1815,6 +1820,61 @@ def previous_hero(mod_dir):
         return None
 
 
+# Озвучка: none / dub / voiceover (installer/voice.py). Вікно ставить це
+# значення, консоль - прапорець --voice.
+VOICE = None
+
+
+def voice_choice(mod_dir=None):
+    if '--voice' in sys.argv:
+        v = arg('--voice', 'none').lower()
+        return {'dub': 'dub', 'дубляж': 'dub', 'voiceover': 'voiceover', 'закадровий': 'voiceover'}.get(v, 'none')
+    if VOICE:
+        return VOICE
+    try:
+        return json.load(io.open(os.path.join(mod_dir, 'config.json'), encoding='utf-8')).get('voice') or 'none'
+    except (OSError, ValueError, TypeError):
+        return 'none'
+
+
+def install_voice(cfg, mod_dir, mode):
+    """Поставити, переставити чи прибрати озвучку. Повертає 0 або 1."""
+    import voice
+    import engine
+    vdir = voice.voice_dir(cfg)
+    if mode == 'none':
+        if voice.remove(vdir):
+            out('Озвучку вилучено.')
+        write_cfg(cfg, voice.set_data_line(read_cfg(cfg), vdir, mod_dir, remove=True))
+        return 0
+    import tempfile
+    out()
+    tmp = os.path.join(tempfile.gettempdir(), 'ukrainian-voice.zip')
+    try:
+        voice.fetch(tmp, out, engine.download)
+        voice.unpack(tmp, vdir, out)
+    except Exception as e:                       # noqa: BLE001 - без озвучки гра однаково працює
+        out('Озвучку не вдалося завантажити: %s' % e)
+        out('Переклад поставлено, грати можна й без неї.')
+        return 1
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+    if mode == 'voiceover':
+        sys.path.insert(0, os.path.join(mod_dir, 'tools'))
+        import bsa
+        dirs = [d for d in all_data_dirs(cfg)
+                if os.path.normcase(os.path.abspath(d)) not in
+                (os.path.normcase(os.path.abspath(vdir)), os.path.normcase(os.path.abspath(mod_dir)))]
+        voice.make_voiceover(vdir, dirs, bsa.archives(cfg, dirs), out)
+    write_cfg(cfg, voice.set_data_line(read_cfg(cfg), vdir, mod_dir))
+    out('Озвучка: %s. Вимкнути можна в лаунчері, теку %s.'
+        % ('дубляж' if mode == 'dub' else 'закадровий переклад', voice.DIR_NAME))
+    return 0
+
+
 def translate_save(mod_dir, save):
     """Перекласти журнал і теми у збереженні, зробленому до перекладу.
 
@@ -1862,10 +1922,17 @@ def check_libs():
         from PIL import Image, DdsImagePlugin, ImageFont  # noqa: F401
     except Exception as e:                       # noqa: BLE001
         bad.append('Pillow: %s' % e)
+    try:
+        import numpy  # noqa: F401
+        import soundfile as sf
+        if 'MP3' not in sf.available_formats():
+            bad.append('soundfile: без MP3')
+    except Exception as e:                       # noqa: BLE001
+        bad.append('numpy/soundfile (закадрова озвучка): %s' % e)
     for b in bad:
         out('НЕМА  ' + b)
     if not bad:
-        out('бібліотеки на місці: fontTools, Pillow (DDS)')
+        out('бібліотеки на місці: fontTools, Pillow (DDS), numpy, soundfile (MP3)')
     return 1 if bad else 0
 
 
@@ -1923,7 +1990,7 @@ def main():
 # Аргументи, що означають «працюємо в консолі». Без жодного з них людина,
 # найпевніше, просто двічі клацнула файл — тоді відкриваємо вікно.
 CLI_FLAGS = ('--cfg', '--uninstall', '--dry-run', '--no-pause', '--console', '--check-libs',
-             '--translate-save', '--hero')
+             '--translate-save', '--hero', '--voice')
 
 
 if __name__ == '__main__':

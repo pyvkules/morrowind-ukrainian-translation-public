@@ -154,7 +154,7 @@ def main():
     # імпортів і мовчки збирає exe без бібліотеки, якої нема в цьому Python.
     # 26.12.2026 так вийшов exe без Pillow, і в гравців падало встановлення.
     missing = []
-    for mod in ('fontTools', 'PIL'):
+    for mod in ('fontTools', 'PIL', 'numpy', 'soundfile'):
         try:
             __import__(mod)
         except ImportError:
@@ -207,6 +207,10 @@ def main():
         # draw_maps теж іде через runpy; Pillow вантажить плагіни форматів
         # (DDS) на льоту, тож забираємо всі його модулі
         '--collect-submodules', 'PIL',
+        # закадрова озвучка змішується в гравця: soundfile (з бібліотекою
+        # libsndfile, що читає й пише MP3) і numpy
+        '--collect-all', 'soundfile',
+        '--hidden-import', 'numpy',
         '--noconfirm',
         os.path.join(HERE, 'install.py'),
     ]

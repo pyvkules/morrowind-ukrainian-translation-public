@@ -46,7 +46,7 @@ BUSYBG, BUSYTOP, DEADEDGE = '#3A3526', '#4A442F', '#1F2229'
 
 PAD = 28                    # бічні поля
 W = 760                     # ширина стала; змінюється тільки висота
-H_PLAIN, H_LOG = 712, 932   # без подробиць і з ними (+32: рядок «Герой»)
+H_PLAIN, H_LOG = 740, 960   # без подробиць і з ними (+60: рядки «Герой» і «Озвучка»)
 
 TR, ENGINE, MODS = 'tr', 'engine', 'mods'
 
@@ -246,6 +246,28 @@ class App:
             '«я знайшла». Репліки інших персонажів зважають на стать самі. '
             'Змінити можна, поставивши переклад ще раз.', self)
 
+        # Озвучка: окремий пакет, на вибір (installer/voice.py).
+        voice_row = tk.Frame(box, bg=BG)
+        voice_row.pack(fill='x', pady=(10, 0))
+        voice_lbl = tk.Label(voice_row, text='Озвучка', bg=BG, fg=LABEL, font=self.f_label)
+        voice_lbl.pack(side='left')
+        try:
+            prevv = install.voice_choice(install.describe(self.cfg())[3]) if self.cfg() else 'none'
+        except Exception:                       # noqa: BLE001
+            prevv = 'none'
+        install.VOICE = prevv
+        self.voice_opts = {}
+        for key, txt in (('voiceover', 'закадровий'), ('dub', 'дубляж'), ('none', 'без')):
+            l = tk.Label(voice_row, text=txt, bg=BG, font=self.f_small, cursor='hand2')
+            l.pack(side='right', padx=(12, 0))
+            l.bind('<Button-1>', lambda e, k=key: self.set_voice(k))
+            self.voice_opts[key] = l
+        self.set_voice(install.VOICE)
+        Tip([voice_row, voice_lbl] + list(self.voice_opts.values()),
+            'Українські голоси, синтезовані з дикторів, що дали згоду. Дубляж '
+            'замінює голос актора, закадровий лишає його тихо під перекладом. '
+            'Близько 250 МБ. Вимкнути можна в лаунчері.', self)
+
         self.label = tk.Label(box, text='Кроки', bg=BG, fg=LABEL,
                               font=self.f_label, anchor='w')
         self.label.pack(fill='x', pady=(20, 10))
@@ -276,6 +298,11 @@ class App:
                            state='disabled', padx=12, pady=10,
                            highlightthickness=1, highlightbackground=SOFT)
         self.log.pack(fill='both', expand=True)
+
+    def set_voice(self, key):
+        install.VOICE = key
+        for k, l in self.voice_opts.items():
+            l.configure(fg=GOLD if k == key else MUTED)
 
     def set_hero(self, key):
         install.HERO = key

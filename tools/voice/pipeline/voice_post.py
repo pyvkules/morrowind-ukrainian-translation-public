@@ -25,6 +25,9 @@
     python voice_post.py profile <S> <тека пакета> <профілі.json>
     python voice_post.py calibrate <S> <тека пакета> <профілі.json>
     python voice_post.py apply <профілі.json> <раса|стать> <вхід.wav|mp3> <вихід.wav>
+    python voice_post.py pack <профілі.json> <сирий пакет> <готовий пакет>
+      (весь пакет; раса й стать - з log.*.jsonl генерації; продовжує з місця
+      зупинки; сирий пакет лишається, щоб можна було обробити інакше)
 """
 import json, os, random, sys
 import numpy as np
@@ -212,7 +215,35 @@ def apply(prof, voice, x):
     return x
 
 
+def pack(prof_path, src, dst):
+    import glob, time
+    import soundfile as sf
+    prof = json.load(open(prof_path, encoding='utf-8'))
+    rows = {}
+    for p in glob.glob(os.path.join(src, 'log.*.jsonl')):
+        for l in open(p, encoding='utf-8'):
+            r = json.loads(l); rows[r['file']] = r
+    t0 = time.time(); done = 0
+    for f, r in rows.items():
+        out = os.path.join(dst, f)
+        if os.path.exists(out):
+            continue
+        inp = os.path.join(src, f)
+        if not os.path.isfile(inp):
+            continue
+        x = apply(prof, '%s|%d' % (r['race'], r['sex']), load(inp))
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        tmp = out + '.part'
+        sf.write(tmp, np.clip(x, -1, 1).astype(np.float32), FS, format='MP3', subtype='MPEG_LAYER_III')
+        os.replace(tmp, out); done += 1
+        if done % 200 == 0:
+            print('%d/%d  %.2f с/файл' % (done, len(rows), (time.time() - t0) / done), flush=True)
+    print('готово', done, flush=True)
+
+
 def main():
+    if sys.argv[1] == 'pack':
+        pack(*sys.argv[2:5]); return
     if sys.argv[1] == 'profile':
         profile(*sys.argv[2:5])
     elif sys.argv[1] == 'calibrate':
