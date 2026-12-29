@@ -1,0 +1,193 @@
+# -*- coding: utf-8 -*-
+"""Виправлення того, що conform.py знайшов систематично, - по кожній репліці.
+
+Звірка показала три вади, однакові для всього пакета (29.12.2026):
+  * інтонація пласкіша за оригінал (діапазон висоти в середньому на 1.9
+    півтона вужчий, у данмерів і каджитів на 3-4);
+  * тембр темніший (спектральний центроїд на ~18% нижчий);
+  * довгі паузи частіші, ніж у дубляжах.
+Для кожної репліки є заміри і її оригіналу (voice_table.json, поле m), і
+нашого готового запису (conform_m.jsonl), тож поправку рахуємо для кожної
+окремо, а не середню по голосу:
+  * паузи: якщо сумарна пауза довша за оригінальну більш як на PAUSE_SLACK,
+    кожну паузу стискаємо пропорційно, не коротше MIN_PAUSE;
+  * інтонація: діапазон висоти розтягуємо до оригінального (множник у
+    межах RNG_MIN..RNG_MAX), PSOLA Praat («Change gender» з незмінними
+    формантами: висота міняється, тембр і голос диктора - ні);
+  * тембр: спектральний нахил між TILT_LO і TILT_HI, підібраний так, щоб
+    центроїд наблизився до оригінального на TILT_SHARE різниці.
+Обробляємо сирий пакет тим самим voice_post.apply і зверху ці поправки, тож
+MP3 не перекодовується двічі.
+
+Запобіжник: PSOLA й сильний нахил можуть додати призвук. Тому SQUIM міряє
+файл до поправок і після; якщо чистота впала більш як на MOS_DROP, знімаємо
+розтяг інтонації, тоді нахил (проба на 60 файлах: без запобіжника 6 файлів
+втрачали понад 0.3).
+
+    python conform_fix.py <S> <сирий пакет> <старий готовий> <новий готовий> [--limit N]
+"""
+import glob, json, math, os, sys, time
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import voice_post as vp
+
+FS = vp.FS
+PAUSE_SLACK, MIN_PAUSE = 0.15, 0.12
+RNG_MIN, RNG_MAX, RNG_DEAD = 0.85, 1.35, 2.0    # півтонів різниці, менше - не чіпаємо
+TILT_LO, TILT_HI, TILT_SHARE, TILT_MAX = 500.0, 6000.0, 0.8, 2.5   # Гц, частка, дБ/октаву
+MOS_DROP = 0.2      # поправка, що псує чистоту SQUIM більше за це, відкочується
+
+
+def factors(orig, ours):
+    f = {}
+    if ours.get('pause_total') and orig.get('pause_total') is not None:
+        if ours['pause_total'] > orig['pause_total'] + PAUSE_SLACK:
+            f['pause'] = max(0.2, (orig['pause_total'] + PAUSE_SLACK) / ours['pause_total'])
+    if ours.get('rng') and orig.get('rng') and abs(orig['rng'] - ours['rng']) > RNG_DEAD:
+        f['rng'] = float(np.clip(orig['rng'] / max(ours['rng'], 1.0), RNG_MIN, RNG_MAX))
+    if ours.get('cent') and orig.get('cent'):
+        r = math.log(orig['cent'] / ours['cent']) * TILT_SHARE
+        if abs(r) > 0.05:
+            f['bright'] = float(np.clip(r, -0.3, 0.45))
+    return f
+
+
+def squeeze_pauses(x, ratio):
+    out, last = [], 0
+    for s, e in vp.pauses(x):
+        L = e - s; keep = max(int(MIN_PAUSE * FS), int(L * ratio))
+        if keep >= L:
+            continue
+        cut = (L - keep) // 2
+        out.append(x[last:s + cut]); last = e - (L - keep - cut)
+    out.append(x[last:])
+    return np.concatenate(out)
+
+
+def widen_pitch(x, k, f0):
+    import parselmouth
+    from parselmouth.praat import call
+    lo, hi = (60, 300) if f0 < 170 else (100, 500)
+    snd = parselmouth.Sound(x, FS)
+    y = call(snd, 'Change gender', lo, hi, 1.0, 0.0, k, 1.0)
+    y = np.asarray(y.values[0], dtype=np.float64)
+    n = len(x)
+    return y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
+
+
+def centroid(x):
+    X = np.abs(np.fft.rfft(x)); f = np.fft.rfftfreq(len(x), 1 / FS)
+    m = (f > 80) & (f < 8000)
+    return float((X[m] * f[m]).sum() / (X[m].sum() + 1e-12))
+
+
+def tilt(x, db_oct):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / FS)
+    oc = np.log2(np.clip(f, TILT_LO, TILT_HI) / TILT_LO)
+    oc -= np.log2(1000.0 / TILT_LO)                 # 1 кГц лишається на місці
+    return np.fft.irfft(X * 10 ** (db_oct * oc / 20), n=len(x))
+
+
+def brighten(x, r):
+    """Нахил, з яким центроїд зсувається на exp(r): пошук поділом навпіл."""
+    c0 = centroid(x); want = c0 * math.exp(r)
+    lo, hi = (0.0, TILT_MAX) if r > 0 else (-TILT_MAX, 0.0)
+    for _ in range(12):
+        mid = (lo + hi) / 2; c = centroid(tilt(x, mid))
+        if (c < want) == (r > 0):
+            lo = mid
+        else:
+            hi = mid
+    return tilt(x, (lo + hi) / 2), (lo + hi) / 2
+
+
+_SQ = None
+
+
+def mos(x):
+    """Чистота SQUIM (1..4.5) для сигналу на FS."""
+    global _SQ
+    import torch, torchaudio
+    if len(x) < FS * 0.2:
+        return None
+    if _SQ is None:
+        torch.set_grad_enabled(False)
+        _SQ = torchaudio.pipelines.SQUIM_OBJECTIVE.get_model()
+    y = torchaudio.functional.resample(torch.from_numpy(x.astype(np.float32)).unsqueeze(0), FS, 16000)
+    return round(float(_SQ(y)[1]), 2)
+
+
+def correct(x, fx, ours):
+    done = {}
+    if 'pause' in fx:
+        x = squeeze_pauses(x, fx['pause']); done['pause'] = round(fx['pause'], 2)
+    if 'rng' in fx and ours.get('f0'):
+        try:
+            x = widen_pitch(x, fx['rng'], ours['f0']); done['rng'] = round(fx['rng'], 2)
+        except Exception as ex:                          # noqa: BLE001 - лишаємо без розтягу
+            done['rng_err'] = str(ex)[:60]
+    if 'bright' in fx:
+        x, db = brighten(x, fx['bright']); done['tilt_db_oct'] = round(db, 2)
+    return x, done
+
+
+def main():
+    S, raw, old, dst = sys.argv[1:5]
+    limit = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else None
+    import soundfile as sf
+    prof = json.load(open(os.path.join(S, 'post_profiles.json'), encoding='utf-8'))
+    T = {t['file']: t for t in json.load(open(os.path.join(S, 'voice_table.json'), encoding='utf-8'))}
+    M = {}
+    for l in open(os.path.join(S, 'conform_m.jsonl'), encoding='utf-8'):
+        r = json.loads(l); M[r['file']] = r['m']
+    rows = {}
+    for p in glob.glob(os.path.join(raw, 'log.*.jsonl')):
+        for l in open(p, encoding='utf-8'):
+            r = json.loads(l); rows[r['file']] = r
+    logp = os.path.join(dst, 'fix.jsonl')
+    os.makedirs(dst, exist_ok=True)
+    log = open(logp, 'a', encoding='utf-8')
+    t0 = time.time(); done = 0
+    files = sorted(set(rows) | {os.path.relpath(p, old).replace('\\', '/')
+                                for p in glob.glob(os.path.join(old, 'sound', '**', '*.mp3'), recursive=True)})
+    for f in files:
+        out = os.path.join(dst, f)
+        if os.path.exists(out):
+            continue
+        r, t, ours = rows.get(f), T.get(f), M.get(f)
+        inp = os.path.join(raw, f)
+        if not (r and t and ours and os.path.isfile(inp) and t.get('m')):
+            # не з генерації (вигук з оригіналу) чи без замірів - як було
+            src = os.path.join(old, f)
+            if os.path.isfile(src):
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                import shutil
+                shutil.copyfile(src, out)
+            continue
+        base = vp.apply(prof, '%s|%d' % (r['race'], r['sex']), vp.load(inp))
+        fx = factors(t['m'], ours)
+        m0 = mos(base)
+        for keep in (('pause', 'rng', 'bright'), ('pause', 'bright'), ('pause',)):
+            x, done_fx = correct(base, {k: v for k, v in fx.items() if k in keep}, ours)
+            m1 = mos(x)
+            if m0 is None or m1 is None or m1 >= m0 - MOS_DROP:
+                break
+        done_fx['mos'] = [m0, m1]
+        pk = np.max(np.abs(x))
+        if pk > 0.97:
+            x *= 0.97 / pk
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        tmp = out + '.part'
+        sf.write(tmp, np.clip(x, -1, 1).astype(np.float32), FS, format='MP3', subtype='MPEG_LAYER_III')
+        os.replace(tmp, out); done += 1
+        log.write(json.dumps(dict(file=f, **done_fx)) + '\n'); log.flush()
+        if done % 100 == 0:
+            print('%d  %.2f с/файл' % (done, (time.time() - t0) / done), flush=True)
+        if limit and done >= limit:
+            break
+    print('готово', done, flush=True)
+
+
+if __name__ == '__main__':
+    main()
