@@ -113,13 +113,31 @@ def _next_word(toks, k):
     return None, True
 
 
-def feminine(text):
-    """Жіночий варіант тексту або None, якщо змінювати нічого."""
+QUOTE = re.compile(r'("[^"]*"|“[^”]*”|«[^»]*»)')
+
+
+def feminine(text, subject='ти'):
+    """Як _feminine, але для «я» оминає пряму мову в лапках: у журналі
+    «я» в цитаті - це співрозмовник, а не героїня."""
+    if subject != 'я':
+        return _feminine(text, subject)
+    parts = QUOTE.split(text)
+    out = [p if QUOTE.fullmatch(p) else (_feminine(p, subject) or p) for p in parts]
+    res = ''.join(out)
+    return res if res != text else None
+
+
+def _feminine(text, subject='ти'):
+    """Жіночий варіант тексту або None, якщо змінювати нічого.
+
+    subject - займенник, з яким узгоджуємо форми: «ти» для реплік, звернутих
+    до героя, «я» для журналу, який герой пише сам.
+    """
     toks = TOK.findall(text)
     out = list(toks); changed = False
     i = 0
     while i < len(toks):
-        if toks[i].lower() != 'ти':
+        if toks[i].lower() != subject:
             i += 1; continue
         j = i + 1; state = 'start'               # start -> verb -> conj -> verb ...
         while j < len(toks):
@@ -137,8 +155,10 @@ def feminine(text):
             f = past_fem(s)
             if state in ('start', 'conj') and f:
                 out[j] = f; changed = True; state = 'verb'
-            elif state == 'verb' and lw in CONJ:
+            elif state in ('verb', 'obj') and lw in CONJ:
                 state = 'conj'
+            elif state == 'verb' or (state == 'obj' and not f):
+                state = 'obj'                       # додатки: «знайшов меч у печері й віддав»
             elif state == 'start' and lw in FILLER:
                 pass
             elif state == 'start':
