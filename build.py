@@ -43,6 +43,9 @@ STEPS = [
     ('plugins', ['tools/patch_plugins.py', '--apply'], 'carry the translation into every other plugin'),
     ('names', ['tools/patch_names.py', '--apply'], 'translate item, NPC and creature names'),
     ('topics', ['tools/topics/rename_topics.py', '--apply'], 'rename dialogue topics and fix AddTopic'),
+    # Жіночі копії реплік, звернутих до героя в чоловічому роді, з умовою PC Sex = 1.
+    # Після тем (назви вже українські) і до посилань (щоб копії теж їх мали).
+    ('gender', ['tools/patch_gender.py', '--apply'], 'feminine variants of lines addressed to the hero'),
     ('gmst', ['tools/gmst/patch_gmst.py', '--apply'], 'translated interface strings'),
     # Субтитри Say і віконця MessageBox живуть у джерелі скриптів, а не в INFO, тож їх не
     # бачить ні rebuild_esm, ні patch_plugins. Має йти після них: читає вже

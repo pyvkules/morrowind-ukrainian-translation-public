@@ -141,7 +141,21 @@ for c in contents:
         continue
     orig = list(records(open(op, 'rb').read()))
     ours = list(records(open(wp, 'rb').read()))
-    if len(orig) != len(ours):        # різна структура — звіряти нема з чим
+    # Англійський текст репліки - за її INAM, а не за номером запису: крок
+    # patch_gender додає жіночі копії (INAM + "F"), і номери зсуваються.
+    # Копія бере англійський текст свого оригіналу.
+    en_by_id = {}
+    for tag0, _hr0, body0 in orig:
+        if tag0 == b'INFO':
+            i0 = t0 = None
+            for st, sd in subrecs(body0):
+                if st == b'INAM':
+                    i0 = sd.split(b'\0')[0]
+                elif st == b'NAME':
+                    t0 = sd.split(b'\0')[0].decode('cp1251', 'replace')
+            if i0 is not None and t0:
+                en_by_id[i0] = t0
+    if not en_by_id:
         continue
 
     out = bytearray()
@@ -157,11 +171,8 @@ for c in contents:
                     typ = sd[0]
             cur_topic = nm if typ == 0 else None
         elif tag == b'INFO' and EN_RE is not None:
-            en_text = ''
-            for st, sd in subrecs(orig[idx][2]):
-                if st == b'NAME':
-                    en_text = sd.split(b'\0')[0].decode('cp1251', 'replace')
-                    break
+            my_id = next((sd.split(b'\0')[0] for st, sd in subrecs(body) if st == b'INAM'), b'')
+            en_text = en_by_id.get(my_id) or (en_by_id.get(my_id[:-1], '') if my_id.endswith(b'F') else '')
             if en_text:
                 referenced = {en2uk[m.group(1).lower()] for m in EN_RE.finditer(en_text)
                               if m.group(1).lower() in en2uk}

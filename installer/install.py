@@ -96,6 +96,7 @@ STEPS = [
     ('плагіни', 'tools/patch_plugins.py',         ['--apply']),
     ('назви',   'tools/patch_names.py',           ['--apply']),
     ('теми',    'tools/topics/rename_topics.py',  ['--apply']),
+    ('рід',     'tools/patch_gender.py',          ['--apply']),
     ('інтерфейс', 'tools/gmst/patch_gmst.py',     ['--apply']),
     ('написи',  'tools/patch_scripts.py',         ['--apply']),
     ('lua',     'tools/patch_lua.py',             ['--apply']),
