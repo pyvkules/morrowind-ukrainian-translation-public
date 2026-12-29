@@ -41,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'dialogue'))
 import paths  # noqa: E402
-from feminine import feminine  # noqa: E402
+from feminine import feminine, feminine_line  # noqa: E402
 
 MODROOT = paths.MOD_ROOT
 APPLY = '--apply' in sys.argv
@@ -162,7 +162,7 @@ def process(data, stats):
             inam = zs(f.get(b'INAM', b''))
             text = zs(f.get(b'NAME', b'')).decode('cp1251', 'replace')
             if inam and not inam.endswith(SUFFIX.encode()) and text:
-                fem = feminine(text)
+                fem = feminine_line(text)
                 new_id = inam + SUFFIX.encode()
                 if fem and new_id not in ids:
                     try:
