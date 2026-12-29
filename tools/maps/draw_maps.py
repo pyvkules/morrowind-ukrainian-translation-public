@@ -474,11 +474,35 @@ def erase_labels(alpha, labels):
         polys.extend([(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in extra)
         longs.extend([long_run(lb)] * (len(extra) + ('parts' not in lb)))
     alpha = erase(alpha, polys, longs)
-    wipes = [r for lb in labels for r in lb.get('wipe', [])]
-    if wipes:
-        d = ImageDraw.Draw(alpha)
-        for x0, y0, x1, y1 in wipes:
-            d.rectangle([x0, y0, x1, y1], fill=0)
+    for r in [r for lb in labels for r in lb.get('wipe', [])]:
+        alpha = wipe(alpha, r)
+    return alpha
+
+
+def wipe(alpha, rect):
+    """Стерти рамку цілком, а тло (м'яку тінь довкола будинків) відновити.
+
+    Для літер, злиплих із будинком: `erase` їх береже як лінію. Кожен стовпчик
+    рамки заливаємо від значення над рамкою до значення під нею, щоб тінь
+    лишилась; якщо краї дуже різні (там край будинку), - світлішим із них,
+    щоб будинок не тягнувся смугою.
+    """
+    x0, y0, x1, y1 = rect
+    w, h = alpha.size
+    px = alpha.load()
+    ya, yb = max(y0 - 1, 0), min(y1 + 1, h - 1)
+    dark = 128
+    edge = [px[x, y] for x in range(x0, x1 + 1) for y in (ya, yb) if px[x, y] < dark]
+    fall = int(sum(edge) / len(edge)) if edge else 0
+    for x in range(max(x0, 0), min(x1 + 1, w)):
+        top, bot = px[x, ya], px[x, yb]
+        top = top if top < dark else fall
+        bot = bot if bot < dark else fall
+        if abs(top - bot) > 48:
+            top = bot = min(top, bot)
+        for y in range(max(y0, 0), min(y1 + 1, h)):
+            t = (y - ya) / float(yb - ya)
+            px[x, y] = int(round(top + (bot - top) * t))
     return alpha
 
 

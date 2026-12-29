@@ -7,7 +7,8 @@
   "bookart/tr/narsis_district_map.dds": "book",
   "bookart/tr/narsis_city_map_00.dds": "book",
   "bookart/tr/narsis_city_map_01.dds": "book",
-  "bookart/tr/oldebonheart_region_map.dds": "book"
+  "bookart/tr/oldebonheart_region_map.dds": "book",
+  "bookart/tr/oldebonheart_city_map.dds": "book"
  },
  "bookart/tr/firewatch_city_map.dds": [
   {
@@ -5466,6 +5467,971 @@
    "at": [
     431.0,
     974.5
+   ]
+  }
+ ],
+ "bookart/tr/oldebonheart_city_map.dds": [
+  {
+   "en": "8. Hamal's Redguard Goods",
+   "uk": "8. Хамал: редгардський крам",
+   "box": [
+    2,
+    -1,
+    284,
+    17
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "8. Хамал: редгардський крам",
+   "cap": 12.323232323232324,
+   "at": [
+    111.5,
+    12.5
+   ]
+  },
+  {
+   "en": "9. Imeric Geordaine: Tailor",
+   "uk": "9. Імерік Геордейн: кравецтво",
+   "box": [
+    2,
+    23,
+    284,
+    41
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "9. Імерік Геордейн: кравецтво",
+   "cap": 12.323232323232324,
+   "at": [
+    119.5,
+    31.5
+   ]
+  },
+  {
+   "en": "10. Iela Free-Bear's Exotic Weapons",
+   "uk": "10. Іела Вільна-Ведмедиця: зброя",
+   "box": [
+    2,
+    47,
+    284,
+    65
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "10. Іела Вільна-Ведмедиця: зброя",
+   "cap": 11.823232323232324,
+   "at": [
+    126.0,
+    56.0
+   ]
+  },
+  {
+   "en": "11. Legion Boarding House",
+   "uk": "11. Пансіон Легіону",
+   "box": [
+    2,
+    71,
+    284,
+    89
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "11. Пансіон Легіону",
+   "cap": 12.323232323232324,
+   "at": [
+    79.0,
+    79.5
+   ]
+  },
+  {
+   "en": "12. The Mother Alessia Bakery",
+   "uk": "12. Пекарня “Мати Алессія”",
+   "box": [
+    2,
+    95,
+    284,
+    113
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "12. Пекарня “Мати Алессія”",
+   "cap": 12.323232323232324,
+   "at": [
+    111.5,
+    103.5
+   ]
+  },
+  {
+   "en": "13. Marsh & Ellerian: Barristers",
+   "uk": "13. Марш і Еллеріан: правники",
+   "box": [
+    2,
+    119,
+    284,
+    137
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "13. Марш і Еллеріан: правники",
+   "cap": 12.323232323232324,
+   "at": [
+    124.0,
+    127.5
+   ]
+  },
+  {
+   "en": "14. Anjzhirra's Rare Goods",
+   "uk": "14. Анджжірра: рідкісний крам",
+   "box": [
+    2,
+    143,
+    284,
+    161
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "14. Анджжірра: рідкісний крам",
+   "cap": 12.323232323232324,
+   "at": [
+    119.5,
+    151.5
+   ]
+  },
+  {
+   "en": "15. Narusya's Fine Potions",
+   "uk": "15. Нарусья: добірні зілля",
+   "box": [
+    2,
+    167,
+    284,
+    185
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "15. Нарусья: добірні зілля",
+   "cap": 12.323232323232324,
+   "at": [
+    103.5,
+    175.5
+   ]
+  },
+  {
+   "en": "16. Neel Gymont's Fine Art",
+   "uk": "16. Ніл Гаймонт: мистецтво",
+   "box": [
+    2,
+    191,
+    284,
+    209
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "16. Ніл Гаймонт: мистецтво",
+   "cap": 12.323232323232324,
+   "at": [
+    116.5,
+    199.5
+   ]
+  },
+  {
+   "en": "17. Guild of Mages",
+   "uk": "17. Гільдія магів",
+   "box": [
+    2,
+    215,
+    284,
+    233
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "17. Гільдія магів",
+   "cap": 12.323232323232324,
+   "at": [
+    66.5,
+    223.5
+   ]
+  },
+  {
+   "en": "18. Orto Rumaria: Outfitter",
+   "uk": "18. Орто Румарія: спорядження",
+   "box": [
+    2,
+    239,
+    284,
+    257
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "18. Орто Румарія: спорядження",
+   "cap": 11.823232323232324,
+   "at": [
+    120.5,
+    248.0
+   ]
+  },
+  {
+   "en": "19. The Empress Katariah Inn",
+   "uk": "19. “Імператриця Катарія”",
+   "box": [
+    2,
+    263,
+    284,
+    281
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "19. “Імператриця Катарія”",
+   "cap": 11.823232323232324,
+   "at": [
+    103.5,
+    272.0
+   ]
+  },
+  {
+   "en": "20. The Salty Futtocks Inn",
+   "uk": "20. “Солоні футокси”",
+   "box": [
+    2,
+    287,
+    284,
+    305
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "20. “Солоні футокси”",
+   "cap": 12.323232323232324,
+   "at": [
+    85.5,
+    295.5
+   ]
+  },
+  {
+   "en": "21. Gul-Ei's Pantry",
+   "uk": "21. Комора Гул-Еї",
+   "box": [
+    2,
+    311,
+    284,
+    329
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "21. Комора Гул-Еї",
+   "cap": 12.323232323232324,
+   "at": [
+    74.5,
+    319.5
+   ]
+  },
+  {
+   "en": "22. Harbor Offices",
+   "uk": "22. Портова контора",
+   "box": [
+    2,
+    335,
+    284,
+    353
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "22. Портова контора",
+   "cap": 12.323232323232324,
+   "at": [
+    86.5,
+    343.5
+   ]
+  },
+  {
+   "en": "23. Imperial Navy Command Post",
+   "uk": "23. Штаб імперського флоту",
+   "box": [
+    2,
+    359,
+    284,
+    377
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 282,
+   "lines": "23. Штаб імперського флоту",
+   "cap": 12.323232323232324,
+   "at": [
+    116.5,
+    367.5
+   ]
+  },
+  {
+   "en": "24. Arnulf: Smith",
+   "uk": "24. Арнульф: коваль",
+   "box": [
+    52,
+    383,
+    284,
+    401
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 232,
+   "lines": "24. Арнульф: коваль",
+   "cap": 12.323232323232324,
+   "at": [
+    131.0,
+    391.5
+   ]
+  },
+  {
+   "en": "25. The Fetcher's Pawn",
+   "uk": "25. Застава Фетчера",
+   "box": [
+    72,
+    407,
+    470,
+    425
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 398,
+   "lines": "25. Застава Фетчера",
+   "cap": 12.323232323232324,
+   "at": [
+    157.0,
+    415.5
+   ]
+  },
+  {
+   "en": "26. Eulix Festius: Brickmason",
+   "uk": "26. Еулікс Фестій: муляр",
+   "box": [
+    94,
+    431,
+    480,
+    449
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 386,
+   "lines": "26. Еулікс Фестій: муляр",
+   "cap": 12.323232323232324,
+   "at": [
+    195.5,
+    439.5
+   ]
+  },
+  {
+   "en": "27. Nirungaer: Woodworker",
+   "uk": "27. Нірунгаер: столярство",
+   "box": [
+    292,
+    2,
+    526,
+    20
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 234,
+   "lines": "27. Нірунгаер: столярство",
+   "cap": 12.323232323232324,
+   "at": [
+    397.0,
+    12.5
+   ]
+  },
+  {
+   "en": "28. Wayrian's Mystical Emporium",
+   "uk": "28. Вейріан: містичний крам",
+   "box": [
+    292,
+    26,
+    560,
+    44
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 268,
+   "lines": "28. Вейріан: містичний крам",
+   "cap": 12.323232323232324,
+   "at": [
+    403.5,
+    35.5
+   ]
+  },
+  {
+   "en": "29. Yuaile Phyroc: Enchanter",
+   "uk": "29. Юайле Фірок: зачарування",
+   "box": [
+    292,
+    50,
+    600,
+    68
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 308,
+   "lines": "29. Юайле Фірок: зачарування",
+   "cap": 12.323232323232324,
+   "at": [
+    410.5,
+    59.5
+   ]
+  },
+  {
+   "en": "30. Zhinjirra's Weavery",
+   "uk": "30. Жінджірра: ткацтво",
+   "box": [
+    292,
+    74,
+    600,
+    92
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 308,
+   "lines": "30. Жінджірра: ткацтво",
+   "cap": 12.323232323232324,
+   "at": [
+    386.5,
+    83.5
+   ]
+  },
+  {
+   "en": "31. Unaarie's Elixirs",
+   "uk": "31. Унаарі: еліксири",
+   "box": [
+    292,
+    98,
+    600,
+    116
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 308,
+   "lines": "31. Унаарі: еліксири",
+   "cap": 12.323232323232324,
+   "at": [
+    368.5,
+    107.5
+   ]
+  },
+  {
+   "en": "32. The Ebonheart Bellman Office",
+   "uk": "32. Редакція “Дзвонаря”",
+   "box": [
+    292,
+    122,
+    600,
+    140
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 308,
+   "lines": "32. Редакція “Дзвонаря”",
+   "cap": 12.323232323232324,
+   "at": [
+    384.0,
+    131.5
+   ]
+  },
+  {
+   "en": "33. Kassad: Herbalist",
+   "uk": "33. Кассад: цілющі трави",
+   "box": [
+    292,
+    146,
+    600,
+    164
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 308,
+   "lines": "33. Кассад: цілющі трави",
+   "cap": 12.323232323232324,
+   "at": [
+    392.5,
+    155.5
+   ]
+  },
+  {
+   "en": "34. Emaroq Harquart's Baked Goods",
+   "uk": "34. Емарок Харкварт: випічка",
+   "box": [
+    292,
+    170,
+    600,
+    188
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 308,
+   "lines": "34. Емарок Харкварт: випічка",
+   "cap": 12.323232323232324,
+   "at": [
+    408.5,
+    179.5
+   ]
+  },
+  {
+   "en": "35. Voatrix Xania: Potter",
+   "uk": "35. Воатрікс Ксанія: кераміка",
+   "box": [
+    292,
+    194,
+    600,
+    212
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 308,
+   "lines": "35. Воатрікс Ксанія: кераміка",
+   "cap": 12.323232323232324,
+   "at": [
+    408.5,
+    203.5
+   ]
+  },
+  {
+   "en": "36. Yessu Zeddashpalit: Armorer",
+   "uk": "36. Єссу Зеддашпаліт: обладунки",
+   "box": [
+    292,
+    218,
+    565,
+    236
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 273,
+   "lines": "36. Єссу Зеддашпаліт: обладунки",
+   "cap": 12.323232323232324,
+   "at": [
+    423.0,
+    227.5
+   ]
+  },
+  {
+   "en": "37. The Perfect Quarrel Fletcher",
+   "uk": "37. “Досконалий болт”: стріли",
+   "box": [
+    292,
+    242,
+    550,
+    260
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 258,
+   "lines": "37. “Досконалий болт”: стріли",
+   "cap": 12.323232323232324,
+   "at": [
+    412.5,
+    251.5
+   ]
+  },
+  {
+   "en": "38. Hostel of Stendarr's Mercy",
+   "uk": "38. Притулок Стендарра",
+   "box": [
+    292,
+    266,
+    540,
+    284
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 248,
+   "lines": "38. Притулок Стендарра",
+   "cap": 12.323232323232324,
+   "at": [
+    390.5,
+    275.5
+   ]
+  },
+  {
+   "en": "39. Tail Tales Bookstore",
+   "uk": "39. Книгарня “Хвостаті байки”",
+   "box": [
+    292,
+    290,
+    532,
+    308
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "39. Книгарня “Хвостаті байки”",
+   "cap": 11.823232323232324,
+   "at": [
+    408.0,
+    299.0
+   ]
+  },
+  {
+   "en": "40. Eurilon: Weaponsmith",
+   "uk": "40. Еурілон: зброя",
+   "box": [
+    292,
+    314,
+    522,
+    332
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 230,
+   "lines": "40. Еурілон: зброя",
+   "cap": 12.323232323232324,
+   "at": [
+    364.0,
+    323.5
+   ]
+  },
+  {
+   "en": "41. Emercius' Quality Wares",
+   "uk": "41. Емерцій: добрий крам",
+   "box": [
+    292,
+    338,
+    518,
+    356
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 226,
+   "lines": "41. Емерцій: добрий крам",
+   "cap": 12.323232323232324,
+   "at": [
+    390.5,
+    347.5
+   ]
+  },
+  {
+   "en": "42. Yaguz gro-Dhaluk: Clothier",
+   "uk": "42. Ягуз ґро-Далук: одяг",
+   "box": [
+    292,
+    362,
+    532,
+    380
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 240,
+   "lines": "42. Ягуз ґро-Далук: одяг",
+   "cap": 12.323232323232324,
+   "at": [
+    389.5,
+    371.5
+   ]
+  },
+  {
+   "en": "43. The Moth and Tiger Inn",
+   "uk": "43. “Міль і тигр”",
+   "box": [
+    292,
+    386,
+    512,
+    404
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 220,
+   "lines": "43. “Міль і тигр”",
+   "cap": 12.323232323232324,
+   "at": [
+    360.5,
+    395.5
+   ]
+  },
+  {
+   "en": "1. Customs Office",
+   "uk": "1. Митниця",
+   "box": [
+    2,
+    860,
+    142,
+    878
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 140,
+   "lines": "1. Митниця",
+   "cap": 12.323232323232324,
+   "at": [
+    47.0,
+    869.5
+   ]
+  },
+  {
+   "en": "2. Guard Command Post",
+   "uk": "2. Штаб варти",
+   "box": [
+    2,
+    884,
+    224,
+    902
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 222,
+   "lines": "2. Штаб варти",
+   "cap": 12.323232323232324,
+   "at": [
+    62.0,
+    893.5
+   ]
+  },
+  {
+   "en": "3. Grand Chapel of Talos",
+   "uk": "3. Велика капела Талоса",
+   "box": [
+    2,
+    908,
+    224,
+    926
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 222,
+   "lines": "3. Велика капела Талоса",
+   "cap": 12.323232323232324,
+   "at": [
+    98.0,
+    917.5
+   ]
+  },
+  {
+   "en": "4. Guild of Fighters",
+   "uk": "4. Гільдія бійців",
+   "box": [
+    2,
+    932,
+    238,
+    950
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 236,
+   "lines": "4. Гільдія бійців",
+   "cap": 12.323232323232324,
+   "at": [
+    65.5,
+    941.5
+   ]
+  },
+  {
+   "en": "5. Biricca Private Bank",
+   "uk": "5. Приватний банк Брірікка",
+   "box": [
+    2,
+    956,
+    450,
+    974
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 448,
+   "lines": "5. Приватний банк Брірікка",
+   "cap": 11.823232323232324,
+   "at": [
+    107.5,
+    965.0
+   ]
+  },
+  {
+   "en": "6. Imperial Archaeological Society",
+   "uk": "6. Імперське археологічне товариство",
+   "box": [
+    2,
+    980,
+    450,
+    998
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 448,
+   "lines": "6. Імперське археологічне товариство",
+   "cap": 12.323232323232324,
+   "at": [
+    152.0,
+    989.5
+   ]
+  },
+  {
+   "en": "7. East Empire Company Office",
+   "uk": "7. Контора Східноімперської компанії",
+   "box": [
+    2,
+    1004,
+    450,
+    1022
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 448,
+   "lines": "7. Контора Східноімперської компанії",
+   "cap": 10.823232323232324,
+   "at": [
+    133.0,
+    1013.0
+   ]
+  },
+  {
+   "en": "Docks",
+   "uk": "Пристані",
+   "box": [
+    783,
+    400,
+    848,
+    424
+   ],
+   "lines": "Пристані",
+   "cap": 17.25,
+   "at": [
+    821.0,
+    412.0
+   ]
+  },
+  {
+   "en": "To Ebon Tower",
+   "uk": "До Ебенової башти",
+   "box": [
+    268,
+    560,
+    422,
+    584
+   ],
+   "align": "left",
+   "max_w": 230,
+   "lines": "До Ебенової башти",
+   "cap": 15.25,
+   "at": [
+    362.5,
+    573.5
+   ]
+  },
+  {
+   "en": "Fountain Plaza",
+   "uk": "Фонтанний майдан",
+   "box": [
+    182,
+    674,
+    334,
+    699
+   ],
+   "keep_lines": true,
+   "max_w": 158,
+   "wipe": [
+    [
+     185,
+     674,
+     334,
+     699
+    ]
+   ],
+   "lines": "Фонтанний майдан",
+   "cap": 12.723175965665236,
+   "at": [
+    259.0,
+    686.5
    ]
   }
  ]
