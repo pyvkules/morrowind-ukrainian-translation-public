@@ -30,7 +30,8 @@ Palatino Linotype - класичною антиквою з Windows, найбли
 будинок); `erase` - додаткові рамки, де теж стерти чорнило; `wipe` - рамки,
 де стерти все без розбору (літера, злипла з будинком; п'ятий елемент
 `"flat"` - заповнити рамку від країв, коли довкола літер м'яка тінь); `align: left` -
-рівняти за лівим краєм (легенда), `align: right` - за правим; `curved` - підпис іде дугою (`arc_pts` -
+рівняти за лівим краєм (легенда), `align: right` - за правим; `stretch` - розтягти
+напис на всю рамку (шапка газети з високими вузькими літерами); `curved` - підпис іде дугою (`arc_pts` -
 три точки середньої лінії, якщо дугу не знайдено самотужки).
 
 Кегль `cap`, переноси `lines`, місце `at` і дугу `arc` пише
@@ -439,6 +440,8 @@ def caps_of(lb):
 
 def place(lb, t, size):
     """Лівий верхній кут маски t для підпису lb."""
+    if lb.get('stretch'):
+        return lb['box'][0], lb['box'][1]
     if lb.get('at'):
         cx, cy = lb['at']
     else:
@@ -635,6 +638,12 @@ def draw(img, labels):
             continue
         t = render(lines_of(lb), caps_of(lb), lb.get('align', 'center'),
                    float(lb.get('angle', 0)))
+        if lb.get('stretch'):
+            # шапка газети: високі вузькі літери на всю рамку
+            x0, y0, x1, y1 = lb['box']
+            t = t.crop(t.getbbox() or (0, 0) + t.size).resize((x1 - x0, y1 - y0), Image.LANCZOS)
+            for _ in range(int(lb.get('stretch_bold', 1))):
+                t = t.filter(ImageFilter.MaxFilter(3))     # штрих оригіналу товщий
         tmp = Image.new('L', img.size, 0)
         tmp.paste(t, place(lb, t, img.size))
         layer = ImageChops.lighter(layer, tmp)

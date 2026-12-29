@@ -14,7 +14,8 @@
   "bookart/tr/bal_foyen_region_map.dds": "book",
   "bookart/tr/bal_foyen_city_map.dds": "book",
   "bookart/tr/map_aanthirin.dds": "book",
-  "bookart/tr/tr_map1_telvannis.dds": "book"
+  "bookart/tr/tr_map1_telvannis.dds": "book",
+  "bookart/tr/tr_bellman_512_256.dds": "book"
  },
  "bookart/tr/firewatch_city_map.dds": [
   {
@@ -10566,6 +10567,75 @@
    "at": [
     239.5,
     473.0
+   ]
+  }
+ ],
+ "bookart/tr/tr_bellman_512_256.dds": [
+  {
+   "en": "THE",
+   "uk": "",
+   "box": [
+    12,
+    130,
+    70,
+    170
+   ]
+  },
+  {
+   "en": "est. 3E 247",
+   "uk": "засн. 3Е 247",
+   "box": [
+    96,
+    143,
+    191,
+    167
+   ],
+   "fixed": true,
+   "keep_lines": true,
+   "max_w": 96,
+   "lines": "засн. 3Е 247",
+   "cap": 12.41958041958042,
+   "at": [
+    143.5,
+    155.5
+   ]
+  },
+  {
+   "en": "EBONHEART",
+   "uk": "ЕБОНГАРТСЬКИЙ",
+   "box": [
+    7,
+    172,
+    252,
+    232
+   ],
+   "fixed": true,
+   "stretch": true,
+   "stretch_bold": 1,
+   "lines": "ЕБОНГАРТСЬКИЙ",
+   "cap": 33.5,
+   "at": [
+    219.0,
+    201.5
+   ]
+  },
+  {
+   "en": "BELLMAN",
+   "uk": "ДЗВОНАР",
+   "box": [
+    287,
+    172,
+    509,
+    232
+   ],
+   "fixed": true,
+   "stretch": true,
+   "stretch_bold": 1,
+   "lines": "ДЗВОНАР",
+   "cap": 39.0,
+   "at": [
+    373.0,
+    201.5
    ]
   }
  ]
