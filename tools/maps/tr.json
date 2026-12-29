@@ -8,7 +8,8 @@
   "bookart/tr/narsis_city_map_00.dds": "book",
   "bookart/tr/narsis_city_map_01.dds": "book",
   "bookart/tr/oldebonheart_region_map.dds": "book",
-  "bookart/tr/oldebonheart_city_map.dds": "book"
+  "bookart/tr/oldebonheart_city_map.dds": "book",
+  "bookart/tr/oldebonheart_ebontower_city_map.dds": "book"
  },
  "bookart/tr/firewatch_city_map.dds": [
   {
@@ -6432,6 +6433,462 @@
    "at": [
     259.0,
     686.5
+   ]
+  }
+ ],
+ "bookart/tr/oldebonheart_ebontower_city_map.dds": [
+  {
+   "en": "1. Ebon Tower (Talos' Tower)",
+   "uk": "1. Ебенова башта (Вежа Талоса)",
+   "box": [
+    2,
+    3,
+    292,
+    24
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 290,
+   "lines": "1. Ебенова башта (Вежа Талоса)",
+   "cap": 13.330769230769231,
+   "at": [
+    142.0,
+    14.0
+   ]
+  },
+  {
+   "en": "1a. Palace Great Hall",
+   "uk": "1a. Велика зала палацу",
+   "box": [
+    2,
+    33,
+    292,
+    54
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 290,
+   "lines": "1a. Велика зала палацу",
+   "cap": 13.330769230769231,
+   "at": [
+    99.5,
+    44.0
+   ]
+  },
+  {
+   "en": "2. Julianos' Tower",
+   "uk": "2. Вежа Юліаноса",
+   "box": [
+    2,
+    63,
+    292,
+    84
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 290,
+   "lines": "2. Вежа Юліаноса",
+   "cap": 13.830769230769231,
+   "at": [
+    80.5,
+    73.5
+   ]
+  },
+  {
+   "en": "3. Mara's Tower",
+   "uk": "3. Вежа Мари",
+   "box": [
+    2,
+    93,
+    292,
+    114
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 290,
+   "lines": "3. Вежа Мари",
+   "cap": 13.830769230769231,
+   "at": [
+    61.5,
+    103.5
+   ]
+  },
+  {
+   "en": "4. Akatosh's Tower",
+   "uk": "4. Вежа Акатоша",
+   "box": [
+    2,
+    123,
+    292,
+    144
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 290,
+   "lines": "4. Вежа Акатоша",
+   "cap": 13.830769230769231,
+   "at": [
+    80.0,
+    133.5
+   ]
+  },
+  {
+   "en": "5. Legion Headquarters",
+   "uk": "5. Штаб Легіону",
+   "box": [
+    2,
+    153,
+    232,
+    174
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 230,
+   "lines": "5. Штаб Легіону",
+   "cap": 13.830769230769231,
+   "at": [
+    75.5,
+    163.5
+   ]
+  },
+  {
+   "en": "6. Stendarr's Tower",
+   "uk": "6. Вежа Стендарра",
+   "box": [
+    2,
+    183,
+    226,
+    204
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 224,
+   "lines": "6. Вежа Стендарра",
+   "cap": 13.830769230769231,
+   "at": [
+    86.0,
+    193.5
+   ]
+  },
+  {
+   "en": "7. Zenithar's Tower",
+   "uk": "7. Вежа Зенітара",
+   "box": [
+    2,
+    213,
+    224,
+    234
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 222,
+   "lines": "7. Вежа Зенітара",
+   "cap": 13.830769230769231,
+   "at": [
+    79.5,
+    223.5
+   ]
+  },
+  {
+   "en": "8. Resettlement Office",
+   "uk": "8. Переселенська контора",
+   "box": [
+    298,
+    2,
+    572,
+    23
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 274,
+   "lines": "8. Переселенська контора",
+   "cap": 13.830769230769231,
+   "at": [
+    409.5,
+    13.5
+   ]
+  },
+  {
+   "en": "9. Kynareth's Tower",
+   "uk": "9. Вежа Кінарет",
+   "box": [
+    298,
+    32,
+    572,
+    53
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 274,
+   "lines": "9. Вежа Кінарет",
+   "cap": 13.830769230769231,
+   "at": [
+    371.0,
+    42.5
+   ]
+  },
+  {
+   "en": "10. Curia Offices",
+   "uk": "10. Канцелярія курії",
+   "box": [
+    298,
+    62,
+    525,
+    83
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 227,
+   "lines": "10. Канцелярія курії",
+   "cap": 13.830769230769231,
+   "at": [
+    385.0,
+    72.5
+   ]
+  },
+  {
+   "en": "11. Curia Hall of Justice",
+   "uk": "11. Зала Правосуддя",
+   "box": [
+    298,
+    92,
+    530,
+    113
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 232,
+   "lines": "11. Зала Правосуддя",
+   "cap": 13.830769230769231,
+   "at": [
+    387.0,
+    102.5
+   ]
+  },
+  {
+   "en": "12. High Rock Mission",
+   "uk": "12. Місія Хай Року",
+   "box": [
+    298,
+    122,
+    572,
+    143
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 274,
+   "lines": "12. Місія Хай Року",
+   "cap": 13.830769230769231,
+   "at": [
+    382.0,
+    132.5
+   ]
+  },
+  {
+   "en": "13. Dibella's Tower",
+   "uk": "13. Вежа Дібелли",
+   "box": [
+    298,
+    152,
+    572,
+    173
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 274,
+   "lines": "13. Вежа Дібелли",
+   "cap": 13.830769230769231,
+   "at": [
+    373.5,
+    162.5
+   ]
+  },
+  {
+   "en": "14. Imperial Census Office",
+   "uk": "14. Переписна контора",
+   "box": [
+    298,
+    182,
+    572,
+    203
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 274,
+   "lines": "14. Переписна контора",
+   "cap": 13.830769230769231,
+   "at": [
+    397.0,
+    192.5
+   ]
+  },
+  {
+   "en": "15. Coastguard Keep",
+   "uk": "15. Твердиня берегової варти",
+   "box": [
+    576,
+    2,
+    1020,
+    23
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 444,
+   "lines": "15. Твердиня берегової варти",
+   "cap": 13.830769230769231,
+   "at": [
+    703.5,
+    13.5
+   ]
+  },
+  {
+   "en": "16. Arkay's Tower",
+   "uk": "16. Вежа Аркея",
+   "box": [
+    576,
+    32,
+    1020,
+    53
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 444,
+   "lines": "16. Вежа Аркея",
+   "cap": 13.830769230769231,
+   "at": [
+    641.5,
+    42.5
+   ]
+  },
+  {
+   "en": "17. Summerset Isles and Valenwood Missions",
+   "uk": "17. Місії Саммерсету й Валенвуду",
+   "box": [
+    576,
+    62,
+    1020,
+    83
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 444,
+   "lines": "17. Місії Саммерсету й Валенвуду",
+   "cap": 13.830769230769231,
+   "at": [
+    727.5,
+    72.5
+   ]
+  },
+  {
+   "en": "18. Elsweyr Mission",
+   "uk": "18. Місія Ельсвейру",
+   "box": [
+    576,
+    92,
+    1020,
+    113
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 444,
+   "lines": "18. Місія Ельсвейру",
+   "cap": 13.830769230769231,
+   "at": [
+    662.5,
+    102.5
+   ]
+  },
+  {
+   "en": "19. Hammerfell Mission",
+   "uk": "19. Місія Гаммерфелу",
+   "box": [
+    576,
+    122,
+    1020,
+    143
+   ],
+   "align": "left",
+   "fixed": true,
+   "keep_lines": true,
+   "group": "legend",
+   "max_w": 444,
+   "lines": "19. Місія Гаммерфелу",
+   "cap": 13.830769230769231,
+   "at": [
+    670.5,
+    132.5
+   ]
+  },
+  {
+   "en": "Courtyard",
+   "uk": "Подвір'я",
+   "box": [
+    588,
+    582,
+    694,
+    606
+   ],
+   "lines": "Подвір'я",
+   "cap": 17.5,
+   "at": [
+    642.5,
+    593.5
+   ]
+  },
+  {
+   "en": "To city of Old Ebonheart",
+   "uk": "До Старого Ебонгарта",
+   "box": [
+    528,
+    934,
+    778,
+    960
+   ],
+   "align": "left",
+   "max_w": 238,
+   "lines": "До Старого Ебонгарта",
+   "cap": 15.50344827586207,
+   "at": [
+    644.0,
+    948.0
    ]
   }
  ]
