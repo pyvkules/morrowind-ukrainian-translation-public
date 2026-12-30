@@ -318,3 +318,31 @@ def add_tremor(x, fs, f0_hint, add_st, seed=5):
     call([pt, man], 'Replace pitch tier')
     y = np.asarray(call(man, 'Get resynthesis (overlap-add)').values[0], dtype=np.float64)
     return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
+
+
+# --- гнів -----------------------------------------------------------------------
+# Ознаки гніву в голосі (Juslin & Laukka 2003, огляд 104 досліджень): вища й
+# рухливіша висота, більша гучність і різкіші атаки, яскравіший спектр
+# (більше енергії вгорі), швидший темп. Тембр і голос диктора не чіпаємо.
+
+def anger(x, fs, f0_hint, k):
+    """Гнів сили k (0..1): висота +4k пт, темп ×(1-0.08k), яскравість +3k дБ/окт
+    від 1 кГц, стискання динаміки й різкіші атаки."""
+    import parselmouth
+    from parselmouth.praat import call
+    lo, hi = (60, 300) if f0_hint < 170 else (100, 500)
+    snd = parselmouth.Sound(x, fs)
+    y = call(snd, 'Change gender', lo, hi * 2, 1.0, float(f0_hint * 2 ** (4 * k / 12)), 1.0 + 0.4 * k, 1.0 - 0.08 * k)
+    y = np.asarray(y.values[0], dtype=np.float64)
+    X = np.fft.rfft(y); f = np.fft.rfftfreq(len(y), 1 / fs)
+    oc = np.log2(np.clip(f, 1000, 6000) / 1000)
+    y = np.fft.irfft(X * 10 ** (3 * k * oc / 20), n=len(y))
+    # компресор: обвідна 10 мс, стискаємо гучне до тихого 1:(1+2k), атаки різкіші
+    n = int(fs * 0.01); env = np.sqrt(np.convolve(y ** 2, np.ones(n) / n, mode='same')) + 1e-6
+    ref = np.percentile(env, 90)
+    g = (env / ref) ** (-(1 - 1 / (1 + 2 * k)))
+    y = y * np.clip(g, 0.5, 3.0)
+    r0 = np.sqrt(np.mean(x ** 2)) + 1e-12; r1 = np.sqrt(np.mean(y ** 2)) + 1e-12
+    y = y * (r0 / r1) * 10 ** (2 * k / 20)                   # трохи голосніше за вихідний
+    pk = np.max(np.abs(y))
+    return y * (0.97 / pk) if pk > 0.97 else y
