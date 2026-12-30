@@ -28,6 +28,8 @@
     python conform.py measure <S> <pack>     # швидко, усі ядра
     python conform.py asr <S> <pack>         # повільно: Whisper + SQUIM
     python conform.py report <S> <pack>      # звіт і список на прослуховування
+    ... --tag v2                             # інша версія пакета: свої файли
+                                             # conform_m.v2.jsonl, звіт .v2
 
 <S> - тека з voice_table.json (research/voice/data), <pack> - тека пакета
 з sound/vo/... Звіт: <S>/conform_report.csv (найгірші зверху) і
@@ -40,6 +42,17 @@ warnings.filterwarnings('ignore')
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+TAG = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else ''
+
+
+def tagged(name):
+    """conform_m.jsonl -> conform_m.v2.jsonl для --tag v2."""
+    if not TAG:
+        return name
+    base, ext = os.path.splitext(name)
+    return '%s.%s%s' % (base, TAG, ext)
+
 
 CER_MAX = 0.25        # частка помилок розпізнавання, вище - зміст не той
 MOS_MIN, MOS_GAP = 3.0, 0.5
@@ -100,7 +113,7 @@ def table(S):
 
 
 def cmd_measure(S, pack):
-    op = os.path.join(S, 'conform_m.jsonl')
+    op = os.path.join(S, tagged('conform_m.jsonl'))
     done = load_jsonl(op)
     todo = [(t['file'], os.path.join(pack, t['file'])) for t in table(S)
             if t['file'] not in done and os.path.isfile(os.path.join(pack, t['file']))]
@@ -146,7 +159,7 @@ def cmd_asr(S, pack):
 def cmd_report(S, pack):
     T = table(S)
     B = bounds(T)
-    M = load_jsonl(os.path.join(S, 'conform_m.jsonl'))
+    M = load_jsonl(os.path.join(S, tagged('conform_m.jsonl')))
     A = load_jsonl(os.path.join(S, 'conform_asr.jsonl'))
     O = load_jsonl(os.path.join(S, 'orig_measure.jsonl'))
     E = load_jsonl(os.path.join(S, 'orig_asr.jsonl'))
@@ -184,14 +197,14 @@ def cmd_report(S, pack):
                          reasons='; '.join('%s %s' % (b[0], b[1]) for b in bad), en=t['en'], uk=t['uk'],
                          heard=(a or {}).get('hyp', '')))
     rows.sort(key=lambda r: (-r['score'], -r['uses']))
-    with open(os.path.join(S, 'conform_report.csv'), 'w', encoding='utf-8-sig', newline='') as f:
+    with open(os.path.join(S, tagged('conform_report.csv')), 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), delimiter=';')
         w.writeheader(); w.writerows(rows)
     flagged = [r for r in rows if r['score'] > 0]
     serious = [r for r in flagged if r['score'] >= 1 or 'зміст' in r['reasons'] or 'чистота' in r['reasons']]
     clean = [r for r in rows if r['score'] == 0]
     random.seed(1)
-    with open(os.path.join(S, 'conform_listen.txt'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(S, tagged('conform_listen.txt')), 'w', encoding='utf-8') as f:
         f.write('# найгірші: виходять за межі дубляжів найдалі або не той зміст/чистота\n')
         for r in serious[:300]:
             f.write('%s\t%s\t%s\n' % (os.path.join(pack, r['file']), r['reasons'], r['uk']))

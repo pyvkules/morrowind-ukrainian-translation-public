@@ -22,6 +22,10 @@ SCVR "<n>1380", значення INTV 1 - жінка; так у 77 ваніль�
   * журнал (тема типу 4) пише сам герой, а умов у записів журналу нема,
     тому його перекладено без роду героя (CONVENTIONS, «Рід героя»), і цей
     крок його не чіпає;
+  * репліку, яку промовляє лише жінка (умова статі мовця в DATA або
+    жінка-NPC в ONAM), переписуємо на місці: її «я» в жіночому роді
+    (feminine(текст, 'я')). Переклад іде за англійським текстом, тож без
+    цього «I'm busy» жінки звучало «я зайнятий»;
   * у репліці вже шість умов - місця для сьомої нема, лишаємо як є;
   * повторний запуск не дублює: якщо копія з цим INAM уже є, пропускаємо.
 
@@ -40,7 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'dialogue'))
 import paths  # noqa: E402
-from feminine import feminine_line  # noqa: E402
+from feminine import feminine, feminine_line  # noqa: E402
 
 MODROOT = paths.MOD_ROOT
 APPLY = '--apply' in sys.argv
@@ -88,6 +92,35 @@ def female_copy(subs, new_id, fem_text, next_id):
     return out
 
 
+FEMALE_NPC = set()      # id NPC_ (нижній регістр), у яких FLAG & 1 - жінка
+
+
+def female_npcs(paths_):
+    """Жінки серед NPC усіх плагінів (пізніший запис перекриває)."""
+    sex = {}
+    for path in paths_:
+        data = open(path, 'rb').read(); pos = 0
+        while pos + 16 <= len(data):
+            rt = data[pos:pos + 4]; size = struct.unpack('<I', data[pos + 4:pos + 8])[0]
+            if rt == b'NPC_':
+                f = dict(subrecords(data[pos + 16:pos + 16 + size]))
+                nid = zs(f.get(b'NAME', b'')).lower()
+                fl = f.get(b'FLAG')
+                if nid and fl and len(fl) >= 4:
+                    sex[nid] = bool(struct.unpack('<I', fl[:4])[0] & 1)
+            pos += 16 + size
+    return {k for k, v in sex.items() if v}
+
+
+def speaker_female(f):
+    """Репліка лише для мовця-жінки: умова статі в DATA чи жінка-NPC в ONAM."""
+    d = f.get(b'DATA', b'')
+    if len(d) >= 10 and d[9] == 1:
+        return True
+    actor = zs(f.get(b'ONAM', b'')).lower()
+    return bool(actor) and actor in FEMALE_NPC
+
+
 def process(data, stats):
     out = bytearray()
     pos, n, dtype = 0, len(data), None
@@ -132,6 +165,26 @@ def process(data, stats):
             f = dict(subs)
             inam = zs(f.get(b'INAM', b''))
             text = zs(f.get(b'NAME', b'')).decode('cp1251', 'replace')
+            # Мовець - жінка: переклад іде за англійським текстом, тож «I'm
+            # busy» чоловіка й жінки мав одне «я зайнятий». Ставимо її «я» в
+            # жіночий рід (пряму мову в лапках feminine не чіпає).
+            if text and speaker_female(f):
+                t2 = text
+                for _ in range(3):                        # друге «я» в репліці ловиться з другого проходу
+                    nx = feminine(t2, 'я')
+                    if not nx or nx == t2:
+                        break
+                    t2 = nx
+                if t2 and t2 != text:
+                    try:
+                        nb = t2.encode('cp1251')
+                        nm = next(sd for st, sd in subs if st == b'NAME')
+                        subs = [(st, nb + (b'\0' if nm.endswith(b'\0') else b'')) if st == b'NAME' else (st, sd)
+                                for st, sd in subs]
+                        body = rebuild(subs); size = len(body); f = dict(subs); text = t2
+                        stats['speaker'] = stats.get('speaker', 0) + 1
+                    except UnicodeEncodeError:
+                        stats['enc'] += 1
             if inam and not inam.endswith(SUFFIX.encode()) and text:
                 fem = feminine_line(text)
                 new_id = inam + SUFFIX.encode()
@@ -174,7 +227,9 @@ def process(data, stats):
 def main():
     dirs, contents = paths.read_modlist()
     resolved = paths.resolve_plugins(dirs)
-    stats = {'added': 0, 'full': 0, 'enc': 0, 'removed': 0}
+    stats = {'added': 0, 'full': 0, 'enc': 0, 'removed': 0, 'speaker': 0}
+    FEMALE_NPC.update(female_npcs([resolved[c.lower()] for c in contents
+                                   if c.lower() in resolved and c.lower().endswith(('.esm', '.esp', '.omwaddon'))]))
     touched = []
     for c in contents:
         local = os.path.join(MODROOT, c)
@@ -199,6 +254,7 @@ def main():
     print('пропущено (6 умов)        : %d' % stats['full'])
     print('пропущено (кодування)     : %d' % stats['enc'])
     print('старих копій прибрано     : %d' % stats['removed'])
+    print('мовець-жінка, «я» в жін. р.: %d (жінок серед NPC: %d)' % (stats['speaker'], len(FEMALE_NPC)))
     print('режим                     : %s' % ('ЗАПИСАНО' if APPLY else 'ПРОБНИЙ (--apply щоб записати)'))
 
 

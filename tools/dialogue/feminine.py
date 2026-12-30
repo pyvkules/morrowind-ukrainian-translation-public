@@ -16,12 +16,15 @@
   * однорідні дієслова минулого часу далі в тому самому реченні: «ти
     прийшов і побачив» -> «прийшла і побачила»;
   * прикметник-присудок: готовий -> готова, певен -> певна, сам -> сама.
-Чого не чіпаємо: «ти мій друг» (іменник не змінити правилом), орудний
-відмінок («бути обережнішим»), речення без «ти». Пропущене краще за
+Орудний одразу після «був» / «став» теж: «був сильним» -> «була сильною»,
+«не був тим» -> «не була тією». Чого не чіпаємо: «ти мій друг» (іменник не
+змінити правилом), орудний після інфінітива («бути обережнішим»), речення
+без «ти». Пропущене краще за
 перекручене: чоловіча форма лишається, як і досі.
 
     py feminine.py <текст>       - показати перетворення
 """
+import os
 import re
 import sys
 
@@ -41,6 +44,29 @@ IRREG = {
     'пік': 'пекла', 'спік': 'спекла', 'ліз': 'лізла', 'вліз': 'влізла', 'зліз': 'злізла', 'мерз': 'мерзла', 'замерз': 'замерзла',
     'змерз': 'змерзла', 'затяг': 'затягла', 'досяг': 'досягла', 'сік': 'сікла', 'посік': 'посікла',
 }
+# Дієслова з трьох літер: загальне правило їх оминає, щоб не зачепити іменники.
+SHORT_PAST = {'був': 'була', 'мав': 'мала', 'дав': 'дала', 'чув': 'чула', 'жив': 'жила', 'пив': 'пила',
+              'бив': 'била', 'шив': 'шила', 'мив': 'мила', 'лив': 'лила', 'рив': 'рила', 'вив': 'вила'}
+# Орудний після «був» / «став»: «був сильним» -> «була сильною», «не був тим» -> «тією».
+BE = {'був', 'бував', 'став', 'ставав', 'зробився', 'виявився', 'здався'}
+INSTR_PRON = {'тим': 'тією', 'одним': 'однією', 'самим': 'самою', 'таким': 'такою', 'іншим': 'іншою'}
+NOT_INSTR = set('ним цим всім усім своїм моїм твоїм нашим вашим їхнім ним-от'.split())
+
+
+def instr_fem(w):
+    """Орудний прикметника чоловічого роду -> жіночого або None."""
+    lw = w.lower().replace('\u0301', '')
+    if lw in INSTR_PRON:
+        return keep_case(w, INSTR_PRON[lw])
+    if lw in NOT_INSTR or len(lw) < 5:
+        return None
+    if re.search(r'[^аеиіоуяюєї]ним$|[^н]им$', lw) and not lw.endswith('ім'):
+        return keep_case(w, lw[:-2] + 'ою')            # сильним -> сильною, першим -> першою
+    if re.search(r'[нж]ім$|[шщч]им$', lw):
+        return keep_case(w, lw[:-2] + 'ьою' if lw.endswith('нім') else lw[:-2] + 'ою')   # останнім -> останньою
+    return None
+
+
 CONS_PAST = set('''зник виник проник звик призвик замовк змовк промок змок засох висох згас погас
 згас застиг зачах'''.split())
 SHORT = {'певен': 'певна', 'повинен': 'повинна', 'винен': 'винна', 'згоден': 'згодна', 'потрібен': 'потрібна',
@@ -60,6 +86,8 @@ def past_fem(w):
     out = None
     if core in IRREG:
         out = IRREG[core]
+    elif core in SHORT_PAST:
+        out = SHORT_PAST[core]
     elif re.search(r'(?:[зп]?і|й)шов$', core) or core.endswith('ішов'):
         out = core[:-2] + 'ла'                              # пішов -> пішла, знайшов -> знайшла
     elif core in CONS_PAST:
@@ -97,6 +125,57 @@ END = re.compile(r'[.!?;:…«»“”"()\n]')
 
 
 CONJ = set('і й та а але чи або'.split())
+SKIP_MAX = 3
+# слова, після яких дієслово вже може мати інший підмет
+OTHER_SUBJ = set('''він вона воно вони ми ви хто що який яка яке які котрий котра чий чия де коли
+якщо бо щоб як ніж поки доки'''.split())
+PREP = set('в у на з із зі до від біля під над за при по про через коло'.split())
+OBJ_PRON = set('мені тобі мене тебе йому їй їм його її їх нам вам нас вас собі себе'.split())
+O_NOUNS = set('вино вікно сукно зерно срібло золото місто село небо слово тіло око дерево озеро болото залізо м\'ясо'.split())
+TIME = set('минулого цього того тижня року місяця разу днями зранку ввечері вчора позавчора давно'.split())
+
+
+_VERBS = None
+VERBS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'past_verbs.txt')
+
+
+def verbs():
+    """Дієслова минулого часу, чия жіноча форма теж є в корпусі (past_verbs.txt)."""
+    global _VERBS
+    if _VERBS is None:
+        try:
+            _VERBS = {l.strip() for l in open(VERBS_PATH, encoding='utf-8') if l.strip() and not l.startswith('#')}
+        except OSError:
+            _VERBS = set()
+    return _VERBS
+
+
+def build_verbs(root):
+    """Перебудувати past_verbs.txt з перекладу (tools/uk, книги)."""
+    import collections, glob, json
+    words = collections.Counter()
+    for p in glob.glob(os.path.join(root, 'tools', 'uk', '*.json')) + [os.path.join(root, 'tools', 'books', 'uk_books.json')]:
+        raw = open(p, 'rb').read()
+        d = json.loads(raw.decode('utf-16') if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else raw.decode('utf-8-sig'))
+        for v in (d.values() if isinstance(d, dict) else []):
+            if isinstance(v, str):
+                words.update(re.findall(r"[а-яіїєґ'’]+", v.lower()))
+    out = sorted(w for w in words if (lambda f: f and f.lower() in words)(past_fem(w)))
+    head = [l for l in open(VERBS_PATH, encoding='utf-8').read().split('\n') if l.startswith('#')] if os.path.exists(VERBS_PATH) else []
+    open(VERBS_PATH, 'w', encoding='utf-8').write('\n'.join(head) + '\n' + '\n'.join(out) + '\n')
+    return len(out)
+
+
+def skippable(lw, s, prev_w, after_prep):
+    """Чи слово між підметом і дієсловом - обставина чи додаток, а не інше дієслово
+    чи іменник-підмет. Пропущене слово далі не перевіряємо, тож тут суворо."""
+    if lw in OTHER_SUBJ:
+        return False
+    if lw in OBJ_PRON or lw in PREP or lw in TIME:
+        return True
+    if after_prep:                                   # «на власні очі», «в Балморі»
+        return True
+    return lw.endswith('о') and len(lw) > 4 and s[:1].islower() and lw not in O_NOUNS   # спритно, особисто
 NEXT_OK = set('''до на у в з із зі для що щоб як ніж від за про бо без при над під перед по й і та чи але
 бути стати'''.split())
 
@@ -140,6 +219,7 @@ def _feminine(text, subject='ти'):
         if toks[i].lower() != subject:
             i += 1; continue
         j = i + 1; state = 'start'               # start -> verb -> conj -> verb ...
+        skipped = 0; after_prep = 0
         while j < len(toks):
             s = toks[j]
             if not re.match(W, s):
@@ -152,15 +232,31 @@ def _feminine(text, subject='ти'):
                         break                           # «ти, Ведамі, ...» - звертання, далі не певні
                 j += 1; continue
             lw = s.lower()
+            prev_w = next((toks[m].lower() for m in range(j - 1, i, -1) if re.match(W, toks[m])), '')
             f = past_fem(s)
+            if f and skipped and lw.replace('\u0301', '') not in verbs():
+                f = None                            # після обставини - лише відоме дієслово
             if state in ('start', 'conj') and f:
                 out[j] = f; changed = True; state = 'verb'
+                if lw.replace('\u0301', '') in BE:
+                    nxt_j = next((m for m in range(j + 1, len(toks)) if re.match(W, toks[m])), None)
+                    between = ''.join(toks[j + 1:nxt_j]) if nxt_j else ''
+                    if nxt_j and not END.search(between) and ',' not in between:
+                        g = instr_fem(toks[nxt_j])
+                        after, ended = _next_word(toks, nxt_j)
+                        # лише сам прикметник-присудок: «став справжнім героєм» не чіпаємо
+                        if g and (ended or (after and after.lower() in NEXT_OK)):
+                            out[nxt_j] = g; j = nxt_j
             elif state in ('verb', 'obj') and lw in CONJ:
                 state = 'conj'
             elif state == 'verb' or (state == 'obj' and not f):
                 state = 'obj'                       # додатки: «знайшов меч у печері й віддав»
             elif state == 'start' and lw in FILLER:
                 pass
+            elif state == 'start' and skipped < SKIP_MAX and skippable(lw, s, prev_w, after_prep):
+                # «я на власні очі бачив», «ти мені допоміг»: обставина між підметом і дієсловом
+                skipped += 1
+                after_prep = 2 if lw in PREP else max(0, after_prep - 1)
             elif state == 'start':
                 a = adj_fem(s)
                 if a:
@@ -206,9 +302,17 @@ def vocatives(text):
 
 def feminine_line(text):
     """Жіночий варіант репліки NPC: форми після «ти» й кличний відмінок."""
-    t = feminine(text) or text
+    t = text
+    for _ in range(3):                                   # друге «ти» ловиться з другого проходу
+        nx = feminine(t)
+        if not nx or nx == t:
+            break
+        t = nx
     return vocatives(t) or (t if t != text else None)
 
 
 if __name__ == '__main__':
+    if '--verbs' in sys.argv:
+        print('дієслів:', build_verbs(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+        sys.exit(0)
     print(feminine(' '.join(sys.argv[1:])))

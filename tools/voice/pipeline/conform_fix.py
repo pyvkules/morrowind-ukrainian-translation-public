@@ -36,6 +36,7 @@ FS = vp.FS
 PAUSE_SLACK, MIN_PAUSE = 0.15, 0.12
 RNG_MIN, RNG_MAX, RNG_DEAD = 0.85, 1.35, 2.0    # півтонів різниці, менше - не чіпаємо
 TILT_LO, TILT_HI, TILT_SHARE, TILT_MAX = 500.0, 6000.0, 0.8, 2.5   # Гц, частка, дБ/октаву
+SHAPE = '--shape' in sys.argv   # переносити малюнок інтонації оригіналу (contour.py)
 MOS_DROP = 0.2      # поправка, що псує чистоту SQUIM більше за це, відкочується
 
 
@@ -46,6 +47,10 @@ def factors(orig, ours):
             f['pause'] = max(0.2, (orig['pause_total'] + PAUSE_SLACK) / ours['pause_total'])
     if ours.get('rng') and orig.get('rng') and abs(orig['rng'] - ours['rng']) > RNG_DEAD:
         f['rng'] = float(np.clip(orig['rng'] / max(ours['rng'], 1.0), RNG_MIN, RNG_MAX))
+    if ours.get('speech') and orig.get('speech') and ours['speech'] > 0.05 and orig['speech'] > 0.05:
+        r = math.log(ours['speech'] / orig['speech'])
+        if r > 0.15:
+            f['tempo'] = r
     if ours.get('cent') and orig.get('cent'):
         r = math.log(orig['cent'] / ours['cent']) * TILT_SHARE
         if abs(r) > 0.05:
@@ -118,10 +123,32 @@ def mos(x):
     return round(float(_SQ(y)[1]), 2)
 
 
-def correct(x, fx, ours):
+def correct(x, fx, ours, orig=None):
     done = {}
     if 'pause' in fx:
         x = squeeze_pauses(x, fx['pause']); done['pause'] = round(fx['pause'], 2)
+    if 'shape' in fx and orig is not None and ours.get('f0'):
+        try:
+            import contour
+            y = contour.transfer(x, orig, FS, ours['f0'])
+            if y is not None:
+                x = y; done['shape'] = contour.ALPHA
+                fx = {k: v for k, v in fx.items() if k != 'rng'}
+        except Exception as ex:                          # noqa: BLE001
+            done['shape_err'] = str(ex)[:60]
+    if 'tempo' in fx and ours.get('f0'):
+        try:
+            import contour
+            y, k = contour.tempo(x, FS, ours['f0'], fx['tempo'])
+            if y is not None:
+                x = y; done['tempo'] = round(k, 2)
+        except Exception as ex:                          # noqa: BLE001
+            done['tempo_err'] = str(ex)[:60]
+    if 'energy' in fx and orig is not None:
+        import contour
+        y = contour.energy(x, orig, FS)
+        if y is not None:
+            x = y; done['energy'] = contour.EALPHA
     if 'rng' in fx and ours.get('f0'):
         try:
             x = widen_pitch(x, fx['rng'], ours['f0']); done['rng'] = round(fx['rng'], 2)
@@ -151,6 +178,9 @@ def main():
     t0 = time.time(); done = 0
     files = sorted(set(rows) | {os.path.relpath(p, old).replace('\\', '/')
                                 for p in glob.glob(os.path.join(old, 'sound', '**', '*.mp3'), recursive=True)})
+    if '--only' in sys.argv:                            # перелік файлів (проба на вибірці)
+        want = set(open(sys.argv[sys.argv.index('--only') + 1], encoding='utf-8').read().split())
+        files = [f for f in files if f in want]
     for f in files:
         out = os.path.join(dst, f)
         if os.path.exists(out):
@@ -168,12 +198,25 @@ def main():
         base = vp.apply(prof, '%s|%d' % (r['race'], r['sex']), vp.load(inp))
         fx = factors(t['m'], ours)
         m0 = mos(base)
-        for keep in (('pause', 'rng', 'bright'), ('pause', 'bright'), ('pause',)):
-            x, done_fx = correct(base, {k: v for k, v in fx.items() if k in keep}, ours)
+        orig = None
+        if SHAPE and t.get('orig') and os.path.isfile(t['orig']):
+            try:
+                orig = vp.load(t['orig']); fx['shape'] = True
+            except Exception:                            # noqa: BLE001
+                orig = None
+        if SHAPE and orig is not None:
+            fx['energy'] = True
+        ladder = (('pause', 'tempo', 'shape', 'energy', 'bright'), ('pause', 'shape', 'energy', 'bright'),
+                  ('pause', 'shape', 'bright'), ('pause', 'rng', 'bright'), ('pause', 'bright'), ('pause',))
+        for keep in ladder:
+            if 'shape' in keep and 'shape' not in fx:
+                continue
+            x, done_fx = correct(base, {k: v for k, v in fx.items() if k in keep}, ours, orig)
             m1 = mos(x)
             if m0 is None or m1 is None or m1 >= m0 - MOS_DROP:
                 break
         done_fx['mos'] = [m0, m1]
+        done_fx['step'] = ladder.index(keep)
         pk = np.max(np.abs(x))
         if pk > 0.97:
             x *= 0.97 / pk
