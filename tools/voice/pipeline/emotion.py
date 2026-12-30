@@ -15,6 +15,7 @@
 
     python emotion.py <S> <пакет> [--sample N] [--tag v4]   # пише <S>/emotion[.tag].jsonl, продовжує
     python emotion.py <S> <пакет> --report [--tag v4]
+    python emotion.py <S> - --orig-only --tag orig     # емоція кожного оригіналу
 """
 import json, os, random, sys, time
 import numpy as np
@@ -22,6 +23,8 @@ import numpy as np
 DE = r'C:\Program Files (x86)\Steam\steamapps\content\app_22320\depot_22322\Data Files'
 LABELS = ['гнів', 'огида', 'страх', 'радість', 'спокій', 'інше', 'смуток', 'подив']
 TAG = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else ''
+ORIG_ONLY = '--orig-only' in sys.argv     # лише оригінали: які репліки мають звучати гнівно, сумно...
+
 
 
 def out_path(S):
@@ -48,7 +51,9 @@ def run(S, pack, n):
     from funasr import AutoModel
     m = AutoModel(model='emotion2vec/emotion2vec_plus_base', hub='hf', disable_update=True, log_level='ERROR')
     T = [t for t in json.load(open(os.path.join(S, 'voice_table.json'), encoding='utf-8'))
-         if t.get('orig') and os.path.isfile(os.path.join(pack, t['file']))]
+         if t.get('orig') and (ORIG_ONLY or os.path.isfile(os.path.join(pack, t['file'])))]
+    if ORIG_ONLY:
+        seen = set(); T = [t for t in T if not (t['orig'] in seen or seen.add(t['orig']))]
     random.seed(7)
     if n:
         T = random.sample(T, min(n, len(T)))
@@ -72,7 +77,8 @@ def run(S, pack, n):
         rec = {'file': t['file'], 'voice': t.get('voice', ''), 'dial': t.get('dial', ''), 'en': t['en']}
         vecs = {}
         base = t['file'][:-6] + '.mp3' if t['file'].endswith('_f.mp3') else t['file']
-        for key, p in (('orig', t['orig']), ('ours', os.path.join(pack, t['file'])), ('de', de.get(base))):
+        srcs = (('orig', t['orig']),) if ORIG_ONLY else (('orig', t['orig']), ('ours', os.path.join(pack, t['file'])), ('de', de.get(base)))
+        for key, p in srcs:
             if not p or not os.path.isfile(p):
                 continue
             try:
