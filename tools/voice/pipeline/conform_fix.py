@@ -105,7 +105,10 @@ def brighten(x, r):
     lo, hi = (0.0, TILT_MAX) if r > 0 else (-TILT_MAX, 0.0)
     for _ in range(12):
         mid = (lo + hi) / 2; c = centroid(tilt(x, mid))
-        if (c < want) == (r > 0):
+        # центроїд росте з нахилом в обидва боки: темніше за ціль - нахил більший.
+        # Було `(c < want) == (r > 0)`: для r < 0 межі йшли не туди (на пробі 1538 Гц
+        # замість 2036; помітив рецензент 31.12.2026)
+        if c < want:
             lo = mid
         else:
             hi = mid
@@ -145,6 +148,21 @@ def measure_signal(x):
             os.remove(tmp)
         except OSError:
             pass
+
+
+def choose(base, fx, ours, orig, ladder, m0, mos_fn):
+    """Перший рівень драбини, що не псує чистоту SQUIM більш як на MOS_DROP.
+    Якщо не пройшов жоден - лишаємо запис без поправок (base), а не останню
+    невдалу спробу."""
+    for k, keep in enumerate(ladder):
+        if 'shape' in keep and 'shape' not in fx:
+            continue
+        x, done = correct(base, {kk: v for kk, v in fx.items() if kk in keep}, ours, orig)
+        m1 = mos_fn(x)
+        if m0 is None or m1 is None or m1 >= m0 - MOS_DROP:
+            done['mos'] = [m0, m1]; done['step'] = k
+            return x, done, m1
+    return base, {'mos': [m0, m0], 'step': None, 'kept': 'base'}, m0
 
 
 def correct(x, fx, ours, orig=None):
@@ -270,15 +288,7 @@ def main():
                   ('pitch', 'pause', 'pause_up', 'shape', 'energy', 'bright'),
                   ('pitch', 'pause', 'pause_up', 'shape', 'bright'), ('pitch', 'pause', 'pause_up', 'rng', 'bright'),
                   ('pause', 'pause_up', 'bright'), ('pause', 'pause_up'))
-        for keep in ladder:
-            if 'shape' in keep and 'shape' not in fx:
-                continue
-            x, done_fx = correct(base, {k: v for k, v in fx.items() if k in keep}, ours, orig)
-            m1 = mos(x)
-            if m0 is None or m1 is None or m1 >= m0 - MOS_DROP:
-                break
-        done_fx['mos'] = [m0, m1]
-        done_fx['step'] = ladder.index(keep)
+        x, done_fx, m1 = choose(base, fx, ours, orig, ladder, m0, mos)
         if ROOM and orig is not None:
             # оригінал записано в кімнаті, наш синтез сухий: луна до згасання оригіналу.
             # SQUIM луну карає, тож чистоті дозволено впасти, але не нижче за оригінал.
