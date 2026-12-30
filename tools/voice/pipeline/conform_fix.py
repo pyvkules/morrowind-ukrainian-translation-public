@@ -36,6 +36,8 @@ FS = vp.FS
 PAUSE_SLACK, MIN_PAUSE = 0.15, 0.12
 RNG_MIN, RNG_MAX, RNG_DEAD = 0.85, 1.35, 2.0    # півтонів різниці, менше - не чіпаємо
 TILT_LO, TILT_HI, TILT_SHARE, TILT_MAX = 500.0, 6000.0, 0.8, 2.5   # Гц, частка, дБ/октаву
+PAUSE_UP, PAUSE_UP_MAX = 0.3, 3.0     # драматичні паузи оригіналу довші за наші: подовжуємо
+ROOM = '--room' in sys.argv           # луна кімнати до згасання оригіналу (contour.room)
 SHAPE = '--shape' in sys.argv   # переносити малюнок інтонації оригіналу (contour.py)
 MOS_DROP = 0.2      # поправка, що псує чистоту SQUIM більше за це, відкочується
 
@@ -51,6 +53,9 @@ def factors(orig, ours):
         r = math.log(ours['speech'] / orig['speech'])
         if r > 0.15:
             f['tempo'] = r
+    if ours.get('pause_total') is not None and orig.get('pause_total') is not None and ours.get('pauses'):
+        if orig['pause_total'] > ours['pause_total'] + PAUSE_UP and ours['pause_total'] > 0.05:
+            f['pause_up'] = min(PAUSE_UP_MAX, orig['pause_total'] / ours['pause_total'])
     if ours.get('cent') and orig.get('cent'):
         r = math.log(orig['cent'] / ours['cent']) * TILT_SHARE
         if abs(r) > 0.05:
@@ -155,6 +160,9 @@ def correct(x, fx, ours, orig=None):
                 fx = {k: v for k, v in fx.items() if k != 'rng'}
         except Exception as ex:                          # noqa: BLE001
             done['shape_err'] = str(ex)[:60]
+    if 'pause_up' in fx:
+        import contour
+        x = contour.stretch_pauses(x, FS, fx['pause_up'], vp.pauses); done['pause_up'] = round(fx['pause_up'], 2)
     if 'tempo' in fx and ours.get('f0'):
         try:
             import contour
@@ -184,6 +192,11 @@ def main():
     import soundfile as sf
     prof = json.load(open(os.path.join(S, 'post_profiles.json'), encoding='utf-8'))
     T = {t['file']: t for t in json.load(open(os.path.join(S, 'voice_table.json'), encoding='utf-8'))}
+    O = {}
+    op = os.path.join(S, 'orig_measure.jsonl')
+    if os.path.exists(op):
+        for l in open(op, encoding='utf-8'):
+            r = json.loads(l); O[r['file']] = r
     M = {}
     for l in open(os.path.join(S, 'conform_m.jsonl'), encoding='utf-8'):
         r = json.loads(l); M[r['file']] = r['m']
@@ -221,15 +234,16 @@ def main():
         fx = factors(t['m'], ours)
         m0 = mos(base)
         orig = None
-        if SHAPE and t.get('orig') and os.path.isfile(t['orig']):
+        if (SHAPE or ROOM) and t.get('orig') and os.path.isfile(t['orig']):
             try:
                 orig = vp.load(t['orig']); fx['shape'] = True
             except Exception:                            # noqa: BLE001
                 orig = None
         if SHAPE and orig is not None:
             fx['energy'] = True
-        ladder = (('pause', 'tempo', 'shape', 'energy', 'bright'), ('pause', 'shape', 'energy', 'bright'),
-                  ('pause', 'shape', 'bright'), ('pause', 'rng', 'bright'), ('pause', 'bright'), ('pause',))
+        ladder = (('pause', 'pause_up', 'tempo', 'shape', 'energy', 'bright'), ('pause', 'pause_up', 'shape', 'energy', 'bright'),
+                  ('pause', 'pause_up', 'shape', 'bright'), ('pause', 'pause_up', 'rng', 'bright'),
+                  ('pause', 'pause_up', 'bright'), ('pause', 'pause_up'))
         for keep in ladder:
             if 'shape' in keep and 'shape' not in fx:
                 continue
@@ -239,6 +253,16 @@ def main():
                 break
         done_fx['mos'] = [m0, m1]
         done_fx['step'] = ladder.index(keep)
+        if ROOM and orig is not None:
+            # оригінал записано в кімнаті, наш синтез сухий: луна до згасання оригіналу.
+            # SQUIM луну карає, тож чистоті дозволено впасти, але не нижче за оригінал.
+            import contour
+            y, wet = contour.room(x, FS, contour.decay_rt60(orig, FS))
+            if y is not None:
+                m2 = mos(y); mo = O.get(f, {}).get('mos')
+                floor = min(m1 - MOS_DROP, mo) if (m1 is not None and mo is not None) else None
+                if m2 is None or floor is None or m2 >= floor:
+                    x = y; done_fx['room'] = round(wet, 2); done_fx['mos'].append(m2)
         pk = np.max(np.abs(x))
         if pk > 0.97:
             x *= 0.97 / pk

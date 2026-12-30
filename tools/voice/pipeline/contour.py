@@ -137,3 +137,92 @@ def energy(ours, orig, fs):
     g = np.cos(np.pi * np.outer(u, np.arange(EK))) @ d
     g = np.clip(g - np.median(g), -EMAX, EMAX)
     return ours * 10 ** (g / 20)
+
+
+# --- луна (реверберація) ---------------------------------------------------------
+
+def decay_rt60(x, fs, hop=0.01):
+    """Час згасання після кінців фраз (с, на 60 дБ), медіана; None, якщо нема з чого.
+
+    Беремо кадри, де гучність спадає з рівня мовлення, і нахил спаду в дБ за
+    секунду на перших 150-400 мс після нього (до шуму чи нового звуку)."""
+    n = int(fs * hop); m = len(x) // n
+    if m < 30:
+        return None
+    e = 20 * np.log10(np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1)) + 1e-9)
+    top = np.percentile(e, 95); floor = max(np.percentile(e, 5), top - 60)
+    rts = []
+    k = 1
+    while k < m - 15:
+        if e[k - 1] > top - 15 and e[k] < e[k - 1] - 3:       # спад після звуку
+            seg = []
+            for j in range(k, min(m, k + 40)):
+                if e[j] < floor + 6 or (j > k + 2 and e[j] > e[j - 1] + 3):
+                    break
+                seg.append(e[j])
+            if len(seg) >= 6 and seg[0] - seg[-1] > 10:
+                sl = np.polyfit(np.arange(len(seg)) * hop, seg, 1)[0]
+                if sl < -20:
+                    rts.append(60.0 / -sl)
+            k += max(len(seg), 1)
+        k += 1
+    return float(np.median(rts)) if len(rts) >= 3 else None
+
+
+def _ir(rt60, fs, seed=3):
+    """Штучна кімната: експоненційно згасаючий шум з ранніми відбиттями,
+    верхи згасають швидше (одно-полюсний НЧ-фільтр)."""
+    n = int(fs * min(max(rt60 * 1.3, 0.1), 2.5))
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / fs
+    ir = rng.standard_normal(n) * 10 ** (-3 * t / rt60)        # -60 дБ за rt60
+    ir[:int(fs * 0.008)] = 0                                    # передзатримка 8 мс
+    a = 0.35; y = np.empty_like(ir); acc = 0.0
+    for i in range(n):                                          # м'якший верх
+        acc = (1 - a) * ir[i] + a * acc; y[i] = acc
+    return y / (np.sqrt((y ** 2).sum()) + 1e-12)
+
+
+def add_room(x, fs, rt60, wet):
+    ir = _ir(rt60, fs)
+    m = len(x) + len(ir) - 1
+    L = 1 << int(np.ceil(np.log2(m)))
+    rv = np.fft.irfft(np.fft.rfft(x, L) * np.fft.rfft(ir, L), L)[:len(x) + int(fs * rt60 * 0.5)]
+    y = np.concatenate([x, np.zeros(len(rv) - len(x))]) + wet * rv
+    r0 = np.sqrt((x ** 2).mean()) + 1e-12; r1 = np.sqrt((y[:len(x)] ** 2).mean()) + 1e-12
+    return y * (r0 / r1)
+
+
+def room(x, fs, target):
+    """Луна, з якою згасання запису дорівнює оригінальному (target, с). (y, wet) або (None, 0)."""
+    r0 = decay_rt60(x, fs)
+    if target is None or r0 is None or target < r0 + 0.06:
+        return None, 0.0
+    lo, hi, best = 0.02, 0.6, None          # більше 0.6 - тоне в луні навіть за похибки виміру
+    for _ in range(7):
+        mid = (lo + hi) / 2
+        y = add_room(x, fs, target * 1.1, mid); r = decay_rt60(y, fs)
+        if r is None:
+            hi = mid; continue
+        best = (y, mid)
+        if r < target:
+            lo = mid
+        else:
+            hi = mid
+    return best if best else (None, 0.0)
+
+
+def stretch_pauses(x, fs, ratio, pauses_fn):
+    """Подовжити паузи в ratio разів, заповнюючи їх фоном цього ж запису."""
+    out, last = [], 0
+    for s, e in pauses_fn(x):
+        L = e - s; extra = int(L * (ratio - 1))
+        if extra <= 0:
+            continue
+        mid = x[s + L // 4: e - L // 4]
+        if len(mid) < 16:
+            continue
+        fill = np.tile(mid, extra // len(mid) + 1)[:extra]
+        out.append(x[last:s + L // 2]); out.append(fill); last = s + L // 2
+    out.append(x[last:])
+    return np.concatenate(out)
