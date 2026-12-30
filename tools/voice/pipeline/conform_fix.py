@@ -123,6 +123,25 @@ def mos(x):
     return round(float(_SQ(y)[1]), 2)
 
 
+def measure_signal(x):
+    """vtable_build.measure для сигналу (та сама функція, що міряла оригінали)."""
+    import tempfile, wave
+    from vtable_build import measure
+    fd, tmp = tempfile.mkstemp(suffix='.wav'); os.close(fd)
+    try:
+        with wave.open(tmp, 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(FS)
+            w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+        return measure(tmp)
+    except Exception as ex:                              # noqa: BLE001
+        return {'error': str(ex)}
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
 def correct(x, fx, ours, orig=None):
     done = {}
     if 'pause' in fx:
@@ -183,11 +202,11 @@ def main():
         files = [f for f in files if f in want]
     for f in files:
         out = os.path.join(dst, f)
-        if os.path.exists(out):
-            continue
-        r, t, ours = rows.get(f), T.get(f), M.get(f)
         inp = os.path.join(raw, f)
-        if not (r and t and ours and os.path.isfile(inp) and t.get('m')):
+        if os.path.exists(out) and not (os.path.isfile(inp) and os.path.getmtime(inp) > os.path.getmtime(out)):
+            continue                                     # готово, і сирий файл відтоді не переробляли
+        r, t = rows.get(f), T.get(f)
+        if not (r and t and os.path.isfile(inp) and t.get('m')):
             # не з генерації (вигук з оригіналу) чи без замірів - як було
             src = os.path.join(old, f)
             if os.path.isfile(src):
@@ -196,6 +215,9 @@ def main():
                 shutil.copyfile(src, out)
             continue
         base = vp.apply(prof, '%s|%d' % (r['race'], r['sex']), vp.load(inp))
+        ours = measure_signal(base)                      # заміри саме цього запису, а не старого пакета
+        if not ours or 'error' in ours:
+            ours = M.get(f) or {}
         fx = factors(t['m'], ours)
         m0 = mos(base)
         orig = None

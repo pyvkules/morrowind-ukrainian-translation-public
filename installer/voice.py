@@ -174,6 +174,8 @@ def make_voiceover(vdir, data_dirs, archives, on_line):
     done = skipped = 0
     for i, p in enumerate(files, 1):
         rel = os.path.relpath(p, vdir).replace('\\', '/')
+        if rel.lower().endswith('_f.mp3'):               # звертання до героїні: актор той самий
+            rel = rel[:-6] + '.mp3'
         src = find(rel)
         if src is None:
             skipped += 1                                 # оригіналу нема: лишаємо дубляж

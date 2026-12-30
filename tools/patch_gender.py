@@ -26,6 +26,10 @@ SCVR "<n>1380", значення INTV 1 - жінка; так у 77 ваніль�
     жінка-NPC в ONAM), переписуємо на місці: її «я» в жіночому роді
     (feminine(текст, 'я')). Переклад іде за англійським текстом, тож без
     цього «I'm busy» жінки звучало «я зайнятий»;
+  * якщо стоїть наша озвучка й у ній є жіночий варіант звертання
+    (`…_f.mp3`: «бретонко» замість «бретонцю»), жіноча копія грає його;
+    без озвучки - оригінальний звук. Тому після зміни озвучки встановлювач
+    запускає цей крок знову;
   * у репліці вже шість умов - місця для сьомої нема, лишаємо як є;
   * повторний запуск не дублює: якщо копія з цим INAM уже є, пропускаємо.
 
@@ -84,6 +88,10 @@ def female_copy(subs, new_id, fem_text, next_id):
             sd = next_id + b'\0'                         # рушій читає INAM, PNAM, NNAM, DATA саме в цьому порядку
         elif st == b'NAME':
             sd = fem_text + (b'\0' if subs[i][1].endswith(b'\0') else b'')
+        elif st == b'SNAM':
+            alt = female_sound(zs(sd))                   # героїні - голос, звернений до неї
+            if alt:
+                sd = alt + (b'\0' if sd.endswith(b'\0') else b'')
         out.append((st, sd))
         if not cond_done and i == (last_cond if last_cond is not None else name_at):
             out.append((b'SCVR', bytes([free]) + b'1380'))
@@ -110,6 +118,48 @@ def female_npcs(paths_):
                     sex[nid] = bool(struct.unpack('<I', fl[:4])[0] & 1)
             pos += 16 + size
     return {k for k, v in sex.items() if v}
+
+
+VOICE_F = None         # шляхи 'vo/a/m/atk_am008_f.mp3' жіночих варіантів у встановленій озвучці
+F_SUFFIX = '_f'
+
+
+def voice_female_files():
+    """Жіночі варіанти звертань у пакеті озвучки, якщо він стоїть (дубляж чи закадровий).
+
+    Без пакета жіноча копія лишається з оригінальним звуком актора, інакше
+    героїня чула б тишу там, де герой чує голос."""
+    global VOICE_F
+    if VOICE_F is not None:
+        return VOICE_F
+    VOICE_F = set()
+    try:
+        import json
+        cfg = json.load(open(os.path.join(MODROOT, 'config.json'), encoding='utf-8')).get('openmw_cfg')
+        vdir = os.path.join(os.path.dirname(cfg), 'mods', 'morrowind-ukrainian-voice')
+        state = json.loads(open(os.path.join(vdir, '.ukrainian-voice'), encoding='utf-8').read() or '{}')
+    except (OSError, ValueError, TypeError, AttributeError):
+        return VOICE_F
+    if state.get('mode') not in ('dub', 'voiceover'):
+        return VOICE_F
+    root = os.path.join(vdir, 'sound')
+    for r, _, fs in os.walk(root):
+        for fn in fs:
+            if fn.lower().endswith(F_SUFFIX + '.mp3'):
+                VOICE_F.add(os.path.relpath(os.path.join(r, fn), root).replace('\\', '/').lower())
+    return VOICE_F
+
+
+def female_sound(snam):
+    """SNAM жіночої копії: варіант «_f», якщо він є в озвучці, інакше той самий."""
+    rel = snam.decode('cp1251', 'replace').replace('\\', '/').lower()
+    if not rel.endswith('.mp3'):
+        return None
+    alt = rel[:-4] + F_SUFFIX + '.mp3'
+    if alt not in voice_female_files():
+        return None
+    raw = snam.decode('cp1251', 'replace')
+    return (raw[:-4] + F_SUFFIX + raw[-4:]).encode('cp1251')
 
 
 def speaker_female(f):

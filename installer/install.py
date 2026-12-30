@@ -1838,6 +1838,7 @@ def install_voice(cfg, mod_dir, mode):
         write_cfg(cfg, voice.set_data_line(read_cfg(cfg), vdir, mod_dir, remove=True))
         if removed:
             out('Озвучку вилучено, в грі знову голоси акторів.')
+            refresh_gender(mod_dir)
         return 0
     word = 'дубляж' if mode == 'dub' else 'закадровий переклад'
     state = voice.read_state(os.path.join(vdir, voice.MARKER)) or {}
@@ -1878,9 +1879,20 @@ def install_voice(cfg, mod_dir, mode):
             out('Переклад поставлено, грати можна й без неї.')
         return 1
     write_cfg(cfg, voice.set_data_line(read_cfg(cfg), vdir, mod_dir))
+    refresh_gender(mod_dir)
     out('Озвучка: %s. Повернути голоси акторів: вибери «без» і натисни «Змінити озвучку»,'
         ' або вимкни теку %s у лаунчері.' % (word, voice.DIR_NAME))
     return 0
+
+
+def refresh_gender(mod_dir):
+    """Жіночі копії реплік беруть звук «_f» лише з установленої озвучки,
+    тож після її зміни крок «рід» треба пройти знову (кілька секунд)."""
+    if not os.path.isfile(os.path.join(mod_dir, 'tools', 'patch_gender.py')):
+        return
+    built, _ = run_steps(mod_dir, [('рід', 'tools/patch_gender.py', ['--apply'])])
+    if not built:
+        out('Звертання до героїні в озвучці не оновлено: крок «рід» не вдався.')
 
 
 def change_voice(cfg):

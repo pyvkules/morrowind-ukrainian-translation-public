@@ -61,6 +61,7 @@ def main():
     ap.add_argument('--redo', action='store_true')
     ap.add_argument('--voice', default='')
     ap.add_argument('--redo-before', default='')
+    ap.add_argument('--only', default='', help='файл з переліком sound/vo/... - лише їх, переробляючи')
     a = ap.parse_args()
     import torch, soundfile as sf
     torch.set_grad_enabled(False)
@@ -74,9 +75,16 @@ def main():
     g = Gen6(a.S, alpha=2.5, beta=2.0)
     log = open(os.path.join(a.out, 'log.%d.jsonl' % i), 'a', encoding='utf-8')
     t0 = time.time(); done = 0
+    only = set(open(a.only, encoding='utf-8').read().split()) if a.only else None
     for t, race, sex in mine:
         if a.voice and '%s|%d' % (race, sex) != a.voice:
             continue
+        if only is not None:
+            if t['file'] not in only:
+                continue
+            path = os.path.join(a.out, *t['file'].split('/'))
+            if os.path.exists(path):
+                os.replace(path, path + '.prev')          # переробити: старий лишається поруч
         rel = os.path.join(*t['file'].split('/'))   # рушій не розрізняє регістр
         path = os.path.join(a.out, rel)
         if os.path.exists(path):
