@@ -75,7 +75,7 @@ def main():
     g = Gen6(a.S, alpha=2.5, beta=2.0)
     log = open(os.path.join(a.out, 'log.%d.jsonl' % i), 'a', encoding='utf-8')
     t0 = time.time(); done = 0
-    only = set(open(a.only, encoding='utf-8').read().split()) if a.only else None
+    only = {l.strip() for l in open(a.only, encoding='utf-8') if l.strip()} if a.only else None   # у назвах бувають пробіли
     for t, race, sex in mine:
         if a.voice and '%s|%d' % (race, sex) != a.voice:
             continue

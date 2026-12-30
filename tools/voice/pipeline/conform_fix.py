@@ -243,7 +243,7 @@ def main():
     files = sorted(set(rows) | {os.path.relpath(p, old).replace('\\', '/')
                                 for p in glob.glob(os.path.join(old, 'sound', '**', '*.mp3'), recursive=True)})
     if '--only' in sys.argv:                            # перелік файлів (проба на вибірці)
-        want = set(open(sys.argv[sys.argv.index('--only') + 1], encoding='utf-8').read().split())
+        want = {l.strip() for l in open(sys.argv[sys.argv.index('--only') + 1], encoding='utf-8') if l.strip()}   # у назвах бувають пробіли
         files = [f for f in files if f in want]
     for f in files:
         out = os.path.join(dst, f)
