@@ -17,6 +17,7 @@
 Вихід 1, якщо хоч одна перевірка впала.
 """
 import io
+import json
 import os
 import shutil
 import sys
@@ -126,6 +127,29 @@ def main():
         io.open(os.path.join(vdir, 'mine.txt'), 'w').write('чуже')
         code = install.install_voice(cfg, mod_dir, 'dub')
         check('чужу теку не перезаписано', code == 1 and os.path.isfile(os.path.join(vdir, 'mine.txt')))
+        # 9. жіноча копія репліки бере звук «_f» лише з установленої озвучки
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
+        keep = sys.stdout
+        import patch_gender as pg                       # він підміняє stdout на свій
+        theirs, sys.stdout = sys.stdout, keep
+        if theirs is not keep:
+            theirs.detach()                             # інакше, прибираючи його, Python закриє спільний буфер
+        mr = os.path.join(root, 'tr'); os.makedirs(mr)
+        io.open(os.path.join(mr, 'config.json'), 'w', encoding='utf-8').write(json.dumps({'openmw_cfg': cfg}))
+        pg.MODROOT = mr
+        def fs(mode, files):
+            if os.path.exists(vdir):
+                shutil.rmtree(vdir)
+            os.makedirs(os.path.join(vdir, 'sound', 'vo', 'a', 'm'))
+            voice.write_state(os.path.join(vdir, voice.MARKER), {'mode': mode})
+            for f in files:
+                io.open(os.path.join(vdir, 'sound', 'vo', 'a', 'm', f), 'wb').write(b'x')
+            pg.VOICE_F = None
+            return pg.female_sound(b'vo\\a\\m\\Atk_AM008.mp3')
+        check('жіноча копія: є «_f» у дубляжі', fs('dub', ['atk_am008_f.mp3']) == b'vo\\a\\m\\Atk_AM008_f.mp3')
+        check('жіноча копія: «_f» у закадровому', fs('voiceover', ['atk_am008_f.mp3']) is not None)
+        check('жіноча копія: нема «_f» - оригінальний звук', fs('dub', ['atk_am009_f.mp3']) is None)
+        check('жіноча копія: без озвучки - оригінальний звук', fs('none', ['atk_am008_f.mp3']) is None)
     finally:
         shutil.rmtree(root, ignore_errors=True)
     print()
