@@ -126,6 +126,7 @@ def mos(x):
         return None
     if _SQ is None:
         torch.set_grad_enabled(False)
+        torch.set_num_threads(int(os.environ.get('CF_THREADS', '0')) or torch.get_num_threads())
         _SQ = torchaudio.pipelines.SQUIM_OBJECTIVE.get_model()
     y = torchaudio.functional.resample(torch.from_numpy(x.astype(np.float32)).unsqueeze(0), FS, 16000)
     return round(float(_SQ(y)[1]), 2)
@@ -242,6 +243,11 @@ def main():
     t0 = time.time(); done = 0
     files = sorted(set(rows) | {os.path.relpath(p, old).replace('\\', '/')
                                 for p in glob.glob(os.path.join(old, 'sound', '**', '*.mp3'), recursive=True)})
+    if '--part' in sys.argv:                            # --part 0/4: кожен процес бере свою чверть
+        i, n = map(int, sys.argv[sys.argv.index('--part') + 1].split('/'))
+        files = files[i::n]
+        logp = os.path.join(dst, 'fix.%d.jsonl' % i)
+        log = open(logp, 'a', encoding='utf-8')
     if '--only' in sys.argv:                            # перелік файлів (проба на вибірці)
         want = {l.strip() for l in open(sys.argv[sys.argv.index('--only') + 1], encoding='utf-8') if l.strip()}   # у назвах бувають пробіли
         files = [f for f in files if f in want]
