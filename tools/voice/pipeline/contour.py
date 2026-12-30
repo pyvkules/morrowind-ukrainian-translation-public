@@ -252,3 +252,69 @@ def shift_pitch(x, fs, f0, st):
     y = call(parselmouth.Sound(x, fs), 'Change gender', lo, hi * 2, 1.0, float(f0 * 2 ** (st / 12)), 1.0, 1.0)
     y = np.asarray(y.values[0], dtype=np.float64)
     return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
+
+
+# --- тремтіння голосу ---------------------------------------------------------------
+
+def tremor(x, fs):
+    """(висота, гучність): глибина коливань 3-9 Гц - півтони й дБ (СКВ), або None.
+
+    Ниття, плач, старечий голос тремтять; рівний синтез - ні. Криву висоти
+    (озвучені відрізки ≥ 0.25 с) і гучності фільтруємо до 3-9 Гц і беремо
+    середньоквадратичне."""
+    import parselmouth
+    p = parselmouth.Sound(x, fs).to_pitch(time_step=0.01, pitch_floor=60, pitch_ceiling=600)
+    f = p.selected_array['frequency']
+    def band(sig):
+        if len(sig) < 25:
+            return None
+        S = np.fft.rfft(sig - np.mean(sig)); fr = np.fft.rfftfreq(len(sig), 0.01)
+        S[(fr < 3) | (fr > 9)] = 0
+        return float(np.sqrt(np.mean(np.fft.irfft(S, len(sig)) ** 2)))
+    segs, cur = [], []
+    for v in f:
+        if v > 0:
+            cur.append(v)
+        else:
+            if len(cur) >= 25:
+                segs.append(np.array(cur))
+            cur = []
+    if len(cur) >= 25:
+        segs.append(np.array(cur))
+    pt = [band(12 * np.log2(s / np.median(s))) for s in segs]
+    pt = [v for v in pt if v is not None]
+    n = int(fs * 0.01); m = len(x) // n
+    e = 20 * np.log10(np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1)) + 1e-9)
+    sp = e > e.max() - 25
+    et = band(e[sp]) if sp.sum() >= 25 else None
+    return (float(np.median(pt)) if pt else None, et)
+
+
+TREMOR_MIN, TREMOR_MAX = 0.25, 1.5     # півтонів: поріг різниці й найбільше додане
+
+
+def add_tremor(x, fs, f0_hint, add_st, seed=5):
+    """Додати тремтіння висоти: шум 3.5-7 Гц із СКВ add_st півтонів (PSOLA)."""
+    import parselmouth
+    from parselmouth.praat import call
+    lo, hi = (60, 300) if f0_hint < 170 else (100, 500)
+    snd = parselmouth.Sound(x, fs)
+    man = call(snd, 'To Manipulation', FS_STEP, lo, hi)
+    pt = call(man, 'Extract pitch tier')
+    n = int(call(pt, 'Get number of points'))
+    if n < 8:
+        return None
+    tt = np.array([call(pt, 'Get time from index', i + 1) for i in range(n)])
+    ff = np.array([call(pt, 'Get value at index', i + 1) for i in range(n)])
+    grid = np.arange(0, float(snd.xmax) + 0.01, 0.01)
+    rng = np.random.default_rng(seed)
+    S = np.fft.rfft(rng.standard_normal(len(grid))); fr = np.fft.rfftfreq(len(grid), 0.01)
+    S[(fr < 3.5) | (fr > 7)] = 0
+    w = np.fft.irfft(S, len(grid)); w *= add_st / (np.sqrt(np.mean(w ** 2)) + 1e-12)
+    d = np.interp(tt, grid, w)
+    call(pt, 'Remove points between', 0, float(snd.xmax))
+    for a, b in zip(tt, ff * 2 ** (d / 12)):
+        call(pt, 'Add point', float(a), float(np.clip(b, lo * 0.8, hi * 1.2)))
+    call([pt, man], 'Replace pitch tier')
+    y = np.asarray(call(man, 'Get resynthesis (overlap-add)').values[0], dtype=np.float64)
+    return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))

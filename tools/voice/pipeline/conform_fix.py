@@ -187,6 +187,14 @@ def correct(x, fx, ours, orig=None):
             x = widen_pitch(x, fx['rng'], ours['f0']); done['rng'] = round(fx['rng'], 2)
         except Exception as ex:                          # noqa: BLE001 - лишаємо без розтягу
             done['rng_err'] = str(ex)[:60]
+    if 'tremor' in fx and ours.get('f0'):
+        import contour
+        try:
+            y = contour.add_tremor(x, FS, ours['f0'], fx['tremor'])
+            if y is not None:
+                x = y; done['tremor'] = round(fx['tremor'], 2)
+        except Exception as ex:                          # noqa: BLE001
+            done['tremor_err'] = str(ex)[:60]
     if 'bright' in fx:
         x, db = brighten(x, fx['bright']); done['tilt_db_oct'] = round(db, 2)
     return x, done
@@ -249,9 +257,16 @@ def main():
                 orig = vp.load(t['orig']); fx['shape'] = True
             except Exception:                            # noqa: BLE001
                 orig = None
+        if orig is not None:
+            # ниття, плач, старечий голос тремтять; рівний синтез - ні
+            import contour
+            to, tu = contour.tremor(orig, FS)[0], contour.tremor(base, FS)[0]
+            if to and tu and to - tu > contour.TREMOR_MIN:
+                fx['tremor'] = float(min(contour.TREMOR_MAX, (to ** 2 - tu ** 2) ** 0.5))
         if SHAPE and orig is not None:
             fx['energy'] = True
-        ladder = (('pitch', 'pause', 'pause_up', 'tempo', 'shape', 'energy', 'bright'),
+        ladder = (('pitch', 'pause', 'pause_up', 'tempo', 'shape', 'energy', 'tremor', 'bright'),
+                  ('pitch', 'pause', 'pause_up', 'shape', 'energy', 'tremor', 'bright'),
                   ('pitch', 'pause', 'pause_up', 'shape', 'energy', 'bright'),
                   ('pitch', 'pause', 'pause_up', 'shape', 'bright'), ('pitch', 'pause', 'pause_up', 'rng', 'bright'),
                   ('pause', 'pause_up', 'bright'), ('pause', 'pause_up'))
