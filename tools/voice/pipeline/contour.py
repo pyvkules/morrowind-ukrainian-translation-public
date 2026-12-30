@@ -226,3 +226,29 @@ def stretch_pauses(x, fs, ratio, pauses_fn):
         out.append(x[last:s + L // 2]); out.append(fill); last = s + L // 2
     out.append(x[last:])
     return np.concatenate(out)
+
+
+# --- крик -----------------------------------------------------------------------
+
+SHOUT_DIALS = ('Flee', 'Hit', 'Attack', 'Thief')
+SHOUT_MIN, SHOUT_SHARE, SHOUT_MAX = 5.0, 0.7, 8.0   # півтонів: поріг, частка різниці, найбільше
+
+
+def shout_shift(orig_f0, ours_f0):
+    """На скільки півтонів підняти (опустити) голос у крику, або 0."""
+    if not orig_f0 or not ours_f0:
+        return 0.0
+    d = 12 * np.log2(orig_f0 / ours_f0)
+    if abs(d) < SHOUT_MIN:
+        return 0.0
+    return float(np.clip(SHOUT_SHARE * d, -SHOUT_MAX / 2, SHOUT_MAX))
+
+
+def shift_pitch(x, fs, f0, st):
+    """Висота на st півтонів, форманти ті самі (Praat «Change gender»)."""
+    import parselmouth
+    from parselmouth.praat import call
+    lo, hi = (60, 300) if f0 < 170 else (100, 500)
+    y = call(parselmouth.Sound(x, fs), 'Change gender', lo, hi * 2, 1.0, float(f0 * 2 ** (st / 12)), 1.0, 1.0)
+    y = np.asarray(y.values[0], dtype=np.float64)
+    return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))

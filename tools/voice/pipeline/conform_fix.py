@@ -160,6 +160,12 @@ def correct(x, fx, ours, orig=None):
                 fx = {k: v for k, v in fx.items() if k != 'rng'}
         except Exception as ex:                          # noqa: BLE001
             done['shape_err'] = str(ex)[:60]
+    if 'pitch' in fx and ours.get('f0'):
+        import contour
+        try:
+            x = contour.shift_pitch(x, FS, ours['f0'], fx['pitch']); done['pitch'] = round(fx['pitch'], 1)
+        except Exception as ex:                          # noqa: BLE001
+            done['pitch_err'] = str(ex)[:60]
     if 'pause_up' in fx:
         import contour
         x = contour.stretch_pauses(x, FS, fx['pause_up'], vp.pauses); done['pause_up'] = round(fx['pause_up'], 2)
@@ -232,6 +238,10 @@ def main():
         if not ours or 'error' in ours:
             ours = M.get(f) or {}
         fx = factors(t['m'], ours)
+        if t.get('dial') in __import__('contour').SHOUT_DIALS:
+            sh = __import__('contour').shout_shift(t['m'].get('f0'), ours.get('f0'))
+            if sh:
+                fx['pitch'] = sh                         # крик: актор кричить високо, синтез - спокійно
         m0 = mos(base)
         orig = None
         if (SHAPE or ROOM) and t.get('orig') and os.path.isfile(t['orig']):
@@ -241,8 +251,9 @@ def main():
                 orig = None
         if SHAPE and orig is not None:
             fx['energy'] = True
-        ladder = (('pause', 'pause_up', 'tempo', 'shape', 'energy', 'bright'), ('pause', 'pause_up', 'shape', 'energy', 'bright'),
-                  ('pause', 'pause_up', 'shape', 'bright'), ('pause', 'pause_up', 'rng', 'bright'),
+        ladder = (('pitch', 'pause', 'pause_up', 'tempo', 'shape', 'energy', 'bright'),
+                  ('pitch', 'pause', 'pause_up', 'shape', 'energy', 'bright'),
+                  ('pitch', 'pause', 'pause_up', 'shape', 'bright'), ('pitch', 'pause', 'pause_up', 'rng', 'bright'),
                   ('pause', 'pause_up', 'bright'), ('pause', 'pause_up'))
         for keep in ladder:
             if 'shape' in keep and 'shape' not in fx:
