@@ -114,7 +114,8 @@ for i, name in uk.items():
     if rx is None:
         continue
     forms = {m.group(1) for m in rx.finditer(corpus)}
-    forms = {f for f in forms if abs(len(f) - len(name)) <= 3}
+    # each word may change by up to MAX_SUF letters ("Дагот Ур" -> "Даготом Уром")
+    forms = {f for f in forms if abs(len(f) - len(name)) <= MAX_SUF * max(1, len(stems))}
     forms.discard(name)
     forms = {f for f in forms if f.lower() not in canonical}   # never steal another topic
     forms = {f for f in forms if suffix_ok(f, stems)}
