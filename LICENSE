@@ -1,0 +1,39 @@
+Український переклад Morrowind (morrowind-ukrainian-translation)
+
+Український текст цього проєкту поширюється на умовах ліцензії
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+Повний текст ліцензії: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Сюди належать переклади реплік, книг, назв, інтерфейсу й написів на мапах
+(tools/uk, tools/books/uk_books.json, tools/items, tools/topics, tools/gmst,
+tools/maps, l10n та інші файли з українським текстом), а також довідники
+CONVENTIONS.md і PROGRESS.md.
+
+Можна копіювати, поширювати, змінювати й використовувати цей текст для
+будь-якої мети, зокрема як основу для озвучки, за однієї умови: вказати
+джерело. Наприклад:
+
+    Текст: «Український переклад Morrowind»,
+    https://github.com/pyvkules/morrowind-ukrainian-translation-public,
+    CC BY 4.0
+
+і позначити, якщо текст змінено.
+
+Ліцензія НЕ поширюється на англійський оригінал, ігрові дані, звуки й
+текстури Morrowind, Tribunal і Bloodmoon (належать Bethesda Softworks), а
+також на моди та їхні тексти (належать їхнім авторам). Ці дані тут не
+поширюються й не ліцензуються.
+
+---
+
+Ukrainian translation of Morrowind
+
+The Ukrainian text of this project is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+This covers the project's own Ukrainian text only. The English original and
+the game data of Morrowind, Tribunal and Bloodmoon belong to Bethesda
+Softworks; mods and their text belong to their authors. They are neither
+distributed nor licensed here.
