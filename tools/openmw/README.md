@@ -57,6 +57,17 @@ https://gitlab.com/OpenMW/openmw/-/merge_requests/5934, гілка
 діапазону латиниці. Локальна копія гілки: `E:\Morrowind\OpenMW\openmw-src`
 (неглибокий клон, `--depth 5`).
 
+1 січня 2027: на прохання рецензентів три коміти (контролер у покажчику
+на наявних літерах, українські літери в DejaVu, контролер у російському
+покажчику). CI на них упав 12 збірками, але не через нас: помилка в
+`components/myguiplatform/myguidatamanager.hpp` (новіший MyGUI в образі CI).
+Upstream це вже виправив, тож у гілку злито `upstream/master` (e34dfab4,
+злиття, не rebase, бо force push заборонено). Після цього всі Linux-збірки
+й тести пройшли (22 успішні). Упали лише дві, і теж не через нас:
+`TriggerNinja` хоче секрет `GITLAB_ACCESS_TOKEN`, якого у форку нема, а
+`Fedora_GCC_Ninja` не може завантажити bullet 3.25 з GitHub (404).
+Windows-збірки на момент запису ще йшли.
+
 ## Як подати в OpenMW
 
 OpenMW приймає звернення й зміни на GitLab: https://gitlab.com/OpenMW/openmw
