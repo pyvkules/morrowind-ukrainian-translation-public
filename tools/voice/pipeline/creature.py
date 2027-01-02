@@ -14,7 +14,7 @@
   sub      - копія голосу на октаву нижче з тими самими формантами (маса);
   subharm  - субгармоніка: сусідні періоди голосу по черзі гучніші й тихіші
              (коливання на f0/2, як у несправжніх голосових складок);
-  growl    - гарчання: тональне збудження (пилка й імпульси точно на f0/2, трохи шуму),
+  growl    - гарчання: майже періодичні м'які поштовхи на f0/2 з шумом у їхньому ритмі,
              пропущене крізь обвідну цього ж голосу, лише на голосних, тож
              воно вимовляє ті самі звуки, а не шумить поверх;
   rough    - шорсткість: випадкова модуляція 15-45 Гц на голосних, розмиває
@@ -209,19 +209,22 @@ def growl_layer(x, sr, voiced, rms, seed, f0=None, drive=0.0, noise=0.12):
     n = len(x)
     # поштовхи: імпульси з нерівним кроком, розмиті до 2-3 мс
     ff = f0_track(f0, voiced, n) if f0 is not None else np.full(n, 110.0)
-    # тональне збудження: рівні імпульси точно на f0/2 (як несправжні складки),
-    # без розкиду в кроці - розкид давав булькання, а шум - хрипіння
-    ph = np.cumsum(ff / 2) / sr
-    saw = 2 * (ph - np.floor(ph)) - 1                     # пилка на f0/2, багата гармоніками
-    pulse = np.diff(np.floor(ph), prepend=0) * 1.0
-    k = np.hanning(int(0.003 * sr) | 1); pulse = np.convolve(pulse, k / k.sum(), 'same')
-    exc = 0.6 * saw + 0.4 * pulse / (pulse.max() + 1e-9) + noise * rng.standard_normal(n)
+    # майже періодичні м'які поштовхи на f0/2 (розкид кроку 4%): рівна пилка
+    # звучала електрично, розкид 15% - булькав; шум лише в ритмі поштовхів
+    # (як у справжніх складок), а не рівним шипінням - воно хрипіло
+    pulses = np.zeros(n); t = 0.0
+    while t < n:
+        pulses[int(t)] = max(0.0, 1.0 + 0.15 * rng.standard_normal())
+        t += sr / (ff[int(t)] / 2) * (1 + 0.04 * rng.standard_normal())
+    k = np.hanning(int(0.006 * sr) | 1); pulses = np.convolve(pulses, k / k.max(), 'same')
+    pulses /= (pulses.max() + 1e-9)
+    exc = rng.standard_normal(n) * (noise + pulses) + 0.5 * pulses
     # крос-синтез: збудження з обвідною голосу
     E = stft(exc); X = stft(x)
     env = envelope(np.abs(X))
     Y = E / (envelope(np.abs(E)) + 1e-9) * env
     y = istft(Y, n)
-    y = sosfiltfilt(butter(4, [150, 2200], btype='band', fs=sr, output='sos'), y)   # смуга гарчання, без дзвону згори
+    y = sosfiltfilt(butter(4, [150, 1800], btype='band', fs=sr, output='sos'), y)   # смуга гарчання, без дзвону згори
     if drive:                                    # тепле перевантаження лише шару гарчання
         pk = np.abs(y).max() + 1e-9
         y = np.tanh((1 + 5 * drive) * y / pk) * pk
@@ -271,7 +274,7 @@ def subharm(x, sr, voiced, f0, depth, seed, ratio=2):
     ff = f0_track(f0, voiced, n)
     ph = 2 * np.pi * np.cumsum(ff / ratio) / sr
     slow = sosfiltfilt(butter(2, 2, fs=sr, output='sos'), rng.standard_normal(n))
-    slow = 0.92 + 0.08 * slow / (np.abs(slow).max() + 1e-9)     # майже стала глибина: пливе - булькає
+    slow = 0.85 + 0.15 * slow / (np.abs(slow).max() + 1e-9)     # пливе помірно: сильно - булькає, стала - електрично
     v = np.clip(np.convolve(frames_to_samples(voiced.astype(float), n), np.hanning(int(0.03 * sr)) / (0.015 * sr), 'same'), 0, 1)
     return x * (1 + depth * slow * v * np.cos(ph))
 
