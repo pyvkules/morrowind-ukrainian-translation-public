@@ -14,7 +14,7 @@
   sub      - копія голосу на октаву нижче з тими самими формантами (маса);
   subharm  - субгармоніка: сусідні періоди голосу по черзі гучніші й тихіші
              (коливання на f0/2, як у несправжніх голосових складок);
-  growl    - гарчання: шумове збудження з поштовхами на половині висоти голосу,
+  growl    - гарчання: тональне збудження (пилка й імпульси точно на f0/2, трохи шуму),
              пропущене крізь обвідну цього ж голосу, лише на голосних, тож
              воно вимовляє ті самі звуки, а не шумить поверх;
   rough    - шорсткість: випадкова модуляція 15-45 Гц на голосних, розмиває
@@ -203,18 +203,19 @@ def sub_layer(x):
     return pitch_shift(x, -12)
 
 
-def growl_layer(x, sr, voiced, rms, seed, f0=None, drive=0.0):
+def growl_layer(x, sr, voiced, rms, seed, f0=None, drive=0.0, noise=0.12):
     """Шум з нерівними поштовхами 30-60 Гц крізь обвідну голосу, лише на голосних."""
     rng = np.random.default_rng(seed)
     n = len(x)
     # поштовхи: імпульси з нерівним кроком, розмиті до 2-3 мс
     ff = f0_track(f0, voiced, n) if f0 is not None else np.full(n, 110.0)
-    pulses = np.zeros(n); t = 0
-    while t < n:                                   # поштовхи на половині висоти голосу, з тремтінням
-        pulses[int(t)] = max(0.0, 1.0 + 0.4 * rng.standard_normal())
-        t += sr / (ff[int(t)] / 2) * rng.uniform(0.85, 1.15)
-    k = np.hanning(int(0.004 * sr) | 1); pulses = np.convolve(pulses, k / k.sum(), 'same')
-    exc = rng.standard_normal(n) * (0.25 + pulses * 8)
+    # тональне збудження: рівні імпульси точно на f0/2 (як несправжні складки),
+    # без розкиду в кроці - розкид давав булькання, а шум - хрипіння
+    ph = np.cumsum(ff / 2) / sr
+    saw = 2 * (ph - np.floor(ph)) - 1                     # пилка на f0/2, багата гармоніками
+    pulse = np.diff(np.floor(ph), prepend=0) * 1.0
+    k = np.hanning(int(0.003 * sr) | 1); pulse = np.convolve(pulse, k / k.sum(), 'same')
+    exc = 0.6 * saw + 0.4 * pulse / (pulse.max() + 1e-9) + noise * rng.standard_normal(n)
     # крос-синтез: збудження з обвідною голосу
     E = stft(exc); X = stft(x)
     env = envelope(np.abs(X))
@@ -269,8 +270,8 @@ def subharm(x, sr, voiced, f0, depth, seed, ratio=2):
     n = len(x); rng = np.random.default_rng(seed + 3)
     ff = f0_track(f0, voiced, n)
     ph = 2 * np.pi * np.cumsum(ff / ratio) / sr
-    slow = sosfiltfilt(butter(2, 6, fs=sr, output='sos'), rng.standard_normal(n))
-    slow = 0.7 + 0.3 * slow / (np.abs(slow).max() + 1e-9)
+    slow = sosfiltfilt(butter(2, 2, fs=sr, output='sos'), rng.standard_normal(n))
+    slow = 0.92 + 0.08 * slow / (np.abs(slow).max() + 1e-9)     # майже стала глибина: пливе - булькає
     v = np.clip(np.convolve(frames_to_samples(voiced.astype(float), n), np.hanning(int(0.03 * sr)) / (0.015 * sr), 'same'), 0, 1)
     return x * (1 + depth * slow * v * np.cos(ph))
 
