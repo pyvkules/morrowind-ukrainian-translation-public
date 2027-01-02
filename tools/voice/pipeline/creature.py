@@ -9,6 +9,8 @@
 
   formant  - деформація обвідної спектра в STFT (висота не рухається);
   pitch    - зсув висоти з поверненням формант на місце;
+  world=1  - висота, форманти, breath (неперіодичність, хрип) і jitter через
+             вокодер WORLD: природніше на великих зсувах;
   sub      - копія голосу на октаву нижче з тими самими формантами (маса);
   subharm  - субгармоніка: сусідні періоди голосу по черзі гучніші й тихіші
              (коливання на f0/2, як у несправжніх голосових складок);
@@ -154,12 +156,41 @@ def resample_shift(x, semis):
     return y, r
 
 
-def pitch_shift(x, semis):
-    """Висота без формант: зсув разом, тоді форманти назад."""
+def pitch_shift(x, semis, sr=24000):
+    """Висота без формант: перекладення періодів (PSOLA у Praat), без фазового
+    вокодера, що дає металевий призвук."""
     if abs(semis) < 0.05:
         return x
-    y, r = resample_shift(x, semis)
-    return formant_shift(y, 1 / r)
+    import parselmouth
+    from parselmouth.praat import call
+    snd = parselmouth.Sound(x, sampling_frequency=sr)
+    pitch = snd.to_pitch(pitch_floor=50, pitch_ceiling=500).selected_array['frequency']
+    med = float(np.median(pitch[pitch > 0])) if (pitch > 0).any() else 120.0
+    y = call(snd, 'Change gender', 50, 500, 1.0, med * 2 ** (semis / 12), 1.0, 1.0).values[0]
+    return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
+
+
+def world(x, sr, semis=0.0, formant=1.0, breath=0.0, jitter=0.0, seed=0):
+    """Перебудова голосу вокодером WORLD: висота, форманти й неперіодичність
+    окремо. Великі зсуви висоти звучать природніше, ніж PSOLA; хрип -
+    підняття неперіодичності самого голосу (breath 0..1), а не доданий шум;
+    jitter - нерівність висоти від періоду до періоду (частка)."""
+    import pyworld as pw
+    x = np.ascontiguousarray(x, dtype=np.float64)
+    f0, t = pw.harvest(x, sr, f0_floor=50, f0_ceil=500, frame_period=5.0)
+    sp = pw.cheaptrick(x, f0, t, sr)
+    ap = pw.d4c(x, f0, t, sr)
+    f = f0 * 2 ** (semis / 12)
+    if jitter:
+        rng = np.random.default_rng(seed + 4)
+        f = np.where(f > 0, f * (1 + jitter * rng.standard_normal(len(f))), 0)
+    if abs(formant - 1) > 1e-3:
+        k = np.arange(sp.shape[1]); src = k / formant
+        sp = np.stack([np.interp(src, k, row, right=row[-1]) for row in sp])
+    if breath:
+        ap = np.clip(ap + breath * (1 - ap) * 0.6, 0, 0.999)   # ближче до шуму, але голос лишається
+    y = pw.synthesize(np.ascontiguousarray(f), np.ascontiguousarray(sp), np.ascontiguousarray(ap), sr, frame_period=5.0)
+    return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
 
 
 def sub_layer(x):
@@ -291,10 +322,13 @@ def process(x, sr, p, seed=0):
     """x - float64 моно; p - пресет. Вихід тієї ж гучності (RMS), що й вхід."""
     rms0 = np.sqrt(np.mean(x ** 2)) + 1e-9
     x = x.astype(np.float64)
-    if p.get('pitch'):
-        x = pitch_shift(x, p['pitch'])
-    if p.get('formant', 1.0) != 1.0:
-        x = formant_shift(x, p['formant'])
+    if p.get('engine') == 'world' or p.get('world'):
+        x = world(x, sr, p.get('pitch', 0.0), p.get('formant', 1.0), p.get('breath', 0.0), p.get('jitter', 0.0), seed)
+    else:
+        if p.get('pitch'):
+            x = pitch_shift(x, p['pitch'], sr)
+        if p.get('formant', 1.0) != 1.0:
+            x = formant_shift(x, p['formant'])
     rms, voiced, f0 = voicing(x, sr)
     y = x.copy()
     if p.get('sub') is not None:
