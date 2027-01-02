@@ -10,7 +10,10 @@
   formant  - деформація обвідної спектра в STFT (висота не рухається);
   pitch    - зсув висоти з поверненням формант на місце;
   world=1  - висота, форманти, breath (неперіодичність, хрип) і jitter через
-             вокодер WORLD: природніше на великих зсувах;
+             вокодер WORLD: природніше на великих зсувах; там само f0_range
+             (розмах інтонації), ap_low (<1 - періодичніший низ), env_eq (дБ по
+             смугах LTAS - вирівнювання до оригіналу раси), h1 (дБ, тихіша перша
+             гармоніка - напружений голос);
   sub      - копія голосу на октаву нижче з тими самими формантами (маса);
   subharm  - субгармоніка: сусідні періоди голосу по черзі гучніші й тихіші
              (коливання на f0/2, як у несправжніх голосових складок);
@@ -40,7 +43,11 @@ N_FFT, HOP = 1024, 256
 
 # стартові пресети: голос раси -> шари
 RACE = {
-    'Orc|0':      dict(formant=0.90, subharm=0.55, growl=-7, rough=0.15, fry=0.3, low=3),
+    # Orc|0 підігнано за замірами 30 реплік (research/voice/growl_anatomy.py, 02.01.2027):
+    # висота, розмах, субгармоніки, HNR і усереднений спектр - як в оригіналі
+    'Orc|0':      dict(world=1, pitch=-8, formant=1.0, f0_range=1.25, ap_low=0.6, h1=3.5, subharm=0.28,
+                       env_eq=[-4, -3, -4.6, -5.3, -4.0, -3.8, -4.2, -2.5, -1.4, -1.7, -2.4, -3.0, -2.3,
+                               -0.1, 0.5, -1.9, -2.9, -0.4, 2.1, -0.7, -2.0, 0]),
     'Orc|1':      dict(formant=0.95, subharm=0.3, growl=-12, rough=0.1, fry=0.2, low=1.5),
     'Dark Elf|0': dict(formant=0.97, subharm=0.35, growl=-6, rough=0.2, fry=0.4),
     'Dark Elf|1': dict(formant=0.99, subharm=0.1, growl=-15, fry=0.2),
@@ -171,7 +178,11 @@ def pitch_shift(x, semis, sr=24000):
     return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
 
 
-def world(x, sr, semis=0.0, formant=1.0, breath=0.0, jitter=0.0, seed=0):
+THIRD = 100 * 2 ** (np.arange(0, 22) / 3)          # смуги LTAS з growl_anatomy.py
+
+
+def world(x, sr, semis=0.0, formant=1.0, breath=0.0, jitter=0.0, seed=0,
+          f0_range=1.0, ap_low=1.0, env_eq=None, h1=0.0):
     """Перебудова голосу вокодером WORLD: висота, форманти й неперіодичність
     окремо. Великі зсуви висоти звучать природніше, ніж PSOLA; хрип -
     підняття неперіодичності самого голосу (breath 0..1), а не доданий шум;
@@ -182,6 +193,9 @@ def world(x, sr, semis=0.0, formant=1.0, breath=0.0, jitter=0.0, seed=0):
     sp = pw.cheaptrick(x, f0, t, sr)
     ap = pw.d4c(x, f0, t, sr)
     f = f0 * 2 ** (semis / 12)
+    if f0_range != 1.0 and (f > 0).any():             # розмах інтонації навколо медіани
+        med = np.median(f[f > 0])
+        f = np.where(f > 0, med * (f / med) ** f0_range, 0)
     if jitter:                                   # плавне тремтіння (згладжене), а не дзижчання
         rng = np.random.default_rng(seed + 4)
         j = np.convolve(rng.standard_normal(len(f)), np.hanning(7) / np.hanning(7).sum(), 'same')
@@ -191,6 +205,17 @@ def world(x, sr, semis=0.0, formant=1.0, breath=0.0, jitter=0.0, seed=0):
         sp = np.stack([np.interp(src, k, row, right=row[-1]) for row in sp])
     if breath:
         ap = np.clip(ap + breath * (1 - ap) * 0.6, 0, 0.999)   # ближче до шуму, але голос лишається
+    fr = np.fft.rfftfreq((sp.shape[1] - 1) * 2, 1 / sr)
+    if ap_low != 1.0:                                 # періодичніший (ap_low<1) чи шумніший низ до 2 кГц
+        lo = fr < 2000
+        ap[:, lo] = np.clip(ap[:, lo] * ap_low, 0.001, 0.999)
+    if env_eq is not None:                            # вирівнювання усередненого спектра: дБ по смугах THIRD
+        g = np.interp(np.log(np.maximum(fr, 50)), np.log(THIRD), np.asarray(env_eq, float))
+        sp = sp * 10 ** (g / 10)
+    if h1:                                            # напружений голос: тихіша перша гармоніка
+        for i in range(len(f)):
+            if f[i] > 0:
+                sp[i] *= 10 ** (-h1 * np.exp(-0.5 * ((fr - f[i]) / (0.35 * f[i])) ** 2) / 10)
     # верх понад 4 кГц не лишаємо строго періодичним: саме він дзижчить у WORLD
     hi = np.fft.rfftfreq((sp.shape[1] - 1) * 2, 1 / sr) > 4000
     ap[:, hi] = np.maximum(ap[:, hi], 0.55)
@@ -335,7 +360,8 @@ def process(x, sr, p, seed=0):
     rms0 = np.sqrt(np.mean(x ** 2)) + 1e-9
     x = x.astype(np.float64)
     if p.get('engine') == 'world' or p.get('world'):
-        x = world(x, sr, p.get('pitch', 0.0), p.get('formant', 1.0), p.get('breath', 0.0), p.get('jitter', 0.0), seed)
+        x = world(x, sr, p.get('pitch', 0.0), p.get('formant', 1.0), p.get('breath', 0.0), p.get('jitter', 0.0), seed,
+                  p.get('f0_range', 1.0), p.get('ap_low', 1.0), p.get('env_eq'), p.get('h1', 0.0))
     else:
         if p.get('pitch'):
             x = pitch_shift(x, p['pitch'], sr)
