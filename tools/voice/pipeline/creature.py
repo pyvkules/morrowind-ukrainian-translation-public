@@ -10,10 +10,12 @@
   formant  - деформація обвідної спектра в STFT (висота не рухається);
   pitch    - зсув висоти з поверненням формант на місце;
   sub      - копія голосу на октаву нижче з тими самими формантами (маса);
-  growl    - гарчання: шумове збудження з нерівними поштовхами 30-60 Гц,
+  subharm  - субгармоніка: сусідні періоди голосу по черзі гучніші й тихіші
+             (коливання на f0/2, як у несправжніх голосових складок);
+  growl    - гарчання: шумове збудження з поштовхами на половині висоти голосу,
              пропущене крізь обвідну цього ж голосу, лише на голосних, тож
              воно вимовляє ті самі звуки, а не шумить поверх;
-  rough    - шорсткість: випадкова модуляція 50-150 Гц на голосних, розмиває
+  rough    - шорсткість: випадкова модуляція 15-45 Гц на голосних, розмиває
              гармоніки, як хрип в оригіналах;
   fry      - вокальний фрай (рипіння) з імпульсами 40-70 Гц, найбільше в
              кінцях фраз;
@@ -35,21 +37,21 @@ N_FFT, HOP = 1024, 256
 
 # стартові пресети: голос раси -> шари
 RACE = {
-    'Orc|0':      dict(formant=0.90, sub=-9, growl=-5, rough=0.45, fry=0.6, low=3),
-    'Orc|1':      dict(formant=0.95, sub=-16, growl=-9, rough=0.3, fry=0.4, low=1.5),
-    'Dark Elf|0': dict(formant=0.97, growl=-4, rough=0.6, fry=0.6),
-    'Dark Elf|1': dict(formant=0.99, growl=-14, rough=0.15, fry=0.3),
-    'Nord|0':     dict(formant=0.93, sub=-16, rough=0.2, low=2),
-    'Nord|1':     dict(formant=0.97, rough=0.1),
-    'Khajiit|0':  dict(formant=1.04, purr=0.35, growl=-7, rough=0.4),
-    'Khajiit|1':  dict(formant=1.05, purr=0.25, growl=-14, rough=0.2),
-    'Argonian|0': dict(formant=1.05, hiss=6, growl=-7, rough=0.45, fry=0.3),
-    'Argonian|1': dict(formant=1.06, hiss=5, growl=-12, rough=0.25),
-    'Redguard|0': dict(formant=0.95, low=1.5, rough=0.1),
+    'Orc|0':      dict(formant=0.90, subharm=0.55, growl=-7, rough=0.15, fry=0.3, low=3),
+    'Orc|1':      dict(formant=0.95, subharm=0.3, growl=-12, rough=0.1, fry=0.2, low=1.5),
+    'Dark Elf|0': dict(formant=0.97, subharm=0.35, growl=-6, rough=0.2, fry=0.4),
+    'Dark Elf|1': dict(formant=0.99, subharm=0.1, growl=-15, fry=0.2),
+    'Nord|0':     dict(formant=0.93, subharm=0.15, low=2),
+    'Nord|1':     dict(formant=0.97),
+    'Khajiit|0':  dict(formant=1.04, purr=0.35, subharm=0.2, growl=-10),
+    'Khajiit|1':  dict(formant=1.05, purr=0.25, growl=-16),
+    'Argonian|0': dict(formant=1.05, hiss=6, subharm=0.25, growl=-9, rough=0.2, fry=0.2),
+    'Argonian|1': dict(formant=1.06, hiss=5, growl=-14, rough=0.1),
+    'Redguard|0': dict(formant=0.95, low=1.5, subharm=0.08),
     'Redguard|1': dict(formant=0.98),
-    'High Elf|0': dict(formant=1.02, rough=0.15),
+    'High Elf|0': dict(formant=1.02),
     'High Elf|1': dict(formant=1.03),
-    'Wood Elf|0': dict(formant=1.03, rough=0.15),
+    'Wood Elf|0': dict(formant=1.03),
     'Wood Elf|1': dict(formant=1.04),
 }
 
@@ -165,22 +167,24 @@ def sub_layer(x):
     return pitch_shift(x, -12)
 
 
-def growl_layer(x, sr, voiced, rms, seed):
+def growl_layer(x, sr, voiced, rms, seed, f0=None):
     """Шум з нерівними поштовхами 30-60 Гц крізь обвідну голосу, лише на голосних."""
     rng = np.random.default_rng(seed)
     n = len(x)
     # поштовхи: імпульси з нерівним кроком, розмиті до 2-3 мс
+    ff = f0_track(f0, voiced, n) if f0 is not None else np.full(n, 110.0)
     pulses = np.zeros(n); t = 0
-    while t < n:
-        pulses[int(t)] = 1.0 + 0.5 * rng.standard_normal()
-        t += sr / rng.uniform(30, 60)
-    k = np.hanning(int(0.003 * sr) | 1); pulses = np.convolve(pulses, k / k.sum(), 'same')
-    exc = rng.standard_normal(n) * (0.35 + pulses * 6)
+    while t < n:                                   # поштовхи на половині висоти голосу, з тремтінням
+        pulses[int(t)] = max(0.0, 1.0 + 0.4 * rng.standard_normal())
+        t += sr / (ff[int(t)] / 2) * rng.uniform(0.85, 1.15)
+    k = np.hanning(int(0.004 * sr) | 1); pulses = np.convolve(pulses, k / k.sum(), 'same')
+    exc = rng.standard_normal(n) * (0.25 + pulses * 8)
     # крос-синтез: збудження з обвідною голосу
     E = stft(exc); X = stft(x)
     env = envelope(np.abs(X))
     Y = E / (envelope(np.abs(E)) + 1e-9) * env
     y = istft(Y, n)
+    y = sosfiltfilt(butter(4, 2500, fs=sr, output='sos'), y)      # без дзвону згори
     gate = frames_to_samples(voiced.astype(float), n)
     gate = np.convolve(gate, np.hanning(int(0.02 * sr)) / (0.01 * sr), 'same')
     return y * np.clip(gate, 0, 1)
@@ -203,9 +207,33 @@ def fry(x, sr, voiced, amount, seed):
     while t < n:
         pulses[int(t)] = 1.0
         t += sr / rng.uniform(40, 70)
-    k = np.hanning(int(0.006 * sr) | 1); env = np.convolve(pulses, k / k.max(), 'same')
+    k = np.hanning(int(0.012 * sr) | 1); env = np.convolve(pulses, k / k.max(), 'same')
     mod = 1 - amount * w * (1 - np.clip(env, 0, 1))
     return x * mod
+
+
+def f0_track(f0, voiced, n):
+    """Висота на кожен відлік: голосні - з аналізу, паузи - остання відома."""
+    f = f0.astype(float).copy()
+    last = float(np.median(f[f > 0])) if (f > 0).any() else 120.0
+    for i in range(len(f)):
+        if f[i] > 0: last = f[i]
+        else: f[i] = last
+    return frames_to_samples(f, n)
+
+
+def subharm(x, sr, voiced, f0, depth, seed, ratio=2):
+    """Субгармоніка гарчання: сусідні періоди голосу по черзі гучніші й тихіші
+    (коливання на f0/2, як у несправжніх голосових складок). Глибина пливе."""
+    if not depth:
+        return x
+    n = len(x); rng = np.random.default_rng(seed + 3)
+    ff = f0_track(f0, voiced, n)
+    ph = 2 * np.pi * np.cumsum(ff / ratio) / sr
+    slow = sosfiltfilt(butter(2, 6, fs=sr, output='sos'), rng.standard_normal(n))
+    slow = 0.7 + 0.3 * slow / (np.abs(slow).max() + 1e-9)
+    v = np.clip(np.convolve(frames_to_samples(voiced.astype(float), n), np.hanning(int(0.03 * sr)) / (0.015 * sr), 'same'), 0, 1)
+    return x * (1 + depth * slow * v * np.cos(ph))
 
 
 def rough(x, sr, voiced, amount, seed):
@@ -215,7 +243,7 @@ def rough(x, sr, voiced, amount, seed):
         return x
     rng = np.random.default_rng(seed + 2)
     n = len(x)
-    sos = butter(2, [50, 150], btype='band', fs=sr, output='sos')
+    sos = butter(2, [15, 45], btype='band', fs=sr, output='sos')
     m = sosfiltfilt(sos, rng.standard_normal(n)); m /= (np.std(m) + 1e-9)
     v = np.clip(np.convolve(frames_to_samples(voiced.astype(float), n), np.hanning(int(0.02 * sr)) / (0.01 * sr), 'same'), 0, 1)
     return x * (1 + amount * v * np.clip(m, -2.5, 2.5) * 0.5)
@@ -267,13 +295,14 @@ def process(x, sr, p, seed=0):
         x = pitch_shift(x, p['pitch'])
     if p.get('formant', 1.0) != 1.0:
         x = formant_shift(x, p['formant'])
-    rms, voiced, _ = voicing(x, sr)
+    rms, voiced, f0 = voicing(x, sr)
     y = x.copy()
     if p.get('sub') is not None:
         s = sub_layer(x); y = y + db(p['sub']) * s * (np.sqrt(np.mean(x ** 2)) / (np.sqrt(np.mean(s ** 2)) + 1e-9))
     if p.get('growl') is not None:
-        g = growl_layer(x, sr, voiced, rms, seed)
+        g = growl_layer(x, sr, voiced, rms, seed, f0)
         y = y + db(p['growl']) * g * (np.sqrt(np.mean(x ** 2)) / (np.sqrt(np.mean(g ** 2)) + 1e-9))
+    y = subharm(y, sr, voiced, f0, p.get('subharm', 0), seed)
     y = rough(y, sr, voiced, p.get('rough', 0), seed)
     y = fry(y, sr, voiced, p.get('fry', 0), seed)
     y = purr(y, sr, voiced, p.get('purr', 0))
