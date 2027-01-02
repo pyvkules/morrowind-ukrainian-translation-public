@@ -19,6 +19,7 @@
              воно вимовляє ті самі звуки, а не шумить поверх;
   rough    - шорсткість: випадкова модуляція 15-45 Гц на голосних, розмиває
              гармоніки, як хрип в оригіналах;
+  drive    - тепле перевантаження лише шару гарчання (0..1);
   fry      - вокальний фрай (рипіння) з імпульсами 40-70 Гц, найбільше в
              кінцях фраз;
   purr     - муркотіння: модуляція гучності 20-28 Гц на голосних;
@@ -181,14 +182,18 @@ def world(x, sr, semis=0.0, formant=1.0, breath=0.0, jitter=0.0, seed=0):
     sp = pw.cheaptrick(x, f0, t, sr)
     ap = pw.d4c(x, f0, t, sr)
     f = f0 * 2 ** (semis / 12)
-    if jitter:
+    if jitter:                                   # плавне тремтіння (згладжене), а не дзижчання
         rng = np.random.default_rng(seed + 4)
-        f = np.where(f > 0, f * (1 + jitter * rng.standard_normal(len(f))), 0)
+        j = np.convolve(rng.standard_normal(len(f)), np.hanning(7) / np.hanning(7).sum(), 'same')
+        f = np.where(f > 0, f * (1 + jitter * 2.2 * j), 0)
     if abs(formant - 1) > 1e-3:
         k = np.arange(sp.shape[1]); src = k / formant
         sp = np.stack([np.interp(src, k, row, right=row[-1]) for row in sp])
     if breath:
         ap = np.clip(ap + breath * (1 - ap) * 0.6, 0, 0.999)   # ближче до шуму, але голос лишається
+    # верх понад 4 кГц не лишаємо строго періодичним: саме він дзижчить у WORLD
+    hi = np.fft.rfftfreq((sp.shape[1] - 1) * 2, 1 / sr) > 4000
+    ap[:, hi] = np.maximum(ap[:, hi], 0.55)
     y = pw.synthesize(np.ascontiguousarray(f), np.ascontiguousarray(sp), np.ascontiguousarray(ap), sr, frame_period=5.0)
     return y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
 
@@ -198,7 +203,7 @@ def sub_layer(x):
     return pitch_shift(x, -12)
 
 
-def growl_layer(x, sr, voiced, rms, seed, f0=None):
+def growl_layer(x, sr, voiced, rms, seed, f0=None, drive=0.0):
     """Шум з нерівними поштовхами 30-60 Гц крізь обвідну голосу, лише на голосних."""
     rng = np.random.default_rng(seed)
     n = len(x)
@@ -215,7 +220,10 @@ def growl_layer(x, sr, voiced, rms, seed, f0=None):
     env = envelope(np.abs(X))
     Y = E / (envelope(np.abs(E)) + 1e-9) * env
     y = istft(Y, n)
-    y = sosfiltfilt(butter(4, 2500, fs=sr, output='sos'), y)      # без дзвону згори
+    y = sosfiltfilt(butter(4, [150, 2200], btype='band', fs=sr, output='sos'), y)   # смуга гарчання, без дзвону згори
+    if drive:                                    # тепле перевантаження лише шару гарчання
+        pk = np.abs(y).max() + 1e-9
+        y = np.tanh((1 + 5 * drive) * y / pk) * pk
     gate = frames_to_samples(voiced.astype(float), n)
     gate = np.convolve(gate, np.hanning(int(0.02 * sr)) / (0.01 * sr), 'same')
     return y * np.clip(gate, 0, 1)
@@ -334,7 +342,7 @@ def process(x, sr, p, seed=0):
     if p.get('sub') is not None:
         s = sub_layer(x); y = y + db(p['sub']) * s * (np.sqrt(np.mean(x ** 2)) / (np.sqrt(np.mean(s ** 2)) + 1e-9))
     if p.get('growl') is not None:
-        g = growl_layer(x, sr, voiced, rms, seed, f0)
+        g = growl_layer(x, sr, voiced, rms, seed, f0, p.get('drive', 0.0))
         y = y + db(p['growl']) * g * (np.sqrt(np.mean(x ** 2)) / (np.sqrt(np.mean(g ** 2)) + 1e-9))
     y = subharm(y, sr, voiced, f0, p.get('subharm', 0), seed)
     y = rough(y, sr, voiced, p.get('rough', 0), seed)
