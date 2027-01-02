@@ -1,0 +1,326 @@
+# -*- coding: utf-8 -*-
+"""Характер раси шарами, як у Krotos Dehumaniser: вільна заміна під наш пакет.
+
+Навіщо. Голос liltts передає гру (емоції, наголоси), але всі раси звучать
+однаково. Насичення, полиці й доданий шум (проби `race_ab` 2 і 3) користувач
+відкинув: «лише робить звук гучнішим, немає того гарчання». Практики ігрового
+звуку роблять істот не ефектом поверх голосу, а шарами, зліпленими з ним, і
+ніколи не тягнуть висоту разом з формантами. Тут так само:
+
+  formant  - деформація обвідної спектра в STFT (висота не рухається);
+  pitch    - зсув висоти з поверненням формант на місце;
+  sub      - копія голосу на октаву нижче з тими самими формантами (маса);
+  growl    - гарчання: шумове збудження з нерівними поштовхами 30-60 Гц,
+             пропущене крізь обвідну цього ж голосу, лише на голосних, тож
+             воно вимовляє ті самі звуки, а не шумить поверх;
+  rough    - шорсткість: випадкова модуляція 50-150 Гц на голосних, розмиває
+             гармоніки, як хрип в оригіналах;
+  fry      - вокальний фрай (рипіння) з імпульсами 40-70 Гц, найбільше в
+             кінцях фраз;
+  purr     - муркотіння: модуляція гучності 20-28 Гц на голосних;
+  hiss     - шипіння: підсилення 4-10 кГц на шиплячих;
+  low      - вага: полиця низу, дБ.
+Рівні шарів - у дБ відносно голосу (None - шару нема). Пресети - RACE нижче,
+стартові, доводяться на слух.
+
+    python creature.py <in.wav> <out.wav> --voice "Orc|0" [--set growl=-10 ...]
+    python creature.py --batch <тека_in> <тека_out> --table <voice_table.json>
+"""
+import argparse, json, math, os, sys
+import numpy as np
+import soundfile as sf
+from scipy.signal import lfilter, butter, sosfiltfilt
+
+N_FFT, HOP = 1024, 256
+
+# стартові пресети: голос раси -> шари
+RACE = {
+    'Orc|0':      dict(formant=0.90, sub=-9, growl=-5, rough=0.45, fry=0.6, low=3),
+    'Orc|1':      dict(formant=0.95, sub=-16, growl=-9, rough=0.3, fry=0.4, low=1.5),
+    'Dark Elf|0': dict(formant=0.97, growl=-4, rough=0.6, fry=0.6),
+    'Dark Elf|1': dict(formant=0.99, growl=-14, rough=0.15, fry=0.3),
+    'Nord|0':     dict(formant=0.93, sub=-16, rough=0.2, low=2),
+    'Nord|1':     dict(formant=0.97, rough=0.1),
+    'Khajiit|0':  dict(formant=1.04, purr=0.35, growl=-7, rough=0.4),
+    'Khajiit|1':  dict(formant=1.05, purr=0.25, growl=-14, rough=0.2),
+    'Argonian|0': dict(formant=1.05, hiss=6, growl=-7, rough=0.45, fry=0.3),
+    'Argonian|1': dict(formant=1.06, hiss=5, growl=-12, rough=0.25),
+    'Redguard|0': dict(formant=0.95, low=1.5, rough=0.1),
+    'Redguard|1': dict(formant=0.98),
+    'High Elf|0': dict(formant=1.02, rough=0.15),
+    'High Elf|1': dict(formant=1.03),
+    'Wood Elf|0': dict(formant=1.03, rough=0.15),
+    'Wood Elf|1': dict(formant=1.04),
+}
+
+
+# ---------- аналіз ----------
+
+def stft(x):
+    w = np.hanning(N_FFT)
+    pad = np.concatenate([np.zeros(N_FFT // 2), x, np.zeros(N_FFT)])
+    n = 1 + (len(pad) - N_FFT) // HOP
+    idx = np.arange(N_FFT)[None, :] + HOP * np.arange(n)[:, None]
+    return np.fft.rfft(pad[idx] * w, axis=1)
+
+
+def istft(X, length):
+    w = np.hanning(N_FFT)
+    frames = np.fft.irfft(X, N_FFT, axis=1) * w
+    out = np.zeros(HOP * (len(X) - 1) + N_FFT); norm = np.zeros_like(out)
+    for i, f in enumerate(frames):
+        out[i * HOP:i * HOP + N_FFT] += f; norm[i * HOP:i * HOP + N_FFT] += w * w
+    out = out / np.maximum(norm, 1e-6)
+    return out[N_FFT // 2:N_FFT // 2 + length]
+
+
+def envelope(mag, order=40):
+    """Обвідна спектра кепстральним згладжуванням (на кадр)."""
+    c = np.fft.irfft(np.log(mag + 1e-9), axis=1)
+    c[:, order:-order] = 0
+    return np.exp(np.fft.rfft(c, axis=1).real)
+
+
+def warp(env, ratio):
+    """Обвідна, зсунута по частоті в ratio разів (ratio<1 - довший тракт, нижче)."""
+    k = np.arange(env.shape[1])
+    src = k / ratio
+    return np.stack([np.interp(src, k, e, right=e[-1]) for e in env])
+
+
+def voicing(x, sr):
+    """Частка голосу й гучність по кадрах HOP (простий автокорелятор)."""
+    n = 1 + len(x) // HOP
+    rms = np.zeros(n); vo = np.zeros(n); f0 = np.zeros(n)
+    win = int(0.04 * sr)
+    for i in range(n):
+        seg = x[i * HOP:i * HOP + win]
+        if len(seg) < win // 2:
+            continue
+        seg = seg - seg.mean(); rms[i] = np.sqrt(np.mean(seg ** 2))
+        ac = np.correlate(seg, seg, 'full')[len(seg) - 1:]
+        lo, hi = int(sr / 400), min(int(sr / 60), len(ac) - 1)
+        if ac[0] <= 0 or hi <= lo:
+            continue
+        j = lo + int(np.argmax(ac[lo:hi])); r = ac[j] / ac[0]
+        vo[i] = r; f0[i] = sr / j if r > 0.45 else 0
+    loud = rms > rms.max() * 0.05
+    return rms, (vo > 0.45) & loud, f0
+
+
+def frames_to_samples(v, length):
+    t = np.arange(length) / HOP
+    return np.interp(t, np.arange(len(v)), v.astype(float))
+
+
+# ---------- шари ----------
+
+def formant_shift(x, ratio):
+    if abs(ratio - 1) < 1e-3:
+        return x
+    X = stft(x); mag = np.abs(X)
+    env = envelope(mag)
+    Y = X / env * warp(env, ratio)
+    return istft(Y, len(x))
+
+
+def time_stretch(x, rate):
+    """Фазовий вокодер: rate<1 - довше, висота та сама."""
+    X = stft(x)
+    steps = np.arange(0, len(X) - 1, rate)
+    omega = 2 * np.pi * HOP * np.arange(X.shape[1]) / N_FFT
+    phase = np.angle(X[0]); out = np.empty((len(steps), X.shape[1]), complex)
+    for j, t in enumerate(steps):
+        i = int(t); fr = t - i
+        mag = (1 - fr) * np.abs(X[i]) + fr * np.abs(X[i + 1])
+        out[j] = mag * np.exp(1j * phase)
+        d = np.angle(X[i + 1]) - np.angle(X[i]) - omega
+        d -= 2 * np.pi * np.round(d / (2 * np.pi))
+        phase = phase + omega + d
+    return istft(out, int(len(x) / rate))
+
+
+def resample_shift(x, semis):
+    """Висота й форманти разом (як плівка): розтяг фазовим вокодером, тоді зміна швидкості."""
+    from fractions import Fraction
+    from scipy.signal import resample_poly
+    r = 2 ** (semis / 12)
+    y = time_stretch(x, 1 / r)                                   # у r разів довше
+    fr = Fraction(1 / r).limit_denominator(200)
+    y = resample_poly(y, fr.numerator, fr.denominator)          # назад до довжини, висота ×r
+    y = y[:len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
+    return y, r
+
+
+def pitch_shift(x, semis):
+    """Висота без формант: зсув разом, тоді форманти назад."""
+    if abs(semis) < 0.05:
+        return x
+    y, r = resample_shift(x, semis)
+    return formant_shift(y, 1 / r)
+
+
+def sub_layer(x):
+    """Октава нижче з тими самими формантами - маса."""
+    return pitch_shift(x, -12)
+
+
+def growl_layer(x, sr, voiced, rms, seed):
+    """Шум з нерівними поштовхами 30-60 Гц крізь обвідну голосу, лише на голосних."""
+    rng = np.random.default_rng(seed)
+    n = len(x)
+    # поштовхи: імпульси з нерівним кроком, розмиті до 2-3 мс
+    pulses = np.zeros(n); t = 0
+    while t < n:
+        pulses[int(t)] = 1.0 + 0.5 * rng.standard_normal()
+        t += sr / rng.uniform(30, 60)
+    k = np.hanning(int(0.003 * sr) | 1); pulses = np.convolve(pulses, k / k.sum(), 'same')
+    exc = rng.standard_normal(n) * (0.35 + pulses * 6)
+    # крос-синтез: збудження з обвідною голосу
+    E = stft(exc); X = stft(x)
+    env = envelope(np.abs(X))
+    Y = E / (envelope(np.abs(E)) + 1e-9) * env
+    y = istft(Y, n)
+    gate = frames_to_samples(voiced.astype(float), n)
+    gate = np.convolve(gate, np.hanning(int(0.02 * sr)) / (0.01 * sr), 'same')
+    return y * np.clip(gate, 0, 1)
+
+
+def fry(x, sr, voiced, amount, seed):
+    """Рипіння: глибока модуляція імпульсами 40-70 Гц, сильніше в кінцях фраз."""
+    if not amount:
+        return x
+    rng = np.random.default_rng(seed + 1)
+    n = len(x)
+    v = frames_to_samples(voiced.astype(float), n) > 0.5
+    # вага: кінець кожного голосного відрізка (останні 350 мс) - повна, решта - третина
+    w = np.full(n, 0.33)
+    edges = np.flatnonzero(np.diff(v.astype(int)) == -1)
+    for e in edges:
+        a = max(0, e - int(0.35 * sr)); w[a:e] = np.linspace(0.33, 1.0, e - a)
+    w *= v
+    pulses = np.zeros(n); t = 0
+    while t < n:
+        pulses[int(t)] = 1.0
+        t += sr / rng.uniform(40, 70)
+    k = np.hanning(int(0.006 * sr) | 1); env = np.convolve(pulses, k / k.max(), 'same')
+    mod = 1 - amount * w * (1 - np.clip(env, 0, 1))
+    return x * mod
+
+
+def rough(x, sr, voiced, amount, seed):
+    """Шорсткість: випадкова модуляція 50-150 Гц на голосних розмиває гармоніки
+    (бокові смуги між ними) - так звучить хрип у спектрі оригіналів."""
+    if not amount:
+        return x
+    rng = np.random.default_rng(seed + 2)
+    n = len(x)
+    sos = butter(2, [50, 150], btype='band', fs=sr, output='sos')
+    m = sosfiltfilt(sos, rng.standard_normal(n)); m /= (np.std(m) + 1e-9)
+    v = np.clip(np.convolve(frames_to_samples(voiced.astype(float), n), np.hanning(int(0.02 * sr)) / (0.01 * sr), 'same'), 0, 1)
+    return x * (1 + amount * v * np.clip(m, -2.5, 2.5) * 0.5)
+
+
+def purr(x, sr, voiced, depth):
+    if not depth:
+        return x
+    n = len(x); t = np.arange(n) / sr
+    f = 24 + 3 * np.sin(2 * np.pi * 0.7 * t)                      # 21-27 Гц, пливе
+    ph = 2 * np.pi * np.cumsum(f) / sr
+    v = np.clip(np.convolve(frames_to_samples(voiced.astype(float), n), np.hanning(int(0.03 * sr)) / (0.015 * sr), 'same'), 0, 1)
+    return x * (1 - depth * v * 0.5 * (1 - np.cos(ph)))
+
+
+def hiss(x, sr, voiced, db):
+    """Шиплячі: смуга 4-10 кГц на неголосних кадрах із перевагою верху."""
+    if not db:
+        return x
+    sos = butter(4, [4000, min(10000, sr / 2 - 200)], btype='band', fs=sr, output='sos')
+    band = sosfiltfilt(sos, x)
+    X = stft(x); mag = np.abs(X) ** 2; f = np.fft.rfftfreq(N_FFT, 1 / sr)
+    hi = mag[:, f > 4000].sum(1) / (mag.sum(1) + 1e-12)
+    sib = (hi > 0.35)
+    g = frames_to_samples(sib.astype(float), len(x))
+    g = np.convolve(g, np.hanning(int(0.01 * sr)) / (0.005 * sr), 'same')
+    return x + (10 ** (db / 20) - 1) * band * np.clip(g, 0, 1)
+
+
+def low_shelf(x, sr, db, f0=160):
+    if not db:
+        return x
+    A = 10 ** (db / 40); w = 2 * math.pi * f0 / sr; c, s = math.cos(w), math.sin(w)
+    al = s / 2 * math.sqrt(2); sA = 2 * math.sqrt(A) * al
+    b = [A * ((A + 1) - (A - 1) * c + sA), 2 * A * ((A - 1) - (A + 1) * c), A * ((A + 1) - (A - 1) * c - sA)]
+    a = [(A + 1) + (A - 1) * c + sA, -2 * ((A - 1) + (A + 1) * c), (A + 1) + (A - 1) * c - sA]
+    return lfilter(np.array(b) / a[0], np.array(a) / a[0], x)
+
+
+def db(v):
+    return 0.0 if v is None else 10 ** (v / 20)
+
+
+def process(x, sr, p, seed=0):
+    """x - float64 моно; p - пресет. Вихід тієї ж гучності (RMS), що й вхід."""
+    rms0 = np.sqrt(np.mean(x ** 2)) + 1e-9
+    x = x.astype(np.float64)
+    if p.get('pitch'):
+        x = pitch_shift(x, p['pitch'])
+    if p.get('formant', 1.0) != 1.0:
+        x = formant_shift(x, p['formant'])
+    rms, voiced, _ = voicing(x, sr)
+    y = x.copy()
+    if p.get('sub') is not None:
+        s = sub_layer(x); y = y + db(p['sub']) * s * (np.sqrt(np.mean(x ** 2)) / (np.sqrt(np.mean(s ** 2)) + 1e-9))
+    if p.get('growl') is not None:
+        g = growl_layer(x, sr, voiced, rms, seed)
+        y = y + db(p['growl']) * g * (np.sqrt(np.mean(x ** 2)) / (np.sqrt(np.mean(g ** 2)) + 1e-9))
+    y = rough(y, sr, voiced, p.get('rough', 0), seed)
+    y = fry(y, sr, voiced, p.get('fry', 0), seed)
+    y = purr(y, sr, voiced, p.get('purr', 0))
+    y = hiss(y, sr, voiced, p.get('hiss', 0))
+    y = low_shelf(y, sr, p.get('low', 0))
+    y = y * (rms0 / (np.sqrt(np.mean(y ** 2)) + 1e-9))
+    peak = np.abs(y).max()
+    if peak > 0.98:
+        y = y * 0.98 / peak
+    return y
+
+
+def parse_set(items):
+    out = {}
+    for it in items or []:
+        k, v = it.split('=')
+        out[k] = None if v.lower() == 'none' else float(v)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('inp', nargs='?'); ap.add_argument('out', nargs='?')
+    ap.add_argument('--voice', default=''); ap.add_argument('--set', nargs='*')
+    ap.add_argument('--batch', nargs=2); ap.add_argument('--table')
+    a = ap.parse_args()
+    if a.batch:
+        src, dst = a.batch
+        T = {t['file']: t for t in json.load(open(a.table, encoding='utf-8'))}
+        for root, _, files in os.walk(src):
+            for fn in files:
+                if not fn.lower().endswith(('.wav', '.mp3')):
+                    continue
+                rel = os.path.relpath(os.path.join(root, fn), src).replace('\\', '/')
+                t = T.get(rel.lower()) or {}
+                key = '%s|%s' % (t.get('race'), t.get('sex'))
+                p = dict(RACE.get(key, {})); p.update(parse_set(a.set))
+                x, sr = sf.read(os.path.join(root, fn), dtype='float64', always_2d=True)
+                y = process(x.mean(1), sr, p, seed=hash(rel) & 0xffff) if p else x.mean(1)
+                out = os.path.join(dst, rel); os.makedirs(os.path.dirname(out), exist_ok=True)
+                sf.write(out, y, sr)
+        return
+    p = dict(RACE.get(a.voice, {})); p.update(parse_set(a.set))
+    x, sr = sf.read(a.inp, dtype='float64', always_2d=True)
+    sf.write(a.out, process(x.mean(1), sr, p), sr)
+    print(a.voice, p)
+
+
+if __name__ == '__main__':
+    main()
